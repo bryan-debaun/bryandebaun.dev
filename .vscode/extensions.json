@@ -5,6 +5,7 @@
     "biomejs.biome",
     "vitest.explorer",
     "bradlc.vscode-tailwindcss",
-    "ms-playwright.playwright"
+    "ms-playwright.playwright",
+    "CucumberOpen.cucumber-official"
   ]
 }
