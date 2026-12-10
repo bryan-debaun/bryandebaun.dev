@@ -106,7 +106,7 @@ describe('fetchWithFallback', () => {
 
         // Mock fetch that rejects when the AbortController signal is aborted
         global.fetch = vi.fn((_, init?: RequestInit) => {
-            return new Promise((_, reject) => {
+            return new Promise<Response>((_, reject) => {
                 const signal = (init as any)?.signal;
                 if (signal) {
                     signal.addEventListener('abort', () => {
