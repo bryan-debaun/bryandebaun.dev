@@ -61,6 +61,14 @@ updates:
           - '@types/pixelmatch'
           - 'pngjs'
           - '@types/pngjs'
+      # The MCP server's published REST client. Every server release that
+      # changes the API publishes a new version (semver from the OpenAPI diff:
+      # breaking → major, additive → minor), so a bump here IS a server release.
+      # Alone, majors included: a major means the server broke the contract on
+      # purpose, and the typecheck on this PR is where the website finds out.
+      mcp-client:
+        patterns:
+          - '@bryandebaun/mcp-client'
       # Everything else, minor and patch, in one PR. CI (lint + typecheck +
       # unit + content checks) is the gate; reviewing these individually has no
       # payoff.
@@ -79,10 +87,6 @@ updates:
       # pins.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
-    # This is a pnpm workspace — the root lockfile covers packages/*, so one
-    # entry is enough. @bryandebaun/mcp-client is `workspace:*` and is not a
-    # registry dependency, so Dependabot leaves it alone; it is regenerated
-    # from the MCP server's OpenAPI schema, not versioned.
 
   - package-ecosystem: github-actions
     directory: /

@@ -65,11 +65,11 @@ await supabase.auth.admin.updateUserById(userId, {
 
 **Note:** The `pnpm run associate:admin` script is deprecated and no longer functional.
 
-## Regenerate MCP client
+## Pick up new MCP endpoints
 
-- Command: `pnpm run generate:mcp-client`
-- Purpose: pick up new MCP admin endpoints (e.g. Spotify tools) and include them in the website packages.
-- Verify: `git status` should show updated files under `packages/mcp-client/src` — run `pnpm test` and `pnpm run build:packages` after generation.
+The client is published by the MCP server as `@bryandebaun/mcp-client`; nothing is generated here.
+- New server endpoints arrive as a Dependabot PR bumping `@bryandebaun/mcp-client` (or bump it by hand: `pnpm add @bryandebaun/mcp-client@<version> --save-exact`).
+- Verify: `pnpm exec tsc --noEmit` and `pnpm test` on that PR.
 
 ## Debug flags
 
