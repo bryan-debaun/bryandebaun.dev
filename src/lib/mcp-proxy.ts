@@ -63,8 +63,8 @@ export interface ProxyResult<T = unknown> {
  * Optionally accepts an existing Api instance (useful for tests that spy on route-local factories).
  */
 export async function proxyCall<T = unknown>(
-    fn: (api: ApiType<unknown>) => Promise<unknown>,
-    apiInstance?: ApiType<unknown>,
+    fn: (api: ApiType<string>) => Promise<unknown>,
+    apiInstance?: ApiType<string>,
 ): Promise<ProxyResult<T>> {
     const api = apiInstance ?? createApi();
 
@@ -104,7 +104,7 @@ export async function proxyCall<T = unknown>(
                       return orig;
                   },
               }),
-          } as ApiType<unknown>)
+          } as ApiType<string>)
         : api;
 
     try {

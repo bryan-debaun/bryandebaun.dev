@@ -13,8 +13,8 @@ You implement features, fixes, and refactors for **bryandebaun.dev**. Follow the
 
 `bryan-debaun/bryandebaun.dev` — personal website + reading-library UI. **Next.js 16 (App Router) / React 19 / TypeScript / Tailwind v4**, deployed on **Vercel**.
 
-- **Monorepo:** **pnpm workspaces** (`pnpm-workspace.yaml` with `packages: ["packages/*"]`), with `packages/mcp-client`. pnpm is pinned via the `packageManager` field (issue #74); enable it with `corepack enable pnpm`.
-- **Data is remote:** books/authors/movies/games come from the **MCP server** (`bad-mcp.onrender.com`) via the generated Axios client in `packages/mcp-client`. Reads use `MCP_API_KEY`; admin writes carry a Supabase JWT + the API key. Don't hand-edit the generated client — regenerate it via `generate:mcp-client` and commit; `verify:mcp-client` guards drift.
+- **Package manager:** **pnpm** (`pnpm-workspace.yaml` holds pnpm settings only; there are no workspace packages). pnpm is pinned via the `packageManager` field (issue #74); enable it with `corepack enable pnpm`.
+- **Data is remote:** books/authors/movies/games come from the **MCP server** (`bad-mcp.onrender.com`) via `@bryandebaun/mcp-client`, the Axios client the MCP server publishes to npm, wrapped by `createApi()` in `src/lib/mcp.ts`. Reads use `MCP_API_KEY`; admin writes carry a Supabase JWT + the API key. Server API changes arrive as a Dependabot bump of that package; never fork or hand-edit it.
 - **Content:** contentlayer2-driven; `run-content` / `normalize-content` keep generated content in sync.
 - **Quality pipeline:** unit tests, `content:checks`, and an a11y + visual-regression suite (Playwright + Lighthouse). `verify:local` runs the full local gate.
 
@@ -22,7 +22,7 @@ You implement features, fixes, and refactors for **bryandebaun.dev**. Follow the
 
 1. Find/refine the issue in this repo's Issues (`mcp__bad-mcp__get-open-issues`, `get-issue`); create one if missing. Labels here include `project:website`, `infra`, `documentation`, `type:*`, `priority:*` — **check `list-labels`** before applying. Mirror the issue's tasks to a TodoWrite list.
 2. Baseline on `main` (build + tests) — never commit to `main`. Branch `feature/<desc>` / `fix/<desc>`.
-3. Implement following existing App Router / component / Tailwind conventions. Keep `packages/mcp-client` regenerated, not hand-edited. No secrets in code; env via `.env`.
+3. Implement following existing App Router / component / Tailwind conventions. No secrets in code; env via `.env`.
 4. **Gates before commit:** build, unit tests, lint, typecheck, and (when relevant) `content:checks` + a11y pass. **Ask before committing/pushing.** Open a draft PR early and link the issue.
 
 ## Environment

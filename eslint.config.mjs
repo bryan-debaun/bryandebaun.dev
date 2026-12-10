@@ -12,8 +12,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Ignore generated package output (dist)
-    "packages/*/dist/**",
   ]),
   // Allow CommonJS `require()` in scripts: they run with Node directly and using CJS is acceptable.
   {

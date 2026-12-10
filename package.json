@@ -8,11 +8,8 @@
   },
   "scripts": {
     "dev": "next dev --turbopack",
-    "build:packages": "tsc --build packages/mcp-client",
-    "build": "pnpm run build:packages && pnpm exec tsx scripts/build.ts",
-    "generate:mcp-client": "tsx scripts/generate-mcp-client.ts",
+    "build": "pnpm exec tsx scripts/build.ts",
     "associate:admin": "tsx scripts/associate-admin.ts",
-    "verify:mcp-client": "tsx scripts/generate-mcp-client.ts && git --no-pager diff --exit-code packages/mcp-client/src || (echo 'Generated client out-of-date; run pnpm run generate:mcp-client' && exit 1)",
     "content:checks": "pnpm run verify:icons && pnpm run verify:no-omega && pnpm run lint:content && pnpm run cspell:check && pnpm run link-check",
     "lint:content": "remark \"README.md\" \"docs/**/*.md\" -q",
     "cspell:check": "cspell \"README.md\" \"docs/**/*..md\"",
@@ -51,7 +48,7 @@
     }
   },
   "dependencies": {
-    "@bryandebaun/mcp-client": "workspace:*",
+    "@bryandebaun/mcp-client": "1.0.1",
     "@radix-ui/react-select": "^2.4.3",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",

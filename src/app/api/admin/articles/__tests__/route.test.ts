@@ -45,6 +45,14 @@ vi.mock('@bryandebaun/mcp-client', async (importOriginal) => {
     };
 });
 
+// The site builds its client through createApi() (src/lib/mcp.ts), which calls the
+// published package's createMcpClient(). That constructs the package's own Api, not
+// the export mocked above, so route the site's factory to the fake explicitly.
+vi.mock('@/lib/mcp', async () => {
+    const { Api } = await import('@bryandebaun/mcp-client');
+    return { createApi: () => new (Api as unknown as new () => unknown)() };
+});
+
 const unauthorizedResponse = new Response(
     JSON.stringify({ error: 'Unauthorized' }),
     { status: 401 },

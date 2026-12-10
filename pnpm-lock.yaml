@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@bryandebaun/mcp-client':
-        specifier: workspace:*
-        version: link:packages/mcp-client
+        specifier: 1.0.1
+        version: 1.0.1
       '@radix-ui/react-select':
         specifier: ^2.4.3
         version: 2.4.4(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -186,8 +186,6 @@ importers:
       vitest-axe:
         specifier: ^0.1.0
         version: 0.1.0(vitest@4.0.18(@opentelemetry/api@1.10.0)(@types/node@24.13.1)(jiti@2.7.0)(jsdom@30.0.1)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.8.2))
-
-  packages/mcp-client: {}
 
 packages:
 
@@ -382,6 +380,10 @@ packages:
   '@bramus/specificity@2.4.2':
     resolution: {integrity: sha512-ctxtJ/eA+t+6q2++vj5j7FYX3nRu311q1wfYH3xjlLOsczhlhxAg2FWNUXhpGvAw3BWo1xBcvOV6/YLc2r5FJw==}
     hasBin: true
+
+  '@bryandebaun/mcp-client@1.0.1':
+    resolution: {integrity: sha512-hhgvwRFcfpGJg1udLfVt4V/fxEQihd47LEhfbU3e04C27E+5HANHgMbxRGWeh/8SCs+fGNM11oldjKmlaore0Q==}
+    engines: {node: '>=20'}
 
   '@corvu/utils@0.4.2':
     resolution: {integrity: sha512-Ox2kYyxy7NoXdKWdHeDEjZxClwzO4SKM8plAaVwmAJPxHMqA0rLOoAsa+hBDwRLpctf+ZRnAd/ykguuJidnaTA==}
@@ -5931,6 +5933,13 @@ snapshots:
   '@bramus/specificity@2.4.2':
     dependencies:
       css-tree: 3.1.0
+
+  '@bryandebaun/mcp-client@1.0.1':
+    dependencies:
+      axios: 1.22.0
+    transitivePeerDependencies:
+      - debug
+      - supports-color
 
   '@corvu/utils@0.4.2(solid-js@1.9.20)':
     dependencies:
