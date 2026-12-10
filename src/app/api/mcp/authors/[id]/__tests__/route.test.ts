@@ -1,3 +1,4 @@
+import { NextRequest } from 'next/server';
 import { describe, it, expect, vi } from 'vitest';
 import * as route from '../route';
 import type { Api } from '@bryandebaun/mcp-client';
@@ -16,7 +17,7 @@ describe('GET /api/mcp/authors/[id]', () => {
             .mockImplementation(() => fakeApi);
 
         const res = (await route.GET(
-            new Request('http://localhost/api/mcp/authors/1'),
+            new NextRequest('http://localhost/api/mcp/authors/1'),
             { params: { id: '1' } as any },
         )) as Response;
         const json = await res.json();
@@ -35,7 +36,7 @@ describe('GET /api/mcp/authors/[id]', () => {
             .mockImplementation(() => fakeApi);
 
         const res = (await route.GET(
-            new Request('http://localhost/api/mcp/authors/1'),
+            new NextRequest('http://localhost/api/mcp/authors/1'),
             { params: { id: '1' } as any },
         )) as Response;
         expect(res.status).toBe(502);

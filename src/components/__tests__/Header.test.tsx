@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 const pushMock = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: pushMock }) }));
 
