@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { approveResumeRequest } from '@/lib/services/resume-requests';
 import { sendResumeApprovalEmail } from '@/lib/email';
 import { signResumeDownloadLink } from '@/lib/resume-download';
+import { upstreamErrorResponse } from '@/lib/api-error';
 
 /** Maximum accepted request-body size (bytes) — coarse abuse guard. */
 const MAX_BODY_BYTES = 16 * 1024; // 16 KB
@@ -84,11 +85,7 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
             adminNote: parsed.note,
         });
     } catch (e) {
-        console.error('Admin: failed to approve résumé request', e);
-        return NextResponse.json(
-            { error: 'Failed to approve request' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to approve request');
     }
 
     // Best-effort delivery of the signed download link. Never fail the approval

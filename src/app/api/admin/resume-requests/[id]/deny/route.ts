@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { requireAdmin } from '@/lib/auth-guard';
 import { createClient } from '@/lib/supabase/server';
 import { denyResumeRequest } from '@/lib/services/resume-requests';
+import { upstreamErrorResponse } from '@/lib/api-error';
 
 /** Maximum accepted request-body size (bytes) — coarse abuse guard. */
 const MAX_BODY_BYTES = 16 * 1024; // 16 KB
@@ -64,10 +65,6 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
         });
         return NextResponse.json({ request: updated });
     } catch (e) {
-        console.error('Admin: failed to deny résumé request', e);
-        return NextResponse.json(
-            { error: 'Failed to deny request' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to deny request');
     }
 }

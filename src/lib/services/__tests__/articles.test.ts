@@ -53,11 +53,22 @@ describe('listPublishedArticles', () => {
         expect(result[0].slug).toBe('cptsd');
     });
 
-    it('returns an empty list when the API throws', async () => {
+    it('throws an UpstreamError when the API throws (never an empty list)', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
         listArticles.mockRejectedValue(new Error('network down'));
-        const result = await listPublishedArticles();
-        expect(result).toEqual([]);
+        await expect(listPublishedArticles()).rejects.toMatchObject({
+            name: 'UpstreamError',
+            status: 502,
+            operation: 'listPublishedArticles',
+        });
+    });
+
+    it('throws when the upstream returns HTML (e.g. a Cloudflare challenge)', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        listArticles.mockResolvedValue({ data: '<!doctype html><p>challenge' });
+        await expect(listPublishedArticles()).rejects.toThrow(
+            /upstream returned HTML/,
+        );
     });
 
     it('returns an empty list when the payload is missing articles', async () => {
@@ -150,10 +161,26 @@ describe('getArticleBySlug', () => {
         expect(result).toBeNull();
     });
 
-    it('returns null when the API throws (e.g. 404)', async () => {
-        vi.spyOn(console, 'error').mockImplementation(() => {});
-        getArticle.mockRejectedValue(new Error('not found'));
+    it('returns null when the upstream answers 404', async () => {
+        getArticle.mockRejectedValue(
+            Object.assign(new Error('not found'), {
+                response: { status: 404 },
+            }),
+        );
         const result = await getArticleBySlug('missing');
         expect(result).toBeNull();
+    });
+
+    it('throws an UpstreamError carrying the status for other failures', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        getArticle.mockRejectedValue(
+            Object.assign(new Error('Service Unavailable'), {
+                response: { status: 503 },
+            }),
+        );
+        await expect(getArticleBySlug('cptsd')).rejects.toMatchObject({
+            name: 'UpstreamError',
+            status: 503,
+        });
     });
 });

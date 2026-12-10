@@ -5,6 +5,7 @@ import { unwrapApiResponse } from '@/lib/api-response';
 import { createClient } from '@/lib/supabase/server';
 
 import { createApi as _createApi } from '@/lib/mcp';
+import { upstreamErrorResponse } from '@/lib/api-error';
 export function createApi(token?: string) {
     return _createApi(token);
 }
@@ -45,10 +46,6 @@ export async function POST(
         const settled = unwrapApiResponse(res);
         return NextResponse.json(settled);
     } catch (e) {
-        console.error('Admin: failed to settle bet', e);
-        return NextResponse.json(
-            { error: 'Failed to settle bet' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to settle bet');
     }
 }

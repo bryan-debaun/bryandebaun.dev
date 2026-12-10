@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { listPublishedArticles } from '@/lib/services/articles';
+import { withBuildFallback } from '@/lib/build-phase';
 
 /**
  * Base site URL. Mirrors the source used across the app (server-fetch, auth
@@ -19,6 +20,11 @@ const STATIC_PATHS = [
     '/ratings',
 ];
 
+// Revalidate like /writing and /rss.xml, so new articles reach the sitemap
+// without a deploy and a build without MCP access (static entries only) heals
+// on the first revalidation. A failed revalidation keeps the last good sitemap.
+export const revalidate = 300;
+
 /**
  * App Router sitemap. Next renders this `MetadataRoute.Sitemap` array to XML.
  *
@@ -31,7 +37,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${SITE_URL}${path}`,
     }));
 
-    const articles = await listPublishedArticles();
+    const articles = await withBuildFallback(
+        'sitemap',
+        () => listPublishedArticles(),
+        [],
+    );
     const articleEntries: MetadataRoute.Sitemap = articles.map((article) => ({
         url: `${SITE_URL}/writing/${article.slug}`,
         lastModified: article.updatedAt

@@ -4,6 +4,7 @@ import type { ResumeDownloadReadStatus } from '@bryandebaun/mcp-client';
 import { requireAdmin } from '@/lib/auth-guard';
 import { createClient } from '@/lib/supabase/server';
 import { listResumeRequests } from '@/lib/services/resume-requests';
+import { upstreamErrorResponse } from '@/lib/api-error';
 
 /** Valid `?status=` values, mapped to the MCP `ResumeDownloadReadStatus`. */
 const VALID_STATUSES: ReadonlySet<string> = new Set([
@@ -42,10 +43,6 @@ export async function GET(req: NextRequest) {
         const payload = await listResumeRequests(session?.access_token, status);
         return NextResponse.json(payload);
     } catch (e) {
-        console.error('Admin: failed to list résumé requests', e);
-        return NextResponse.json(
-            { error: 'Failed to list résumé requests' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to list résumé requests');
     }
 }

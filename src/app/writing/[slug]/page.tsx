@@ -6,6 +6,7 @@ import {
     listPublishedArticles,
 } from '@/lib/services/articles';
 import { formatDate } from '@/lib/dates';
+import { withBuildFallback } from '@/lib/build-phase';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://bryandebaun.dev';
 
@@ -19,10 +20,15 @@ type PageParams = { slug: string };
  * Pre-render published article slugs at build time. Derived from the API so
  * only published articles are statically generated; new/updated articles are
  * still reachable via ISR (`dynamicParams` defaults to true). A build-time API
- * outage simply yields no static params — pages remain reachable on demand.
+ * outage simply yields no static params — pages remain reachable on demand,
+ * and an outage at request time renders ./error.tsx rather than a 404.
  */
 export async function generateStaticParams(): Promise<PageParams[]> {
-    const articles = await listPublishedArticles();
+    const articles = await withBuildFallback(
+        'writing static params',
+        () => listPublishedArticles(),
+        [],
+    );
     return articles.map((a) => ({ slug: a.slug }));
 }
 

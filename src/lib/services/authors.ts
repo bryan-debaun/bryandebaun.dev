@@ -2,10 +2,13 @@ import type {
     AuthorWithBooks,
     ListAuthorsResponse,
 } from '@bryandebaun/mcp-client';
+import { unstable_rethrow } from 'next/navigation';
 import { fetchWithFallback } from '@/lib/server-fetch';
 import { createApi } from '@/lib/mcp';
 import { unwrapApiResponse } from '@/lib/api-response';
 import { looksLikeHtmlPayload } from '@/lib/mcp-proxy';
+import { logger } from '@/lib/logger';
+import { isUpstreamNotFound, UpstreamError } from '@/lib/upstream-error';
 
 /**
  * Get Supabase access token for authenticated requests
@@ -21,11 +24,17 @@ async function getSupabaseToken(): Promise<string | undefined> {
         } = await supabase.auth.getSession();
         return session?.access_token;
     } catch (error) {
-        console.error('Failed to get Supabase session:', error);
+        // `cookies()` signals dynamic rendering by throwing; never swallow that.
+        unstable_rethrow(error);
+        logger.error('Failed to get Supabase session', error);
         return undefined;
     }
 }
 
+/**
+ * List all authors. An empty array means there are no authors; any upstream
+ * failure throws an {@link UpstreamError} (issue #164).
+ */
 export async function listAuthors(): Promise<AuthorWithBooks[]> {
     // Prefer direct MCP client call when MCP_BASE_URL is configured
     if (typeof window === 'undefined' && process.env.MCP_BASE_URL) {
@@ -36,25 +45,19 @@ export async function listAuthors(): Promise<AuthorWithBooks[]> {
             const payload = unwrapApiResponse<ListAuthorsResponse>(res);
 
             if (await looksLikeHtmlPayload(payload)) {
-                console.error(
-                    'listAuthors: detected HTML payload from MCP; falling back to proxy',
-                );
-                throw new Error('Upstream returned HTML');
+                throw new UpstreamError('listAuthors', {
+                    reason: 'upstream returned HTML',
+                });
             }
 
             return payload?.authors ?? [];
         } catch (e) {
-            console.error(
+            unstable_rethrow(e);
+            logger.warn(
                 'listAuthors direct MCP call failed; falling back to proxy',
                 e,
             );
-            // Fall back to calling our local proxy route
-            const resProxy = await fetchWithFallback('/api/mcp/authors', {
-                cache: 'no-store',
-            });
-            if (!resProxy.ok) return [];
-            const payload = await resProxy.json();
-            return payload?.authors ?? [];
+            // Fall through to the proxy route below.
         }
     }
 
@@ -62,11 +65,19 @@ export async function listAuthors(): Promise<AuthorWithBooks[]> {
     const res = await fetchWithFallback('/api/mcp/authors', {
         cache: 'no-store',
     });
-    if (!res.ok) return [];
+    if (!res.ok) {
+        const err = new UpstreamError('listAuthors', { status: res.status });
+        logger.error(err.message);
+        throw err;
+    }
     const payload = await res.json();
     return payload?.authors ?? [];
 }
 
+/**
+ * Fetch one author. `null` means the MCP server answered 404 (no such author);
+ * any other failure throws an {@link UpstreamError}.
+ */
 export async function getAuthorById(
     id: number,
 ): Promise<AuthorWithBooks | null> {
@@ -79,37 +90,32 @@ export async function getAuthorById(
             const payload = unwrapApiResponse<AuthorWithBooks>(res);
 
             if (await looksLikeHtmlPayload(payload)) {
-                console.error(
-                    `getAuthorById(${id}): detected HTML payload from MCP; falling back to proxy`,
-                );
-                throw new Error('Upstream returned HTML');
+                throw new UpstreamError(`getAuthorById(${id})`, {
+                    reason: 'upstream returned HTML',
+                });
             }
 
             return payload ?? null;
         } catch (e) {
-            console.error(
-                'getAuthorById direct MCP call failed; falling back to proxy',
+            unstable_rethrow(e);
+            if (isUpstreamNotFound(e)) return null;
+            logger.warn(
+                `getAuthorById(${id}) direct MCP call failed; falling back to proxy`,
                 e,
             );
-            const resProxy = await fetchWithFallback(`/api/mcp/authors/${id}`);
-            if (!resProxy?.ok) {
-                const txt = await resProxy.text().catch(() => '');
-                throw new Error(
-                    `Failed to fetch author ${id}: ${resProxy.status}${txt ? ` - ${txt}` : ''}`,
-                );
-            }
-            const author = await resProxy.json();
-            return author ?? null;
+            // Fall through to the proxy route below.
         }
     }
 
     // Default: call proxy route
     const res = await fetchWithFallback(`/api/mcp/authors/${id}`);
+    if (res.status === 404) return null;
     if (!res.ok) {
-        const txt = await res.text().catch(() => '');
-        throw new Error(
-            `Failed to fetch author ${id}: ${res.status}${txt ? ` - ${txt}` : ''}`,
-        );
+        const err = new UpstreamError(`getAuthorById(${id})`, {
+            status: res.status,
+        });
+        logger.error(err.message);
+        throw err;
     }
     const author = await res.json();
     return author ?? null;

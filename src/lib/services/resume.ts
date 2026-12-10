@@ -2,6 +2,8 @@ import type { ResumeDocument, ResumeResponse } from '@bryandebaun/mcp-client';
 import { createApi } from '@/lib/mcp';
 import { unwrapApiResponse } from '@/lib/api-response';
 import type { Resume } from '@/lib/resume';
+import { logger } from '@/lib/logger';
+import { toUpstreamError } from '@/lib/upstream-error';
 
 /**
  * Server-side résumé service (ADR 0007 Phase 3).
@@ -29,18 +31,19 @@ function toResume(res: unknown): Resume {
 /**
  * Fetch the PUBLIC résumé (private contact fields already stripped server-side).
  *
- * Mirrors the articles service's graceful reads: returns `null` if the MCP API
- * is unreachable so `/resume` can degrade to a friendly message instead of
- * hard-crashing the ISR render.
+ * Throws an {@link UpstreamError} when the MCP API fails (issue #164). The
+ * ISR `/resume` page wraps this in `withBuildFallback` so a build without MCP
+ * access still succeeds.
  */
-export async function getPublicResume(): Promise<Resume | null> {
+export async function getPublicResume(): Promise<Resume> {
     try {
         const api = createApi();
         const res = await api.api.getResume();
         return toResume(res);
     } catch (e) {
-        console.error('getPublicResume failed; returning null', e);
-        return null;
+        const err = toUpstreamError('getPublicResume', e);
+        logger.error(err.message, e);
+        throw err;
     }
 }
 
@@ -49,16 +52,18 @@ export async function getPublicResume(): Promise<Resume | null> {
  * the server-to-server API key. This feeds the gated `/resume/full` render and
  * the admin editor's initial load — NEVER a public surface.
  *
- * Graceful `null` on failure, mirroring {@link getPublicResume}.
+ * Throws an {@link UpstreamError} when the MCP API fails, like
+ * {@link getPublicResume}.
  */
-export async function getFullResume(): Promise<Resume | null> {
+export async function getFullResume(): Promise<Resume> {
     try {
         const api = createApi();
         const res = await api.api.getResumeFull();
         return toResume(res);
     } catch (e) {
-        console.error('getFullResume failed; returning null', e);
-        return null;
+        const err = toUpstreamError('getFullResume', e);
+        logger.error(err.message, e);
+        throw err;
     }
 }
 

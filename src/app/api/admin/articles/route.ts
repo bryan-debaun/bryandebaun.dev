@@ -14,6 +14,7 @@ import {
 } from '@/lib/admin-articles';
 
 import { createApi as _createApi } from '@/lib/mcp';
+import { upstreamErrorResponse } from '@/lib/api-error';
 export function createApi(token?: string) {
     return _createApi(token);
 }
@@ -42,11 +43,7 @@ export async function GET() {
         const payload = unwrapApiResponse<ListArticlesResponse>(res);
         return NextResponse.json({ articles: payload?.articles ?? [] });
     } catch (e) {
-        console.error('Admin: failed to list articles', e);
-        return NextResponse.json(
-            { error: 'Failed to list articles' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to list articles');
     }
 }
 
@@ -82,10 +79,6 @@ export async function POST(req: NextRequest) {
                 { status: 400 },
             );
         }
-        console.error('Admin: failed to create article', e);
-        return NextResponse.json(
-            { error: 'Failed to create article' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to create article');
     }
 }

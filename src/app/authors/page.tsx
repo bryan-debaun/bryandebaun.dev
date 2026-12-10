@@ -7,6 +7,10 @@ export const metadata: Metadata = {
         'Authors featured in Bryan DeBaun’s reading library and book collection.',
 };
 
+// Live MCP data on every request. Explicit so `next build` never prerenders it:
+// a build without MCP access must not fail, and must not bake in an empty list.
+export const dynamic = 'force-dynamic';
+
 export default async function Page() {
     // Use service wrapper to fetch authors
     const { listAuthors } = await import('@/lib/services/authors');

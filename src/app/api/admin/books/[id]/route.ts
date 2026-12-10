@@ -5,6 +5,7 @@ import { unwrapApiResponse } from '@/lib/api-response';
 import { createClient } from '@/lib/supabase/server';
 
 import { createApi as _createApi } from '@/lib/mcp';
+import { upstreamErrorResponse } from '@/lib/api-error';
 export function createApi(token?: string) {
     return _createApi(token);
 }
@@ -33,11 +34,7 @@ export async function PATCH(
         const updated = unwrapApiResponse(res);
         return NextResponse.json(updated);
     } catch (e) {
-        console.error('Admin: failed to update book', e);
-        return NextResponse.json(
-            { error: 'Failed to update book' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to update book');
     }
 }
 
@@ -60,10 +57,6 @@ export async function DELETE(
         await api.api.deleteBook(id);
         return new NextResponse(null, { status: 204 });
     } catch (e) {
-        console.error('Admin: failed to delete book', e);
-        return NextResponse.json(
-            { error: 'Failed to delete book' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to delete book');
     }
 }

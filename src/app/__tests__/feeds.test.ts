@@ -78,3 +78,36 @@ describe('rss.xml route', () => {
         expect(xml).not.toContain('<item>');
     });
 });
+
+// Issue #164: these are ISR routes. At revalidation time an MCP failure must
+// throw (so the last good feed/sitemap keeps being served, not an empty one);
+// only `next build` falls back to static-entries-only / an empty feed.
+describe('feeds when the MCP server is down', () => {
+    const originalPhase = process.env.NEXT_PHASE;
+    afterEach(() => {
+        if (originalPhase === undefined) delete process.env.NEXT_PHASE;
+        else process.env.NEXT_PHASE = originalPhase;
+        vi.restoreAllMocks();
+    });
+
+    it('rss.xml and sitemap throw at revalidation time', async () => {
+        delete process.env.NEXT_PHASE;
+        listPublishedArticles.mockRejectedValue(new Error('MCP down'));
+        const { GET } = await import('@/app/rss.xml/route');
+        await expect(GET()).rejects.toThrow('MCP down');
+        const { default: sitemap } = await import('@/app/sitemap');
+        await expect(sitemap()).rejects.toThrow('MCP down');
+    });
+
+    it('fall back during next build so the build still succeeds', async () => {
+        process.env.NEXT_PHASE = 'phase-production-build';
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        listPublishedArticles.mockRejectedValue(new Error('MCP down'));
+        const { GET } = await import('@/app/rss.xml/route');
+        const xml = await (await GET()).text();
+        expect(xml).toContain('<rss version="2.0">');
+        const { default: sitemap } = await import('@/app/sitemap');
+        const urls = (await sitemap()).map((e) => e.url);
+        expect(urls).toContain('https://bryandebaun.dev/about');
+    });
+});

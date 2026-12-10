@@ -9,6 +9,7 @@ import { unwrapApiResponse } from '@/lib/api-response';
 import { createClient } from '@/lib/supabase/server';
 
 import { createApi as _createApi } from '@/lib/mcp';
+import { upstreamErrorResponse } from '@/lib/api-error';
 export function createApi(token?: string) {
     return _createApi(token);
 }
@@ -69,10 +70,6 @@ export async function GET(req: NextRequest) {
         const payload = unwrapApiResponse<BetAnalyticsResponse>(res);
         return NextResponse.json(payload);
     } catch (e) {
-        console.error('Admin: failed to load bet analytics', e);
-        return NextResponse.json(
-            { error: 'Failed to load bet analytics' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to load bet analytics');
     }
 }

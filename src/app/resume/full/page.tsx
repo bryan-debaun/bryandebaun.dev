@@ -31,11 +31,10 @@ export default async function ResumeFullPage() {
     if (!allowed) notFound();
 
     // Full, contact-bearing render sourced from the MCP `Resume` singleton
-    // (ADR 0007 Phase 3). A null (MCP unreachable) is treated as not-found so
-    // the PDF generator / admin preview fails closed rather than rendering an
-    // empty document.
+    // (ADR 0007 Phase 3). An MCP failure throws, so the PDF generator / admin
+    // preview fails closed on ../error.tsx rather than rendering an empty
+    // document.
     const resume = await getFullResume();
-    if (!resume) notFound();
 
     return <ResumeDocument resume={resume} includePrivateContact />;
 }

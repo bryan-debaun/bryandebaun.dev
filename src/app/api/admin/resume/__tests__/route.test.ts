@@ -85,11 +85,26 @@ describe('GET /api/admin/resume', () => {
         expect((res as Response).status).toBe(401);
     });
 
-    it('returns 502 when the service cannot load', async () => {
-        getFullResume.mockResolvedValueOnce(null);
+    it('returns 502 with the error body when the MCP server is down', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        getFullResume.mockRejectedValueOnce(new Error('connect ECONNREFUSED'));
         const route = await import('../route');
-        const res = await route.GET();
-        expect((res as Response).status).toBe(502);
+        const res = (await route.GET()) as Response;
+        expect(res.status).toBe(502);
+        expect(await res.json()).toEqual({ error: 'Failed to load résumé' });
+    });
+
+    it('passes through the upstream error status', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        getFullResume.mockRejectedValueOnce(
+            Object.assign(new Error('Service Unavailable'), {
+                response: { status: 503 },
+            }),
+        );
+        const route = await import('../route');
+        const res = (await route.GET()) as Response;
+        expect(res.status).toBe(503);
+        expect(await res.json()).toEqual({ error: 'Failed to load résumé' });
     });
 });
 
