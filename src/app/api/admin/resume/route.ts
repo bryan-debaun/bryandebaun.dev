@@ -4,6 +4,7 @@ import { requireAdmin } from '@/lib/auth-guard';
 import { createClient } from '@/lib/supabase/server';
 import { getFullResume, updateResume } from '@/lib/services/resume';
 import type { Resume } from '@/lib/resume';
+import { upstreamErrorResponse } from '@/lib/api-error';
 
 /**
  * Admin résumé content API (ADR 0007 Phase 3).
@@ -14,7 +15,7 @@ import type { Resume } from '@/lib/resume';
  *
  * Mirrors the articles admin routes: `requireAdmin` gate, JWT passthrough via
  * `getSession()`, 400 with `fieldErrors` on validation failure, 502 on backend
- * failure.
+ * failure (or the upstream's own error status; see `src/lib/api-error.ts`).
  */
 
 /** Reject absurdly large bodies before parsing/forwarding (mirrors articles). */
@@ -78,14 +79,12 @@ export async function GET() {
     const guard = await requireAdmin();
     if (guard) return guard;
 
-    const resume = await getFullResume();
-    if (!resume) {
-        return NextResponse.json(
-            { error: 'Failed to load résumé' },
-            { status: 502 },
-        );
+    try {
+        const resume = await getFullResume();
+        return NextResponse.json({ resume });
+    } catch (e) {
+        return upstreamErrorResponse(e, 'Failed to load résumé');
     }
-    return NextResponse.json({ resume });
 }
 
 /**
@@ -144,10 +143,6 @@ export async function PUT(req: NextRequest) {
         revalidatePath('/resume/full');
         return NextResponse.json({ resume: updated });
     } catch (e) {
-        console.error('Admin: failed to update résumé', e);
-        return NextResponse.json(
-            { error: 'Failed to update résumé' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to update résumé');
     }
 }

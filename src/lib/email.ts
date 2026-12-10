@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { logger } from '@/lib/logger';
 
 /**
  * Input for a contact-form submission. All fields are assumed to have already
@@ -81,7 +82,7 @@ export async function sendContactEmail(
 ): Promise<SendContactResult> {
     const config = readResendConfig();
     if (!config) {
-        console.warn(
+        logger.warn(
             'email.sendContactEmail: Resend is not configured (missing RESEND_API_KEY / CONTACT_TO_EMAIL / CONTACT_FROM_EMAIL); skipping send.',
         );
         return { ok: false, reason: 'unconfigured' };
@@ -111,7 +112,7 @@ export async function sendContactEmail(
         });
 
         if (error) {
-            console.error('email.sendContactEmail: Resend send failed', {
+            logger.error('email.sendContactEmail: Resend send failed', {
                 name: error.name,
             });
             return {
@@ -124,7 +125,7 @@ export async function sendContactEmail(
         return { ok: true };
     } catch (e) {
         const error = e as Error;
-        console.error('email.sendContactEmail: unexpected send error', {
+        logger.error('email.sendContactEmail: unexpected send error', {
             message: error.message,
         });
         return { ok: false, reason: 'send_failed', detail: error.message };
@@ -179,7 +180,7 @@ export async function sendInviteEmail(
 ): Promise<SendContactResult> {
     const config = readInviteResendConfig();
     if (!config) {
-        console.warn(
+        logger.warn(
             'email.sendInviteEmail: Resend is not configured (missing RESEND_API_KEY / CONTACT_FROM_EMAIL); skipping send.',
         );
         return { ok: false, reason: 'unconfigured' };
@@ -215,7 +216,7 @@ export async function sendInviteEmail(
         });
 
         if (error) {
-            console.error('email.sendInviteEmail: Resend send failed', {
+            logger.error('email.sendInviteEmail: Resend send failed', {
                 name: error.name,
             });
             return {
@@ -228,7 +229,7 @@ export async function sendInviteEmail(
         return { ok: true };
     } catch (e) {
         const error = e as Error;
-        console.error('email.sendInviteEmail: unexpected send error', {
+        logger.error('email.sendInviteEmail: unexpected send error', {
             message: error.message,
         });
         return { ok: false, reason: 'send_failed', detail: error.message };
@@ -271,7 +272,7 @@ export async function sendResumeApprovalEmail(
 ): Promise<SendContactResult> {
     const config = readInviteResendConfig();
     if (!config) {
-        console.warn(
+        logger.warn(
             'email.sendResumeApprovalEmail: Resend is not configured (missing RESEND_API_KEY / CONTACT_FROM_EMAIL); skipping send.',
         );
         return { ok: false, reason: 'unconfigured' };
@@ -310,7 +311,7 @@ export async function sendResumeApprovalEmail(
         });
 
         if (error) {
-            console.error('email.sendResumeApprovalEmail: Resend send failed', {
+            logger.error('email.sendResumeApprovalEmail: Resend send failed', {
                 name: error.name,
             });
             return {
@@ -323,7 +324,7 @@ export async function sendResumeApprovalEmail(
         return { ok: true };
     } catch (e) {
         const error = e as Error;
-        console.error('email.sendResumeApprovalEmail: unexpected send error', {
+        logger.error('email.sendResumeApprovalEmail: unexpected send error', {
             message: error.message,
         });
         return { ok: false, reason: 'send_failed', detail: error.message };

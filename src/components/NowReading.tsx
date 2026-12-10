@@ -1,5 +1,6 @@
 import { ItemStatus } from '@bryandebaun/mcp-client';
 import { listBooks } from '@/lib/services/books';
+import { withBuildFallback } from '@/lib/build-phase';
 import BookNote from './BookNote';
 
 /**
@@ -9,9 +10,12 @@ import BookNote from './BookNote';
  * frontmatter (Contentlayer). The DB-backed Article model has no such field, so
  * this now sources the same UX from the books API: any book whose status is
  * `IN_PROGRESS`. Renders nothing when there are none (unchanged behavior).
+ *
+ * Rendered inside the static /about page, so a build without MCP access
+ * renders nothing here instead of failing the build (see withBuildFallback).
  */
 export default async function NowReading() {
-    const books = await listBooks();
+    const books = await withBuildFallback('NowReading', () => listBooks(), []);
     const reading = books.filter((b) => b.status === ItemStatus.IN_PROGRESS);
     if (reading.length === 0) return null;
     return (

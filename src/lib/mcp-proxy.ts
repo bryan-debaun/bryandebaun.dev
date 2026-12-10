@@ -1,6 +1,8 @@
 import type { Api as ApiType } from '@bryandebaun/mcp-client';
 import { unwrapApiResponse } from '@/lib/api-response';
 import { createApi } from './mcp';
+import { logger } from '@/lib/logger';
+import { errorResponseStatus } from '@/lib/upstream-error';
 
 /**
  * Return true if the provided payload appears to be an unexpected HTML body.
@@ -114,7 +116,7 @@ export async function proxyCall<T = unknown>(
                     defaults?.headers?.authorization,
             );
             const debugHeader = defaults?.headers?.['X-Debug-MCP'];
-            console.info('MCP Proxy debug: prepared to call generated client', {
+            logger.info('MCP Proxy debug: prepared to call generated client', {
                 baseURL: defaults?.baseURL,
                 hasAuth: hasAuthHeader,
                 debugHeader,
@@ -125,7 +127,7 @@ export async function proxyCall<T = unknown>(
         const payload = unwrapApiResponse<T>(res);
 
         if (debug && callInfo) {
-            console.info('MCP Proxy debug: client call', {
+            logger.info('MCP Proxy debug: client call', {
                 method: callInfo.method,
                 args: callInfo.args,
             });
@@ -143,12 +145,12 @@ export async function proxyCall<T = unknown>(
                 const sample = String(payload ?? '')
                     .slice(0, 512)
                     .replace(/\s+/g, ' ');
-                console.error(
+                logger.error(
                     'MCP Proxy error: upstream returned HTML (possible Cloudflare challenge)',
                     { status, sample },
                 );
             } catch {
-                console.error(
+                logger.error(
                     'MCP Proxy error: upstream returned HTML (possible Cloudflare challenge)',
                 );
             }
@@ -182,19 +184,20 @@ export async function proxyCall<T = unknown>(
             }
 
             if (status || sample) {
-                console.error('MCP Proxy error', { status, sample, error: e });
+                logger.error('MCP Proxy error', { status, sample, error: e });
             } else {
-                console.error('MCP Proxy error', e);
+                logger.error('MCP Proxy error', e);
             }
 
-            const resolvedStatus = status ?? 502;
+            // The upstream's own 4xx/5xx when it sent one, else 502 (issue #164).
+            const resolvedStatus = errorResponseStatus(e);
             return {
                 status: resolvedStatus,
                 body: { error: 'Failed to fetch from MCP' },
             };
         } catch {
             // If our diagnostic logging fails for any reason, fall back to a minimal log and 502
-            console.error('MCP Proxy error', e);
+            logger.error('MCP Proxy error', e);
             return { status: 502, body: { error: 'Failed to fetch from MCP' } };
         }
     }

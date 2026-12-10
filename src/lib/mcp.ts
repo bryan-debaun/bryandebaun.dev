@@ -1,4 +1,5 @@
 import { Api } from '@bryandebaun/mcp-client';
+import { logger } from '@/lib/logger';
 
 /**
  * Create an MCP API client with proper authentication headers
@@ -63,7 +64,7 @@ export function createApi(userToken?: string) {
                 process.env.DEBUG_MCP !== '0');
         if (debug) {
             // Do NOT log the API key itself — only indicate presence of auth and the base URL.
-            console.info('createApi', {
+            logger.info('createApi', {
                 baseURL,
                 hasAuth,
                 authType: userToken ? 'supabase' : 'api-key',

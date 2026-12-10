@@ -10,6 +10,7 @@ import {
 } from '@/lib/admin-articles';
 
 import { createApi as _createApi } from '@/lib/mcp';
+import { upstreamErrorResponse } from '@/lib/api-error';
 export function createApi(token?: string) {
     return _createApi(token);
 }
@@ -52,11 +53,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
                 { status: 400 },
             );
         }
-        console.error('Admin: failed to update article', e);
-        return NextResponse.json(
-            { error: 'Failed to update article' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to update article');
     }
 }
 
@@ -83,10 +80,6 @@ export async function DELETE(_req: NextRequest, context: RouteContext) {
         revalidateArticlePaths(revalidatePath, slug);
         return new NextResponse(null, { status: 204 });
     } catch (e) {
-        console.error('Admin: failed to delete article', e);
-        return NextResponse.json(
-            { error: 'Failed to delete article' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to delete article');
     }
 }

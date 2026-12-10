@@ -12,6 +12,8 @@ import type {
 import { createApi } from '@/lib/mcp';
 import { unwrapApiResponse } from '@/lib/api-response';
 import { parseBetLegs } from '@/lib/bets';
+import { logger } from '@/lib/logger';
+import { toUpstreamError, UpstreamError } from '@/lib/upstream-error';
 
 /**
  * Public, read-only Bets service.
@@ -162,9 +164,9 @@ function mcpConfigured(): boolean {
 }
 
 /**
- * Fetch all bets and return them as money-free {@link PublicBet}s. Fails
- * gracefully (empty list) when the API is unreachable or unconfigured, mirroring
- * the books service, so the public page always renders.
+ * Fetch all bets and return them as money-free {@link PublicBet}s. Returns an
+ * empty list when bet tracking is not configured (no MCP env at all); an
+ * upstream failure throws an {@link UpstreamError} (issue #164).
  */
 export async function listPublicBets(): Promise<PublicBet[]> {
     if (!mcpConfigured()) return [];
@@ -175,14 +177,16 @@ export async function listPublicBets(): Promise<PublicBet[]> {
         const bets = payload?.bets ?? [];
         return bets.map(toPublicBet);
     } catch (e) {
-        console.error('listPublicBets failed; returning empty list', e);
-        return [];
+        const err = toUpstreamError('listPublicBets', e);
+        logger.error(err.message, e);
+        throw err;
     }
 }
 
 /**
  * Fetch the intuition-vs-AI scoreboard as money-free analytics. Returns `null`
- * on failure so the UI can show an empty state.
+ * only when bet tracking is not configured; an upstream failure or a malformed
+ * payload throws an {@link UpstreamError} (issue #164).
  */
 export async function getPublicBetAnalytics(): Promise<PublicBetAnalytics | null> {
     if (!mcpConfigured()) return null;
@@ -190,10 +194,15 @@ export async function getPublicBetAnalytics(): Promise<PublicBetAnalytics | null
         const api = createApi();
         const res = await api.api.getAnalytics();
         const payload = unwrapApiResponse<BetAnalyticsResponse>(res);
-        if (!payload?.overall || !payload?.bySource) return null;
+        if (!payload?.overall || !payload?.bySource) {
+            throw new UpstreamError('getPublicBetAnalytics', {
+                reason: 'malformed analytics payload',
+            });
+        }
         return toPublicAnalytics(payload);
     } catch (e) {
-        console.error('getPublicBetAnalytics failed; returning null', e);
-        return null;
+        const err = toUpstreamError('getPublicBetAnalytics', e);
+        logger.error(err.message, e);
+        throw err;
     }
 }

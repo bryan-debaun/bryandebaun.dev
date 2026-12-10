@@ -1,7 +1,11 @@
+import { unstable_rethrow } from 'next/navigation';
+import { logger } from '@/lib/logger';
+
 /**
  * Server-safe fetch that retries with an absolute origin if the runtime rejects
  * relative URLs, and applies a request timeout. If requests fail or time out,
- * we return a safe empty JSON response (HTTP 504) so builds and SSR don't hang.
+ * we return a JSON error response (HTTP 504) so builds and SSR don't hang; the
+ * services treat any non-ok response as an upstream failure and throw.
  */
 export async function fetchWithFallback(
     path: string,
@@ -21,6 +25,9 @@ export async function fetchWithFallback(
     try {
         return await makeRequest(path, init);
     } catch (err: unknown) {
+        // Never swallow Next.js control flow (e.g. the dynamic-usage bailout an
+        // uncached fetch throws while prerendering) as if it were a network error.
+        unstable_rethrow(err);
         // If we got a parse error for relative URLs in certain runtimes, retry with an origin
         if (typeof err === 'object' && err !== null) {
             const message = (err as { message?: unknown }).message;
@@ -56,13 +63,13 @@ export async function fetchWithFallback(
                         }
 
                         try {
-                            console.info(
+                            logger.info(
                                 'fetchWithFallback: retrying directly to MCP upstream',
                                 { url, hasAuth: Boolean(mcpKey) },
                             );
                             return await makeRequest(url, upstreamInit);
                         } catch (err2) {
-                            console.error(
+                            logger.error(
                                 'fetchWithFallback upstream retry failed',
                                 { path, url, err: err2 },
                             );
@@ -89,7 +96,7 @@ export async function fetchWithFallback(
                 } catch (err2) {
                     // Include diagnostic logging for the retry failure so preview builds can show details
                     retryErr = err2;
-                    console.error('fetchWithFallback retry failed', {
+                    logger.error('fetchWithFallback retry failed', {
                         path,
                         origin,
                         err: err2,
@@ -110,7 +117,7 @@ export async function fetchWithFallback(
 
         // Log the original error so we can diagnose preview failures (will appear in server logs)
         try {
-            console.error('fetchWithFallback error', { path, err });
+            logger.error('fetchWithFallback error', { path, err });
         } catch {
             // ignore logging failures
         }

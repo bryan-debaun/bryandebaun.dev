@@ -3,6 +3,12 @@ import { ArticleReadStatus, ArticleStatus } from '@bryandebaun/mcp-client';
 import { createApi } from '@/lib/mcp';
 import { unwrapApiResponse } from '@/lib/api-response';
 import { looksLikeHtmlPayload } from '@/lib/mcp-proxy';
+import { logger } from '@/lib/logger';
+import {
+    isUpstreamNotFound,
+    toUpstreamError,
+    UpstreamError,
+} from '@/lib/upstream-error';
 
 export type { Article } from '@bryandebaun/mcp-client';
 
@@ -12,8 +18,9 @@ export type { Article } from '@bryandebaun/mcp-client';
  * Public reads MUST request `published` only — drafts require an admin JWT and
  * must never be exposed on public pages, the sitemap, or the RSS feed.
  *
- * Mirrors the books/authors services: graceful failure (returns an empty list)
- * if the API is unreachable, so the build (ISR) and pages never hard-crash.
+ * An empty list means nothing is published. Any upstream failure throws an
+ * {@link UpstreamError} (issue #164); prerendered callers decide what a
+ * build-time outage renders via `withBuildFallback` (`src/lib/build-phase.ts`).
  */
 export async function listPublishedArticles(): Promise<Article[]> {
     try {
@@ -24,16 +31,16 @@ export async function listPublishedArticles(): Promise<Article[]> {
         const payload = unwrapApiResponse<ListArticlesResponse>(res);
 
         if (await looksLikeHtmlPayload(payload)) {
-            console.error(
-                'listPublishedArticles: detected HTML payload from MCP; returning empty list',
-            );
-            return [];
+            throw new UpstreamError('listPublishedArticles', {
+                reason: 'upstream returned HTML',
+            });
         }
 
         return payload?.articles ?? [];
     } catch (e) {
-        console.error('listPublishedArticles failed; returning empty list', e);
-        return [];
+        const err = toUpstreamError('listPublishedArticles', e);
+        logger.error(err.message, e);
+        throw err;
     }
 }
 
@@ -63,8 +70,8 @@ export async function listRecentPublishedArticles(
 
 /**
  * Fetch a single published article by slug. Returns `null` when the article is
- * missing, not published, or the API is unreachable — callers should render a
- * not-found state in that case.
+ * missing (upstream 404) or not published — callers should render a not-found
+ * state in that case. Any other upstream failure throws an {@link UpstreamError}.
  */
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
     try {
@@ -75,10 +82,9 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
         const payload = unwrapApiResponse<Article>(res);
 
         if (await looksLikeHtmlPayload(payload)) {
-            console.error(
-                `getArticleBySlug(${slug}): detected HTML payload from MCP; returning null`,
-            );
-            return null;
+            throw new UpstreamError(`getArticleBySlug(${slug})`, {
+                reason: 'upstream returned HTML',
+            });
         }
 
         // Defensive: never surface a non-published article on the public path,
@@ -89,7 +95,9 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
 
         return payload;
     } catch (e) {
-        console.error(`getArticleBySlug(${slug}) failed; returning null`, e);
-        return null;
+        if (isUpstreamNotFound(e)) return null;
+        const err = toUpstreamError(`getArticleBySlug(${slug})`, e);
+        logger.error(err.message, e);
+        throw err;
     }
 }
