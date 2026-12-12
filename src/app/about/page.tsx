@@ -10,6 +10,12 @@ export const metadata: Metadata = {
         'Bryan DeBaun — a Senior Software Engineer focused on web platforms, cloud-native systems, and developer tools.',
 };
 
+// ISR: "Now Reading" and the writing list come from the MCP server. Hourly
+// revalidation keeps them current without a deploy, and lets a build made
+// without MCP access (which renders those sections empty) heal itself; a failed
+// revalidation keeps serving the last good page (issue #164).
+export const revalidate = 3600;
+
 export default function About() {
     return (
         <div className="prose prose-norwegian dark:prose-invert max-w-none">

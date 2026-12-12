@@ -77,3 +77,62 @@ describe('services fallback behavior (server-side)', () => {
         expect(book).toEqual({ id: 1, title: 'proxied book' });
     });
 });
+
+// Issue #164: with MCP_BASE_URL set, the direct client call runs first. A 404
+// means "no such book"; any other failure falls back to the proxy, and if that
+// fails too the service throws instead of returning [] / null.
+describe('services direct-call failures (server-side, MCP_BASE_URL set)', () => {
+    const originalBase = process.env.MCP_BASE_URL;
+
+    beforeEach(() => {
+        (global as any).window = undefined;
+        process.env.MCP_BASE_URL = 'https://mcp.example.test';
+        (fetchWithFallback as any).mockClear();
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        (global as any).window = originalWindow;
+        if (originalBase === undefined) delete process.env.MCP_BASE_URL;
+        else process.env.MCP_BASE_URL = originalBase;
+        (createApi as any).mockReset();
+        (fetchWithFallback as any).mockReset();
+        vi.restoreAllMocks();
+    });
+
+    it('getBookById returns null on an upstream 404 without trying the proxy', async () => {
+        (createApi as any).mockImplementation(() => ({
+            api: {
+                getBook: async () => {
+                    throw Object.assign(new Error('Not Found'), {
+                        response: { status: 404 },
+                    });
+                },
+            },
+        }));
+
+        await expect(getBookById(9)).resolves.toBeNull();
+        expect(fetchWithFallback).not.toHaveBeenCalled();
+    });
+
+    it('listBooks throws when both the direct call and the proxy fail', async () => {
+        (createApi as any).mockImplementation(() => ({
+            api: {
+                listBooks: async () => {
+                    throw new Error('connect ECONNREFUSED');
+                },
+            },
+        }));
+        (fetchWithFallback as any).mockResolvedValue(
+            new Response(JSON.stringify({ error: 'Failed to fetch' }), {
+                status: 504,
+            }),
+        );
+
+        await expect(listBooks()).rejects.toMatchObject({
+            name: 'UpstreamError',
+            status: 504,
+        });
+    });
+});

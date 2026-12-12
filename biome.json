@@ -8,8 +8,7 @@
             "!.next/**",
             "!out/**",
             "!build/**",
-            "!next-env.d.ts",
-            "!packages/*/dist/**"
+            "!next-env.d.ts"
         ]
     },
     "formatter": {

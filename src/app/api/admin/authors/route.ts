@@ -5,6 +5,7 @@ import { unwrapApiResponse } from '@/lib/api-response';
 import { createClient } from '@/lib/supabase/server';
 
 import { createApi as _createApi } from '@/lib/mcp';
+import { upstreamErrorResponse } from '@/lib/api-error';
 export function createApi(token?: string) {
     return _createApi(token);
 }
@@ -25,10 +26,6 @@ export async function POST(req: NextRequest) {
         const created = unwrapApiResponse(res);
         return NextResponse.json(created, { status: 201 });
     } catch (e) {
-        console.error('Admin: failed to create author', e);
-        return NextResponse.json(
-            { error: 'Failed to create author' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to create author');
     }
 }

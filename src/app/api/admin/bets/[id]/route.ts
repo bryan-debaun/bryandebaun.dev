@@ -5,6 +5,7 @@ import { unwrapApiResponse } from '@/lib/api-response';
 import { createClient } from '@/lib/supabase/server';
 
 import { createApi as _createApi } from '@/lib/mcp';
+import { upstreamErrorResponse } from '@/lib/api-error';
 export function createApi(token?: string) {
     return _createApi(token);
 }
@@ -45,11 +46,7 @@ export async function PUT(
         const updated = unwrapApiResponse(res);
         return NextResponse.json(updated);
     } catch (e) {
-        console.error('Admin: failed to update bet', e);
-        return NextResponse.json(
-            { error: 'Failed to update bet' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to update bet');
     }
 }
 
@@ -77,10 +74,6 @@ export async function DELETE(
         await api.api.deleteBet(id);
         return new NextResponse(null, { status: 204 });
     } catch (e) {
-        console.error('Admin: failed to delete bet', e);
-        return NextResponse.json(
-            { error: 'Failed to delete bet' },
-            { status: 502 },
-        );
+        return upstreamErrorResponse(e, 'Failed to delete bet');
     }
 }

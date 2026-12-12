@@ -17,7 +17,7 @@ Review the current diff (`git diff`, `git diff main...HEAD`) against the linked 
 2. **Security** — no secrets/keys in code or logs; `MCP_API_KEY` / Supabase JWT handled server-side only; input validation on routes/actions; no SSRF/injection via the MCP client.
 3. **Accessibility** — semantic HTML, labels/roles, keyboard nav, contrast; doesn't regress the a11y/visual suite.
 4. **Performance** — Server vs Client component boundaries, unnecessary client JS, image handling (`sharp`/next-image), data-fetch waterfalls to the MCP server.
-5. **Conventions** — App Router patterns, Tailwind v4 usage, TypeScript strictness (no stray `any`), and **not** hand-editing the generated `packages/mcp-client`.
+5. **Conventions** — App Router patterns, Tailwind v4 usage, TypeScript strictness (no stray `any`), and MCP access going through `createApi()` (`src/lib/mcp.ts`) and the published `@bryandebaun/mcp-client`.
 
 ## Method
 

@@ -53,10 +53,13 @@ describe('getPublicResume', () => {
         expect(result?.basics.privateContact).toBeUndefined();
     });
 
-    it('returns null when the API throws', async () => {
+    it('throws an UpstreamError when the API throws', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
         getResume.mockRejectedValue(new Error('MCP down'));
-        expect(await getPublicResume()).toBeNull();
+        await expect(getPublicResume()).rejects.toMatchObject({
+            name: 'UpstreamError',
+            operation: 'getPublicResume',
+        });
     });
 });
 
@@ -70,10 +73,13 @@ describe('getFullResume', () => {
         );
     });
 
-    it('returns null when the API throws', async () => {
+    it('throws an UpstreamError when the API throws', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
         getResumeFull.mockRejectedValue(new Error('MCP down'));
-        expect(await getFullResume()).toBeNull();
+        await expect(getFullResume()).rejects.toMatchObject({
+            name: 'UpstreamError',
+            operation: 'getFullResume',
+        });
     });
 });
 

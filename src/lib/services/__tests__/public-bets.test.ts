@@ -148,10 +148,13 @@ describe('listPublicBets — money sanitization (security guard)', () => {
         expect(leg).not.toHaveProperty('payout');
     });
 
-    it('returns an empty list when the API throws (graceful failure)', async () => {
+    it('throws an UpstreamError when the API throws (never an empty list)', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
         listBets.mockRejectedValue(new Error('network down'));
-        await expect(listPublicBets()).resolves.toEqual([]);
+        await expect(listPublicBets()).rejects.toMatchObject({
+            name: 'UpstreamError',
+            operation: 'listPublicBets',
+        });
     });
 
     it('returns an empty list when the payload has no bets', async () => {
@@ -190,14 +193,19 @@ describe('getPublicBetAnalytics — money sanitization (security guard)', () => 
         }
     });
 
-    it('returns null when the API throws (graceful failure)', async () => {
+    it('throws an UpstreamError when the API throws', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
         getAnalytics.mockRejectedValue(new Error('boom'));
-        await expect(getPublicBetAnalytics()).resolves.toBeNull();
+        await expect(getPublicBetAnalytics()).rejects.toMatchObject({
+            name: 'UpstreamError',
+        });
     });
 
-    it('returns null when the payload is malformed', async () => {
+    it('throws when the payload is malformed', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
         getAnalytics.mockResolvedValue({ data: {} });
-        await expect(getPublicBetAnalytics()).resolves.toBeNull();
+        await expect(getPublicBetAnalytics()).rejects.toThrow(
+            /malformed analytics payload/,
+        );
     });
 });

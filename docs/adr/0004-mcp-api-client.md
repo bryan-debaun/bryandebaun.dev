@@ -2,7 +2,18 @@
 
 Date: 2026-06-28
 
-Status: Accepted
+Status: Accepted — generation and CI validation **superseded** (2026-12, #162)
+
+> **Update (2026-12, #162):** The client is no longer generated in this repo. The
+> MCP server commits its OpenAPI spec, gates breaking changes on it, and publishes
+> `@bryandebaun/mcp-client` to npmjs.com (semver from the spec diff). This site
+> depends on a pinned version; Dependabot raises each server release as its own PR,
+> and that PR's typecheck is where contract changes surface. `packages/mcp-client`,
+> `generate:mcp-client`, `verify:mcp-client` and the `verify-mcp-client` workflow
+> are gone, and with them the need for `MCP_API_KEY` to build or typecheck. The
+> auth model below (JWT in `Authorization`, gateway key in `X-Mcp-Api-Key`) still
+> holds; it now lives in the package's `createMcpClient`, wrapped by
+> `src/lib/mcp.ts`.
 
 ## Context
 

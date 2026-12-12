@@ -39,7 +39,7 @@ Package scripts are unchanged; run them through Doppler for managed secrets:
 
 ```powershell
 doppler run -- pnpm dev            # next dev --turbopack
-doppler run -- pnpm run build      # build:packages → tsx scripts/build.ts
+doppler run -- pnpm run build      # tsx scripts/build.ts
 doppler run -- pnpm start          # next start
 ```
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Card from '@/components/Card';
 import { listRecentPublishedArticles } from '@/lib/services/articles';
 import { formatDate } from '@/lib/dates';
+import { withBuildFallback } from '@/lib/build-phase';
 
 export const metadata: Metadata = {
     title: 'Philosophy & Thoughts — Bryan DeBaun',
@@ -14,7 +15,14 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function Philosophy() {
-    const posts = await listRecentPublishedArticles();
+    // At request/revalidation time an MCP failure throws: a failed ISR
+    // revalidation keeps the last good page; otherwise ./error.tsx renders.
+    // Only `next build` falls back to an empty list (see withBuildFallback).
+    const posts = await withBuildFallback(
+        'writing list',
+        () => listRecentPublishedArticles(),
+        [],
+    );
     return (
         <div className="prose prose-norwegian dark:prose-invert">
             <h2>Philosophy & Thoughts</h2>
