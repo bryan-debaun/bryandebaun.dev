@@ -26,9 +26,7 @@ function Harness({ books }: { books: any[] }) {
     const { rows, toggleStatus } = useBooks(books);
     return (
         <div>
-            <div data-testid="rating">
-                {formatRating(rows[0]?.rating)}
-            </div>
+            <div data-testid="rating">{formatRating(rows[0]?.rating)}</div>
             <button onClick={() => toggleStatus(rows[0])}>toggle</button>
         </div>
     );

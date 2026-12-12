@@ -84,7 +84,9 @@ export default function SocialAuthButtons({
                 options: { redirectTo: callback.toString() },
             });
             if (oauthError) {
-                setError(oauthError.message || 'Sign-in failed. Please try again.');
+                setError(
+                    oauthError.message || 'Sign-in failed. Please try again.',
+                );
                 setPending(null);
             }
             // On success the browser is redirected to the provider; no further
@@ -108,9 +110,7 @@ export default function SocialAuthButtons({
                     onClick={() => signIn(provider)}
                 >
                     {icon}
-                    <span>
-                        {pending === provider ? 'Redirecting…' : label}
-                    </span>
+                    <span>{pending === provider ? 'Redirecting…' : label}</span>
                 </button>
             ))}
             {error ? (

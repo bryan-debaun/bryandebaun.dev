@@ -73,9 +73,7 @@ export default function BetForm({
         initialValues?.aiRationale ?? '',
     );
     const [aiEstProb, setAiEstProb] = useState(
-        initialValues?.aiEstProb != null
-            ? String(initialValues.aiEstProb)
-            : '',
+        initialValues?.aiEstProb != null ? String(initialValues.aiEstProb) : '',
     );
     const [aiEV, setAiEV] = useState(
         initialValues?.aiEV != null ? String(initialValues.aiEV) : '',
@@ -371,9 +369,7 @@ export default function BetForm({
                                 ariaLabel="Market"
                                 className="mt-1 w-full"
                                 value={market}
-                                onValueChange={(v) =>
-                                    setMarket(v as BetMarket)
-                                }
+                                onValueChange={(v) => setMarket(v as BetMarket)}
                                 options={MARKET_OPTIONS.map((m) => ({
                                     value: m.value,
                                     label: m.label,
@@ -506,12 +502,12 @@ export default function BetForm({
                                 Parlay legs
                             </legend>
                             <p className="text-xs text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)]">
-                                Add 2+ legs (event + selection required;
-                                per-leg <strong>odds optional</strong> — leave
-                                blank for same-game parlays that don&apos;t show
-                                them). Combined odds + total stake go above.
-                                Per-leg Line is only for totals/spreads (e.g.
-                                Over 2.5 → 2.5).
+                                Add 2+ legs (event + selection required; per-leg{' '}
+                                <strong>odds optional</strong> — leave blank for
+                                same-game parlays that don&apos;t show them).
+                                Combined odds + total stake go above. Per-leg
+                                Line is only for totals/spreads (e.g. Over 2.5 →
+                                2.5).
                             </p>
                             {legs.length === 0 ? (
                                 <p className="text-sm text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)]">
@@ -708,7 +704,9 @@ export default function BetForm({
                                         step="any"
                                         className="mt-1 w-full form-input"
                                         value={aiEV}
-                                        onChange={(e) => setAiEV(e.target.value)}
+                                        onChange={(e) =>
+                                            setAiEV(e.target.value)
+                                        }
                                     />
                                 </div>
                             </div>

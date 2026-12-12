@@ -50,9 +50,7 @@ describe('sitemap', () => {
         const urls = entries.map((e) => e.url);
         expect(urls).toContain('https://bryandebaun.dev/about');
         expect(
-            urls.some((u) =>
-                u.startsWith('https://bryandebaun.dev/writing/'),
-            ),
+            urls.some((u) => u.startsWith('https://bryandebaun.dev/writing/')),
         ).toBe(false);
     });
 });

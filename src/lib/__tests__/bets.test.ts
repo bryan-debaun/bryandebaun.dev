@@ -176,7 +176,7 @@ it('clvPercent accepts a full Bet shape', () => {
         oddsAmerican: -110,
         closingOddsAmerican: -120,
     } as Pick<Bet, 'oddsAmerican' | 'closingOddsAmerican'>;
-    expect(typeof clvPercent(bet) === 'number' || clvPercent(bet) === null).toBe(
-        true,
-    );
+    expect(
+        typeof clvPercent(bet) === 'number' || clvPercent(bet) === null,
+    ).toBe(true);
 });

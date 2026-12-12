@@ -47,9 +47,7 @@ export default function Card({
                 </p>
             ) : null}
 
-            {meta ? (
-                <div className="text-sm text-muted">{meta}</div>
-            ) : null}
+            {meta ? <div className="text-sm text-muted">{meta}</div> : null}
 
             {chips && chips.length > 0 ? (
                 <ul className="mt-auto flex list-none flex-wrap gap-2 p-0">

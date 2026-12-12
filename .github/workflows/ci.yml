@@ -30,3 +30,5 @@ jobs:
       - run: pnpm run build
       - run: pnpm test
       - run: pnpm run lint
+      # Biome formats; ESLint lints (#166). Fix locally with `pnpm format`.
+      - run: pnpm run format:check

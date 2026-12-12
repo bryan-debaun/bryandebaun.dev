@@ -40,12 +40,7 @@ async function errorMessage(res: Response, fallback: string): Promise<string> {
 
 /** Fetch the filtered bet log. */
 export async function listBets(filters?: BetFilters): Promise<Bet[]> {
-    const qs = toQueryString(filters, [
-        'source',
-        'status',
-        'sport',
-        'market',
-    ]);
+    const qs = toQueryString(filters, ['source', 'status', 'sport', 'market']);
     const res = await fetch(`/api/admin/bets${qs}`);
     if (!res.ok) {
         throw new Error(await errorMessage(res, 'Failed to fetch bets'));

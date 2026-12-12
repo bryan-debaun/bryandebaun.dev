@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by `git blame` (GitHub honours this file;
+# locally: git config blame.ignoreRevsFile .git-blame-ignore-revs).
+
+# style: format src with Biome (#166)
+d20601dbf62c1e0ce08e726367b6d21c881b8c4a

@@ -95,10 +95,7 @@ export function toUpdateRequest(
         payload.newSlug = nextSlug;
     }
 
-    if (
-        targetStatus === ArticleStatus.Published &&
-        !original.publishedAt
-    ) {
+    if (targetStatus === ArticleStatus.Published && !original.publishedAt) {
         payload.publishedAt = new Date().toISOString();
     }
 

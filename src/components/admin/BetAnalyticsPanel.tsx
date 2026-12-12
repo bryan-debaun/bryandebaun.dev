@@ -92,13 +92,7 @@ function ComparisonRow({
     );
 }
 
-function OverallStat({
-    label,
-    value,
-}: {
-    label: string;
-    value: string;
-}) {
+function OverallStat({ label, value }: { label: string; value: string }) {
     return (
         <div className="flex flex-col items-center rounded-md border border-[var(--tw-prose-td-borders)] bg-[var(--background)] px-3 py-2">
             <span className="text-xs uppercase tracking-wide text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)]">
@@ -220,14 +214,8 @@ export default function BetAnalyticsPanel({
                         label="Profit"
                         value={formatProfit(overall.profit)}
                     />
-                    <OverallStat
-                        label="Record"
-                        value={formatRecord(overall)}
-                    />
-                    <OverallStat
-                        label="Count"
-                        value={String(overall.count)}
-                    />
+                    <OverallStat label="Record" value={formatRecord(overall)} />
+                    <OverallStat label="Count" value={String(overall.count)} />
                 </div>
                 <p className="mt-2 text-xs text-[var(--color-norwegian-500)]">
                     Staked {formatCurrency(overall.staked)} · {overall.pending}{' '}

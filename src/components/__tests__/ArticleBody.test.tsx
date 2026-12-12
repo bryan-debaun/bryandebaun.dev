@@ -83,7 +83,9 @@ describe('ArticleBody rendering', () => {
 
     it('pairs a themed /articles SVG with its _dark sibling and CSS-swaps', () => {
         const { container } = render(
-            <ArticleBody body={'![All committed](/articles/xe_all_committed.svg)'} />,
+            <ArticleBody
+                body={'![All committed](/articles/xe_all_committed.svg)'}
+            />,
         );
         const imgs = Array.from(container.querySelectorAll('img'));
         expect(imgs).toHaveLength(2);
@@ -153,9 +155,7 @@ describe('ArticleBody rendering', () => {
 
     it('keeps a non-themed external image as a single img', () => {
         const { container } = render(
-            <ArticleBody
-                body={'![logo](https://cdn.example.com/logo.svg)'}
-            />,
+            <ArticleBody body={'![logo](https://cdn.example.com/logo.svg)'} />,
         );
         const imgs = Array.from(container.querySelectorAll('img'));
         expect(imgs).toHaveLength(1);
@@ -168,9 +168,7 @@ describe('ArticleBody rendering', () => {
 
 describe('resolveThemedImage', () => {
     it('returns a derived pair for an uploaded #themed url', () => {
-        expect(
-            resolveThemedImage('https://x/2026/abc.svg#themed'),
-        ).toEqual({
+        expect(resolveThemedImage('https://x/2026/abc.svg#themed')).toEqual({
             light: 'https://x/2026/abc.svg',
             dark: 'https://x/2026/abc_dark.svg',
         });
