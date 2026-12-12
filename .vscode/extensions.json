@@ -2,7 +2,8 @@
   "recommendations": [
     "anthropic.claude-code",
     "dbaeumer.vscode-eslint",
-    "esbenp.prettier-vscode",
+    "biomejs.biome",
+    "vitest.explorer",
     "bradlc.vscode-tailwindcss",
     "ms-playwright.playwright"
   ]
