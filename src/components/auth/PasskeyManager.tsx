@@ -44,6 +44,28 @@ function formatDate(value: string): string {
     });
 }
 
+interface PasskeyList {
+    passkeys: Passkey[];
+    error: string | null;
+}
+
+/** List the user's passkeys. Never throws; failures come back as `error`. */
+async function fetchPasskeys(): Promise<PasskeyList> {
+    try {
+        const supabase = createClient();
+        const { data, error } = await supabase.auth.passkey.list();
+        if (error) {
+            return {
+                passkeys: [],
+                error: friendlyError(error, 'Could not load your passkeys.'),
+            };
+        }
+        return { passkeys: (data ?? []) as Passkey[], error: null };
+    } catch {
+        return { passkeys: [], error: 'Could not load your passkeys.' };
+    }
+}
+
 /**
  * Passkey management (enroll / list / rename / delete) for the signed-in user.
  *
@@ -62,33 +84,31 @@ export default function PasskeyManager() {
 
     const enabled = process.env.NEXT_PUBLIC_ENABLE_PASSKEYS === 'true';
 
-    const load = useCallback(async () => {
-        setLoading(true);
-        try {
-            const supabase = createClient();
-            const { data, error: listError } =
-                await supabase.auth.passkey.list();
-            if (listError) {
-                setError(
-                    friendlyError(listError, 'Could not load your passkeys.'),
-                );
-                setPasskeys([]);
-                return;
-            }
-            setError(null);
-            setPasskeys((data ?? []) as Passkey[]);
-        } catch {
-            setError('Could not load your passkeys.');
-            setPasskeys([]);
-        } finally {
-            setLoading(false);
-        }
+    const applyList = useCallback((result: PasskeyList) => {
+        setError(result.error);
+        setPasskeys(result.passkeys);
+        setLoading(false);
     }, []);
 
+    // Refresh after a mutation. `loading` only covers the first fetch;
+    // refreshes run under `busy`.
+    const load = useCallback(
+        async () => applyList(await fetchPasskeys()),
+        [applyList],
+    );
+
+    // State is set only in the `.then` callback, never synchronously in the
+    // effect body (react-hooks/set-state-in-effect).
     useEffect(() => {
         if (!enabled) return;
-        void load();
-    }, [enabled, load]);
+        let cancelled = false;
+        fetchPasskeys().then((result) => {
+            if (!cancelled) applyList(result);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [enabled, applyList]);
 
     if (!enabled) {
         return null;
