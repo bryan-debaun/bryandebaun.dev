@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pagesToAudit } from '../verify-a11y';
+import { pagesToAudit } from '../pages';
 
 describe('a11y verify script', () => {
     it('exports the expected pages list', () => {

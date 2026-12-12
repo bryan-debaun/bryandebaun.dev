@@ -3,6 +3,9 @@ import fs from 'fs';
 import path from 'path';
 import type { Browser, Page } from 'playwright';
 import { chromium, firefox } from 'playwright';
+// The page list lives in ./pages so tests can read it without importing this
+// file, which starts the a11y run (browsers and all) on import.
+import { pagesToAudit } from './pages';
 
 /**
  * Axe and Lighthouse results are opaque here; treat them as unknown shapes
@@ -19,8 +22,6 @@ const DEFAULT_VIEWPORTS = [
 
 const DEFAULT_BROWSERS: Array<'chromium' | 'firefox'> = ['chromium', 'firefox'];
 
-// Pages to capture for visual regression and accessibility audits (exported for tests and reuse)
-export const pagesToAudit = ['/', '/about', '/philosophy'];
 
 interface Options {
     url: string
@@ -143,7 +144,7 @@ async function run() {
     mkdirp(outDir);
 
     // Pages to capture for visual regression and accessibility audits
-    // Uses the exported `pagesToAudit` constant at module scope
+    // Uses `pagesToAudit` from ./pages
 
     let hadError = false;
 
