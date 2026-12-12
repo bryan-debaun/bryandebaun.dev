@@ -34,12 +34,13 @@ async function parseError(res: Response): Promise<never> {
 }
 
 /** Fetch the FULL résumé (incl. private contact) for the editor. Admin-only. */
-export async function getAdminResume(): Promise<Resume> {
+/** The stored résumé, or `null` when none has been created yet (#177). */
+export async function getAdminResume(): Promise<Resume | null> {
     const res = await fetch('/api/admin/resume');
     if (!res.ok) {
         return parseError(res);
     }
-    const data = (await res.json()) as { resume: Resume };
+    const data = (await res.json()) as { resume: Resume | null };
     return data.resume;
 }
 
