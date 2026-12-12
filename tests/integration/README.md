@@ -42,10 +42,6 @@ contributors without secrets aren't blocked.
 
 ## Specs
 
-- **`auth-negative.spec.ts`** — the priority suite. Anonymous → 401 and
-  non-admin → 403 on the guarded admin routes. No backend writes; must always
-  pass. (Note: `/api/admin/books` has only `POST`, so these assert against the
-  routes that actually run `requireAdmin`, not a non-existent admin `GET`.)
 - **`admin-books.crud.spec.ts`** — admin create → read (get + list) → update →
   delete → assert-gone, against the live MCP. Namespaced + torn down.
 - **`mcp-auth-probe.spec.ts`** — diagnostic: hits the MCP server's
@@ -60,17 +56,33 @@ contributors without secrets aren't blocked.
 [playwright-bdd](https://github.com/vitalets/playwright-bdd): `bddgen` compiles
 them into `.features-gen/` (gitignored) and a second project, `bdd`, runs the
 result with the same server, timeouts and secrets gate as the specs. The steps
-in `features/steps/` bind to the `anonRequest` / `userRequest` fixtures above,
+in `features/steps/` bind to the `anonRequest` / `userRequest` / `adminRequest` fixtures above,
 so a feature is a spec written for a reader who is not a developer.
+The guard contract lives **only** in the features; the old
+`auth-negative.spec.ts` it replaced is gone.
 
 ```bash
 pnpm test:bdd           # generate + run only the feature project
 pnpm test:integration   # generate + run everything (CI does this)
 ```
 
-- **`admin-guard.feature`** — the `auth-negative.spec.ts` contract as two
-  Scenario Outlines: anonymous → 401 and non-admin → 403 across the four
-  guarded routes. No writes; must always pass.
+- **`admin-guard.feature`** — every method of every `/api/admin` route:
+  anonymous → 401, non-admin → 403, and an admin gets past the guard on the
+  read-only GETs (otherwise a guard that refused everyone would pass).
+- **`admin-pages.feature`** — every `/admin` page redirects an anonymous
+  visitor to `/login` and a non-admin to `/`; an admin gets the dashboard;
+  `/resume/full` is a 404 for anyone who isn't an admin.
+- **`access-boundaries.feature`** — the guards outside `/api/admin`:
+  `/api/auth/me` for all three callers, anonymous résumé requests, résumé
+  downloads without a valid signed link, and revalidation without the secret.
+  The config gives the server it starts a throwaway `REVALIDATE_SECRET` so
+  that last one sees 401, not 503; a dev server you started yourself and that
+  gets reused needs one in its own env.
+
+None of the features write anything, so they must always pass.
+`src/app/__tests__/bdd-coverage.test.ts` (plain vitest, runs everywhere)
+fails if an admin route, method or page exists without a row in the
+admin-guard / admin-pages tables, or a row points at something that's gone.
 
 A behaviour is not "enforced" until it appears in a feature file, so a new
 guard rule gets a scenario. The official Cucumber VS Code extension is

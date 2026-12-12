@@ -26,6 +26,12 @@ if (existsSync(envLocal)) {
     process.loadEnvFile(envLocal);
 }
 
+// /api/revalidate answers 503 when no secret is configured, which would hide
+// the 401 the access-boundaries feature asserts. The server this config starts
+// inherits process.env, so give it a throwaway secret unless one is set. (A
+// server you started yourself and that's reused here keeps its own env.)
+process.env.REVALIDATE_SECRET ||= 'e2e-only-revalidate-secret';
+
 const baseURL =
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/u, '') ||
     'http://localhost:3000';
