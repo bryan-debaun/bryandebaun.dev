@@ -102,4 +102,56 @@ describe('ResumeEditor', () => {
         );
         expect(mutateAsync).not.toHaveBeenCalled();
     });
+
+    describe('when no résumé is stored yet (#177)', () => {
+        beforeEach(() => {
+            useAdminResume.mockReturnValue({
+                resume: null,
+                isLoading: false,
+                isError: false,
+                error: null,
+                refetch: vi.fn(),
+                updateMutation: { mutateAsync, isPending: false },
+            });
+        });
+
+        it('opens an empty form with a note instead of an error', () => {
+            render(<ResumeEditor />);
+            expect(
+                screen.getByText(/No résumé is saved yet/i),
+            ).toBeInTheDocument();
+            expect(screen.getByLabelText(/^Name/)).toHaveValue('');
+            expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        });
+
+        it('saving the form creates the résumé', async () => {
+            const user = userEvent.setup();
+            render(<ResumeEditor />);
+
+            await user.type(screen.getByLabelText(/^Name/), 'Bryan DeBaun');
+            await user.click(
+                screen.getByRole('button', { name: /Save résumé/i }),
+            );
+
+            await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+            expect(mutateAsync.mock.calls[0][0].basics.name).toBe(
+                'Bryan DeBaun',
+            );
+        });
+    });
+
+    it('still shows the error when loading fails for another reason', () => {
+        useAdminResume.mockReturnValue({
+            resume: undefined,
+            isLoading: false,
+            isError: true,
+            error: new Error('Failed to load résumé'),
+            refetch: vi.fn(),
+            updateMutation: { mutateAsync, isPending: false },
+        });
+        render(<ResumeEditor />);
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'Failed to load résumé',
+        );
+    });
 });

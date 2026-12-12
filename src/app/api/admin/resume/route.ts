@@ -5,11 +5,14 @@ import { createClient } from '@/lib/supabase/server';
 import { getFullResume, updateResume } from '@/lib/services/resume';
 import type { Resume } from '@/lib/resume';
 import { upstreamErrorResponse } from '@/lib/api-error';
+import { isUpstreamNotFound } from '@/lib/upstream-error';
 
 /**
  * Admin résumé content API (ADR 0007 Phase 3).
  *
- * GET  → the FULL résumé (incl. private contact) so the editor can load it.
+ * GET  → the FULL résumé (incl. private contact) so the editor can load it, or
+ *        `{ resume: null }` when none is stored yet, so the editor can create
+ *        it (#177). That is a normal state, not an upstream failure.
  * PUT  → validate + replace the singleton, forwarding the admin's Supabase JWT
  *        to the MCP server, then revalidate the public + gated résumé paths.
  *
@@ -83,6 +86,9 @@ export async function GET() {
         const resume = await getFullResume();
         return NextResponse.json({ resume });
     } catch (e) {
+        if (isUpstreamNotFound(e)) {
+            return NextResponse.json({ resume: null });
+        }
         return upstreamErrorResponse(e, 'Failed to load résumé');
     }
 }

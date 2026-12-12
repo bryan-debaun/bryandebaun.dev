@@ -106,6 +106,18 @@ describe('GET /api/admin/resume', () => {
         expect(res.status).toBe(503);
         expect(await res.json()).toEqual({ error: 'Failed to load résumé' });
     });
+
+    it('answers { resume: null } when no résumé is stored yet (#177)', async () => {
+        getFullResume.mockRejectedValueOnce(
+            Object.assign(new Error('Résumé not found'), {
+                response: { status: 404 },
+            }),
+        );
+        const route = await import('../route');
+        const res = (await route.GET()) as Response;
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual({ resume: null });
+    });
 });
 
 describe('PUT /api/admin/resume', () => {

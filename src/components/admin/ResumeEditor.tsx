@@ -21,6 +21,16 @@ import {
     type StringRow,
     type WorkRow,
 } from '@/lib/resume-editor';
+import type { Resume } from '@/lib/resume';
+
+/** Starting point when no résumé is stored yet (#177). */
+const EMPTY_RESUME: Resume = {
+    basics: { name: '', label: '', url: '', summary: '', profiles: [] },
+    work: [],
+    education: [],
+    skills: [],
+    projects: [],
+};
 
 /** A labelled text input. `id` ties the label to the control for a11y. */
 function TextField({
@@ -178,12 +188,14 @@ export default function ResumeEditor() {
     const [formError, setFormError] = useState<string | null>(null);
     const [saved, setSaved] = useState(false);
 
-    // Initialise the form model once the résumé loads.
+    // Initialise the form model once the résumé loads. `null` means none is
+    // stored yet: start from an empty form, and saving creates it (#177).
     const loadedRef = React.useRef(false);
+    const isNew = resume === null;
     React.useEffect(() => {
-        if (resume && !loadedRef.current) {
+        if (resume !== undefined && !loadedRef.current) {
             loadedRef.current = true;
-            setValues(formFromResume(resume));
+            setValues(formFromResume(resume ?? EMPTY_RESUME));
         }
     }, [resume]);
 
@@ -327,6 +339,13 @@ export default function ResumeEditor() {
                 void save();
             }}
         >
+            {isNew && (
+                <p role="status" className="text-sm text-muted">
+                    No résumé is saved yet. Fill in at least your name and save
+                    to create it.
+                </p>
+            )}
+
             {/* Basics */}
             <Section title="Basics">
                 <TextField

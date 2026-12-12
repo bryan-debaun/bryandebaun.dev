@@ -6,10 +6,10 @@ const RESUME_KEY = ['admin-resume'];
 
 /**
  * TanStack Query hook powering the admin résumé editor. Fetches the full résumé
- * (incl. private contact) and exposes an update mutation that refreshes the
+ * (incl. private contact; `null` when none exists yet) and exposes an update mutation that refreshes the
  * cached copy on success. Mirrors {@link useAdminArticles}.
  */
-export function useAdminResume(initialResume?: Resume) {
+export function useAdminResume(initialResume?: Resume | null) {
     const qc = useQueryClient();
 
     const resumeQuery = useQuery({
