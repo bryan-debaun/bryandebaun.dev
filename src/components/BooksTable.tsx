@@ -7,13 +7,10 @@ import type { ColumnDef, CellContext } from '@tanstack/react-table';
 import Table from './Table';
 import Stars from './Stars';
 import StatusBadge from './StatusBadge';
-import BookForm from './admin/BookForm';
+import BookForm, { type BookFormData } from './admin/BookForm';
 import { bookColumnDescriptors, type BookRow } from '@/lib/books';
 import { useBooks } from '@/lib/hooks/useBooks';
-import type {
-    BookWithAuthors,
-    CreateBookRequest,
-} from '@bryandebaun/mcp-client';
+import type { BookWithAuthors } from '@bryandebaun/mcp-client';
 
 type DialogState =
     | { mode: 'closed' }
@@ -309,9 +306,7 @@ export default function BooksTable({ books, isAdmin = false }: Props) {
                     initialValues={
                         dialog.mode === 'edit' ? dialog.book : undefined
                     }
-                    onSubmit={async (
-                        data: CreateBookRequest & { rating?: number | null },
-                    ) => {
+                    onSubmit={async (data: BookFormData) => {
                         const { rating, ...bookData } = data;
                         if (dialog.mode === 'create') {
                             createBook(bookData);
