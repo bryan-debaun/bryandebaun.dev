@@ -11,6 +11,28 @@ on:
   workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened]
+    # Run only when something that can change an HTTP answer changes: the app,
+    # the MCP client it calls through, the suite itself, or what builds and
+    # starts the server. Docs, styles, visual baselines and unit-test-only edits
+    # skip it — each run writes to production MCP. Safe only while this check is
+    # NOT required on `main` (only `build` is): a path-skipped required check
+    # stays "pending" and blocks the merge. Make it required → move this filter
+    # into a job step instead. Order matters: a `!` line excludes what the lines
+    # above it matched.
+    paths:
+      - 'src/**'
+      - '!src/**/__tests__/**'
+      - '!src/styles/**'
+      - 'packages/**'
+      - 'features/**'
+      - 'tests/integration/**'
+      - 'playwright.integration.config.ts'
+      - 'next.config.ts'
+      - 'tsconfig.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/integration.yml'
 
 permissions:
   contents: read
