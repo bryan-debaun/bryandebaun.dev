@@ -315,7 +315,11 @@ export default function ArticleEditor({ mode, article }: Props) {
             e.preventDefault();
             commitTag(tagInput);
         }
-        if (e.key === 'Backspace' && tagInput === '' && values.tags.length > 0) {
+        if (
+            e.key === 'Backspace' &&
+            tagInput === '' &&
+            values.tags.length > 0
+        ) {
             removeTag(values.tags.length - 1);
         }
     }
@@ -351,11 +355,7 @@ export default function ArticleEditor({ mode, article }: Props) {
             } else if (article) {
                 await updateMutation.mutateAsync({
                     slug: article.slug,
-                    data: toUpdateRequest(
-                        submitValues,
-                        article,
-                        targetStatus,
-                    ),
+                    data: toUpdateRequest(submitValues, article, targetStatus),
                 });
             }
             router.push('/admin/articles');
@@ -401,7 +401,10 @@ export default function ArticleEditor({ mode, article }: Props) {
                             aria-invalid={Boolean(fieldErrors.title)}
                         />
                         {fieldErrors.title ? (
-                            <p className="mt-1 text-xs text-red-600" role="alert">
+                            <p
+                                className="mt-1 text-xs text-red-600"
+                                role="alert"
+                            >
                                 {fieldErrors.title}
                             </p>
                         ) : null}
@@ -430,7 +433,10 @@ export default function ArticleEditor({ mode, article }: Props) {
                             Lives at <code>/writing/{values.slug || '…'}</code>
                         </p>
                         {fieldErrors.slug ? (
-                            <p className="mt-1 text-xs text-red-600" role="alert">
+                            <p
+                                className="mt-1 text-xs text-red-600"
+                                role="alert"
+                            >
                                 {fieldErrors.slug}
                             </p>
                         ) : null}
@@ -448,7 +454,9 @@ export default function ArticleEditor({ mode, article }: Props) {
                             className="mt-1 w-full form-input"
                             rows={2}
                             value={values.summary}
-                            onChange={(e) => setField('summary', e.target.value)}
+                            onChange={(e) =>
+                                setField('summary', e.target.value)
+                            }
                         />
                     </div>
 
@@ -552,7 +560,10 @@ export default function ArticleEditor({ mode, article }: Props) {
                             </p>
                         ) : null}
                         {fieldErrors.body ? (
-                            <p className="mt-1 text-xs text-red-600" role="alert">
+                            <p
+                                className="mt-1 text-xs text-red-600"
+                                role="alert"
+                            >
                                 {fieldErrors.body}
                             </p>
                         ) : null}

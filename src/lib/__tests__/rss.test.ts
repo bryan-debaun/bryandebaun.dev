@@ -8,9 +8,7 @@ describe('rss generation', () => {
             { slug: 'writing/world', title: 'World' },
         ]);
         expect(xml).toContain('<title>Hello</title>');
-        expect(xml).toContain(
-            '<link>https://example.com/writing/hello</link>',
-        );
+        expect(xml).toContain('<link>https://example.com/writing/hello</link>');
         expect(xml).toContain('<title>World</title>');
     });
 

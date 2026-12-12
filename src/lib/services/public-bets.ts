@@ -97,14 +97,12 @@ export interface PublicBetAnalytics {
 
 /** Map a single upstream {@link Bet} to a money-free {@link PublicBet}. */
 function toPublicBet(bet: Bet): PublicBet {
-    const legs: PublicBetLeg[] = parseBetLegs(bet.legs).map(
-        (leg: BetLeg) => ({
-            event: leg.event,
-            selection: leg.selection,
-            oddsAmerican: leg.oddsAmerican ?? null,
-            line: leg.line ?? null,
-        }),
-    );
+    const legs: PublicBetLeg[] = parseBetLegs(bet.legs).map((leg: BetLeg) => ({
+        event: leg.event,
+        selection: leg.selection,
+        oddsAmerican: leg.oddsAmerican ?? null,
+        line: leg.line ?? null,
+    }));
 
     return {
         id: bet.id,
@@ -146,9 +144,7 @@ function toPublicMetrics(m: BetMetrics): PublicBetMetrics {
     };
 }
 
-function toPublicAnalytics(
-    res: BetAnalyticsResponse,
-): PublicBetAnalytics {
+function toPublicAnalytics(res: BetAnalyticsResponse): PublicBetAnalytics {
     return {
         overall: toPublicMetrics(res.overall),
         bySource: {

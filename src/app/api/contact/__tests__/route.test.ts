@@ -48,7 +48,12 @@ describe('POST /api/contact', () => {
         const { sendContactEmail } = await import('@/lib/email');
         const { POST } = await import('../route');
         const res = await POST(
-            makeReq({ name: '', email: 'not-an-email', message: '', company: '' }),
+            makeReq({
+                name: '',
+                email: 'not-an-email',
+                message: '',
+                company: '',
+            }),
         );
 
         expect(res.status).toBe(400);

@@ -189,11 +189,17 @@ export default function BetsAdmin(_props: Props) {
             {
                 id: 'event',
                 header: 'Event',
-                meta: { headerClassName: 'text-left', cellClassName: 'text-left' },
+                meta: {
+                    headerClassName: 'text-left',
+                    cellClassName: 'text-left',
+                },
                 cell: (info: CellContext<Bet, unknown>) => {
                     const v = info.row.original.event;
                     return (
-                        <span className="block max-w-[12rem] truncate" title={v}>
+                        <span
+                            className="block max-w-[12rem] truncate"
+                            title={v}
+                        >
                             {v}
                         </span>
                     );
@@ -208,7 +214,10 @@ export default function BetsAdmin(_props: Props) {
             {
                 id: 'selection',
                 header: 'Selection',
-                meta: { headerClassName: 'text-left', cellClassName: 'text-left' },
+                meta: {
+                    headerClassName: 'text-left',
+                    cellClassName: 'text-left',
+                },
                 cell: (info: CellContext<Bet, unknown>) => {
                     const b = info.row.original;
                     const v =
@@ -216,7 +225,10 @@ export default function BetsAdmin(_props: Props) {
                             ? `${b.selection} (${b.line > 0 ? '+' : ''}${b.line})`
                             : b.selection;
                     return (
-                        <span className="block max-w-[18rem] truncate" title={v}>
+                        <span
+                            className="block max-w-[18rem] truncate"
+                            title={v}
+                        >
                             {v}
                         </span>
                     );
@@ -408,7 +420,10 @@ export default function BetsAdmin(_props: Props) {
                         ariaLabel="Sport"
                         value={filters.sport ?? ''}
                         onValueChange={(v) => setFilter('sport', v)}
-                        options={[{ value: '', label: 'All' }, ...SPORT_OPTIONS]}
+                        options={[
+                            { value: '', label: 'All' },
+                            ...SPORT_OPTIONS,
+                        ]}
                     />
                 </div>
                 <div className="flex flex-col w-44">

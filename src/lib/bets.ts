@@ -83,9 +83,7 @@ export interface BetFilters {
  * Format an American odds value with an explicit sign (e.g. `+150`, `-110`).
  * Returns an em dash when the value is missing/invalid.
  */
-export function formatAmericanOdds(
-    odds: number | null | undefined,
-): string {
+export function formatAmericanOdds(odds: number | null | undefined): string {
     if (odds === null || odds === undefined || Number.isNaN(odds)) return '—';
     const rounded = Math.round(odds);
     return rounded > 0 ? `+${rounded}` : `${rounded}`;
@@ -98,7 +96,12 @@ export function formatAmericanOdds(
 export function americanToDecimal(
     odds: number | null | undefined,
 ): number | null {
-    if (odds === null || odds === undefined || Number.isNaN(odds) || odds === 0) {
+    if (
+        odds === null ||
+        odds === undefined ||
+        Number.isNaN(odds) ||
+        odds === 0
+    ) {
         return null;
     }
     return odds > 0 ? odds / 100 + 1 : 100 / Math.abs(odds) + 1;
@@ -135,7 +138,9 @@ export function potentialReturn(
  * Returns `null` when either side is missing — a bet without a recorded closing
  * line simply has no CLV.
  */
-export function clvPercent(bet: Pick<Bet, 'oddsAmerican' | 'closingOddsAmerican'>): number | null {
+export function clvPercent(
+    bet: Pick<Bet, 'oddsAmerican' | 'closingOddsAmerican'>,
+): number | null {
     const taken = americanToDecimal(bet.oddsAmerican);
     const close = americanToDecimal(bet.closingOddsAmerican);
     if (taken === null || close === null) return null;
@@ -145,10 +150,9 @@ export function clvPercent(bet: Pick<Bet, 'oddsAmerican' | 'closingOddsAmerican'
 }
 
 /** Format a CLV percentage for display with a sign, or an em dash when absent. */
-export function formatClvPercent(
-    value: number | null | undefined,
-): string {
-    if (value === null || value === undefined || Number.isNaN(value)) return '—';
+export function formatClvPercent(value: number | null | undefined): string {
+    if (value === null || value === undefined || Number.isNaN(value))
+        return '—';
     const sign = value > 0 ? '+' : '';
     return `${sign}${value.toFixed(1)}%`;
 }
@@ -158,13 +162,15 @@ export function formatPercent(
     value: number | null | undefined,
     fractionDigits = 1,
 ): string {
-    if (value === null || value === undefined || Number.isNaN(value)) return '—';
+    if (value === null || value === undefined || Number.isNaN(value))
+        return '—';
     return `${(value * 100).toFixed(fractionDigits)}%`;
 }
 
 /** Format a ROI value (already a ratio, e.g. 0.12 → +12.0%). */
 export function formatRoi(value: number | null | undefined): string {
-    if (value === null || value === undefined || Number.isNaN(value)) return '—';
+    if (value === null || value === undefined || Number.isNaN(value))
+        return '—';
     const pct = value * 100;
     const sign = pct > 0 ? '+' : '';
     return `${sign}${pct.toFixed(1)}%`;
@@ -172,7 +178,8 @@ export function formatRoi(value: number | null | undefined): string {
 
 /** Format a units value with a sign (e.g. `+3.2u`, `-1.0u`). */
 export function formatUnits(value: number | null | undefined): string {
-    if (value === null || value === undefined || Number.isNaN(value)) return '—';
+    if (value === null || value === undefined || Number.isNaN(value))
+        return '—';
     const sign = value > 0 ? '+' : '';
     return `${sign}${value.toFixed(2)}u`;
 }
@@ -186,13 +193,15 @@ const currencyFormatter = new Intl.NumberFormat('en-US', {
 
 /** Format a currency (USD) amount; em dash for missing values. */
 export function formatCurrency(value: number | null | undefined): string {
-    if (value === null || value === undefined || Number.isNaN(value)) return '—';
+    if (value === null || value === undefined || Number.isNaN(value))
+        return '—';
     return currencyFormatter.format(value);
 }
 
 /** Format a signed currency (profit) amount with an explicit `+` for gains. */
 export function formatProfit(value: number | null | undefined): string {
-    if (value === null || value === undefined || Number.isNaN(value)) return '—';
+    if (value === null || value === undefined || Number.isNaN(value))
+        return '—';
     const formatted = currencyFormatter.format(Math.abs(value));
     if (value > 0) return `+${formatted}`;
     if (value < 0) return `-${formatted}`;
@@ -210,7 +219,9 @@ export function formatBetDate(value: string | null | undefined): string {
  * Build a `W-L-P` record string from a metrics block (wins-losses-pushes).
  * Voids are intentionally excluded from the headline record.
  */
-export function formatRecord(metrics: Pick<BetMetrics, 'wins' | 'losses' | 'pushes'>): string {
+export function formatRecord(
+    metrics: Pick<BetMetrics, 'wins' | 'losses' | 'pushes'>,
+): string {
     return `${metrics.wins}-${metrics.losses}-${metrics.pushes}`;
 }
 
@@ -238,8 +249,7 @@ export function parseBetLegs(legs: unknown): BetLeg[] {
                     typeof leg.oddsAmerican === 'number'
                         ? leg.oddsAmerican
                         : undefined,
-                line:
-                    typeof leg.line === 'number' ? leg.line : undefined,
+                line: typeof leg.line === 'number' ? leg.line : undefined,
             });
         }
     }
@@ -256,8 +266,12 @@ export function comparisonBarWidth(
     value: number | null | undefined,
     peer: number | null | undefined,
 ): number {
-    const v = value === null || value === undefined || Number.isNaN(value) ? 0 : value;
-    const p = peer === null || peer === undefined || Number.isNaN(peer) ? 0 : peer;
+    const v =
+        value === null || value === undefined || Number.isNaN(value)
+            ? 0
+            : value;
+    const p =
+        peer === null || peer === undefined || Number.isNaN(peer) ? 0 : peer;
     const max = Math.max(Math.abs(v), Math.abs(p));
     if (max === 0) return 0;
     return Math.min(100, (Math.abs(v) / max) * 100);

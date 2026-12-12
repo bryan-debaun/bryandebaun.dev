@@ -38,9 +38,7 @@ describe('SocialAuthButtons', () => {
     it('signs in with GitHub using the callback redirect', async () => {
         render(<SocialAuthButtons />);
         fireEvent.click(screen.getByTestId('oauth-github'));
-        await waitFor(() =>
-            expect(signInWithOAuth).toHaveBeenCalledTimes(1),
-        );
+        await waitFor(() => expect(signInWithOAuth).toHaveBeenCalledTimes(1));
         expect(signInWithOAuth).toHaveBeenCalledWith({
             provider: 'github',
             options: {
@@ -52,9 +50,7 @@ describe('SocialAuthButtons', () => {
     it('signs in with Google using the callback redirect', async () => {
         render(<SocialAuthButtons />);
         fireEvent.click(screen.getByTestId('oauth-google'));
-        await waitFor(() =>
-            expect(signInWithOAuth).toHaveBeenCalledTimes(1),
-        );
+        await waitFor(() => expect(signInWithOAuth).toHaveBeenCalledTimes(1));
         expect(signInWithOAuth).toHaveBeenCalledWith({
             provider: 'google',
             options: {
@@ -66,9 +62,7 @@ describe('SocialAuthButtons', () => {
     it('appends a next param to the redirect when provided', async () => {
         render(<SocialAuthButtons next="/account" />);
         fireEvent.click(screen.getByTestId('oauth-github'));
-        await waitFor(() =>
-            expect(signInWithOAuth).toHaveBeenCalledTimes(1),
-        );
+        await waitFor(() => expect(signInWithOAuth).toHaveBeenCalledTimes(1));
         expect(signInWithOAuth).toHaveBeenCalledWith({
             provider: 'github',
             options: {
