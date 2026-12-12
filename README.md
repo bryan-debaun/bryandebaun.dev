@@ -23,7 +23,7 @@ Note: the `build` script enforces `NODE_ENV=production` to ensure consistent pro
 
 ### Missing devDependencies when NODE_ENV is set to `production`
 
-If you have `NODE_ENV=production` set at the system or user level, `pnpm` may skip installing `devDependencies` which are required for local builds (for example `tsx` and the OpenAPI generator). If `pnpm run build` prints an error about missing packages, fix it by running:
+If you have `NODE_ENV=production` set at the system or user level, `pnpm` may skip installing `devDependencies` which are required for local builds (for example `tsx`). If `pnpm run build` prints an error about missing packages, fix it by running:
 
 ```bash
 pnpm install --prod=false
@@ -32,7 +32,7 @@ pnpm install --prod=false
 Or install the missing packages directly:
 
 ```bash
-pnpm add -D tsx swagger-typescript-api
+pnpm add -D tsx
 ```
 
 ## Fonts & Typography

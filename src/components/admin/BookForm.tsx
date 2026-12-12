@@ -9,7 +9,11 @@ import type { BookRow } from '@/lib/books';
 import * as authorsRepo from '@/lib/repositories/authorsRepository';
 import Stars from '@/components/Stars';
 
-type BookFormData = CreateBookRequest & { rating?: number | null };
+// The form serves create and edit: `null` clears a rating on edit, which
+// UpdateBookRequest allows but CreateBookRequest (rating?: number) does not.
+export type BookFormData = Omit<CreateBookRequest, 'rating'> & {
+    rating?: number | null;
+};
 
 type Props = {
     mode: 'create' | 'edit';

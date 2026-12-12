@@ -23,7 +23,6 @@ on:
       - 'src/**'
       - '!src/**/__tests__/**'
       - '!src/styles/**'
-      - 'packages/**'
       - 'features/**'
       - 'tests/integration/**'
       - 'playwright.integration.config.ts'
@@ -33,6 +32,14 @@ on:
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
       - '.github/workflows/integration.yml'
+
+# Queue a newer run behind the one in progress rather than cancelling it:
+# teardown of the [e2e-<runId>] production records runs inside Playwright,
+# so a cancelled run could leave them behind. This also keeps two runs from
+# writing to production at once.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read

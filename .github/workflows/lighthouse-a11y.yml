@@ -3,8 +3,30 @@ name: "Lighthouse & Accessibility"
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-  push:
-    branches: [ main ]
+    # Run only when the rendered site can change (see a11y-visual.yml).
+    # Safe only while this check is NOT required on `main` (only `build` is):
+    # a path-skipped required check stays "pending" and blocks the merge.
+    # Make it required → move this filter into a job step instead.
+    paths:
+      - 'src/**'
+      - '!src/**/__tests__/**'
+      - 'public/**'
+      - 'next.config.ts'
+      - 'postcss.config.mjs'
+      - 'tailwind.config.mjs'
+      - 'tsconfig.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'scripts/build.ts'
+      - '.lighthouserc.json'
+      - '.github/workflows/lighthouse-a11y.yml'
+
+# A new push to the same PR supersedes the run in progress. Pushes to main
+# are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lhci:
