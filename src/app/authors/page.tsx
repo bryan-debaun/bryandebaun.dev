@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { Author } from '@bryandebaun/mcp-client';
+import { listAuthors } from '@/lib/catalog/server';
 
 export const metadata: Metadata = {
     title: 'Authors — Bryan DeBaun',
@@ -13,8 +14,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function Page() {
     // Use service wrapper to fetch authors
-    const { listAuthors } = await import('@/lib/services/authors');
-    const authors = await listAuthors();
+    const { authors } = await listAuthors();
 
     return (
         <div className="prose prose-norwegian dark:prose-invert max-w-none">

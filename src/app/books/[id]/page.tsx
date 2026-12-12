@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { formatDate } from '@/lib/dates';
 import BookEnrich from '@/components/BookEnrich';
 import { notFound } from 'next/navigation';
-import { getBookById } from '@/lib/services/books';
+import { getBook } from '@/lib/catalog/server';
 
 export default async function BookPage({
     params,
@@ -17,7 +17,7 @@ export default async function BookPage({
 
     // A missing book (upstream 404) is a real 404. Any other upstream failure
     // throws from the service and renders ./error.tsx (issue #164).
-    const book = await getBookById(id);
+    const book = await getBook(id);
     if (!book) notFound();
 
     // Try server-side enrichment via OpenLibrary so we can show suggestions immediately

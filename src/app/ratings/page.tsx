@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import type { BookWithAuthors } from '@bryandebaun/mcp-client';
-import { fetchWithFallback } from '@/lib/server-fetch';
-import { UpstreamError } from '@/lib/upstream-error';
+import { listBooks } from '@/lib/catalog/server';
 
 export const metadata: Metadata = {
     title: 'My Ratings — Bryan DeBaun',
@@ -14,17 +12,9 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function Page() {
-    // Ratings are now embedded in books - fetch books and show those with ratings
-    const res = await fetchWithFallback('/api/mcp/books', {
-        cache: 'no-store',
-    });
-    // A failed fetch is an error state (./error.tsx), not "no ratings" (#164).
-    if (!res.ok) {
-        throw new UpstreamError('ratings: listBooks', { status: res.status });
-    }
-    const data = await res.json();
-
-    const books: BookWithAuthors[] = data?.books ?? [];
+    // Ratings are embedded in books. A failed read throws and renders
+    // ./error.tsx, not "No ratings found" (#164).
+    const { books } = await listBooks();
     const booksWithRatings = books.filter((b) => typeof b.rating === 'number');
 
     return (

@@ -12,8 +12,8 @@ describe('Books page static checks', () => {
             'page.tsx',
         );
         const src = readFileSync(filePath, 'utf8');
-        // Server page now uses service wrappers for fetching (books only, not ratings)
-        expect(src).toContain("import('@/lib/services/books')");
+        // Server page reads through the one catalog read path (#163)
+        expect(src).toContain("from '@/lib/catalog/server'");
         // We now render a client-side `BooksTable` wrapper — ensure it's referenced
         expect(src).toContain('BooksTable');
 

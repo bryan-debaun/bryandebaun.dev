@@ -12,7 +12,7 @@ describe('Media page static checks', () => {
             'page.tsx',
         );
         const src = readFileSync(filePath, 'utf8');
-        expect(src).toContain("import('@/lib/services/books')");
+        expect(src).toContain("from '@/lib/catalog/server'");
         expect(src).toContain('Tabs');
         expect(src).toContain('BooksTable');
     });

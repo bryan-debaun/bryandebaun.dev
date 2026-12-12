@@ -18,8 +18,8 @@ describe('Books page — render with embedded ratings', () => {
             },
         ];
 
-        await vi.doMock('@/lib/services/books', () => ({
-            listBooks: async () => fakeBooks,
+        await vi.doMock('@/lib/catalog/server', () => ({
+            listBooks: async () => ({ books: fakeBooks, total: 1 }),
         }));
 
         // Import the page module and execute the server component function
@@ -35,8 +35,8 @@ describe('Books page — render with embedded ratings', () => {
             { id: 1, title: 'A', createdAt: '', updatedAt: '', authors: [] },
         ];
 
-        await vi.doMock('@/lib/services/books', () => ({
-            listBooks: async () => fakeBooks,
+        await vi.doMock('@/lib/catalog/server', () => ({
+            listBooks: async () => ({ books: fakeBooks, total: 1 }),
         }));
 
         const page = (await import('@/app/books/page'))

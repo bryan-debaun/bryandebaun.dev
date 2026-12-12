@@ -1,5 +1,5 @@
 import { ItemStatus } from '@bryandebaun/mcp-client';
-import { listBooks } from '@/lib/services/books';
+import { listBooks } from '@/lib/catalog/server';
 import { withBuildFallback } from '@/lib/build-phase';
 import BookNote from './BookNote';
 
@@ -15,7 +15,11 @@ import BookNote from './BookNote';
  * renders nothing here instead of failing the build (see withBuildFallback).
  */
 export default async function NowReading() {
-    const books = await withBuildFallback('NowReading', () => listBooks(), []);
+    const books = await withBuildFallback(
+        'NowReading',
+        async () => (await listBooks()).books,
+        [],
+    );
     const reading = books.filter((b) => b.status === ItemStatus.IN_PROGRESS);
     if (reading.length === 0) return null;
     return (

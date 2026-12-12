@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import BackButton from '@/components/BackButton';
+import { getAuthor } from '@/lib/catalog/server';
 
 export default async function AuthorPage({
     params,
@@ -12,8 +13,7 @@ export default async function AuthorPage({
 
     // A missing author (upstream 404) is a real 404. Any other upstream failure
     // throws from the service and renders ./error.tsx (issue #164).
-    const { getAuthorById } = await import('@/lib/services/authors');
-    const author = await getAuthorById(id);
+    const author = await getAuthor(id);
     if (!author) notFound();
 
     return (

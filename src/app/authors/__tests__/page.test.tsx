@@ -12,6 +12,6 @@ describe('Authors page static checks', () => {
             'page.tsx',
         );
         const src = readFileSync(filePath, 'utf8');
-        expect(src).toContain("import('@/lib/services/authors')");
+        expect(src).toContain("from '@/lib/catalog/server'");
     });
 });

@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { Api } from '@bryandebaun/mcp-client';
 import { UpstreamError } from '@/lib/upstream-error';
 
 /**
@@ -15,8 +14,11 @@ import { UpstreamError } from '@/lib/upstream-error';
 // page and its component tree, which can exceed the 5s default on a busy box.
 vi.setConfig({ testTimeout: 30_000 });
 
+vi.mock('server-only', () => ({}));
+
 afterEach(() => {
-    vi.doUnmock('@/lib/services/books');
+    vi.doUnmock('@/lib/catalog/server');
+    vi.doUnmock('@/lib/mcp');
     vi.resetModules();
     vi.restoreAllMocks();
 });
@@ -26,7 +28,7 @@ const upstreamDown = (operation: string) =>
 
 describe('pages propagate upstream failures to their error boundary', () => {
     it('list: /books rejects instead of rendering "No books"', async () => {
-        vi.doMock('@/lib/services/books', () => ({
+        vi.doMock('@/lib/catalog/server', () => ({
             listBooks: () => Promise.reject(upstreamDown('listBooks')),
         }));
         const { default: BooksPage } = await import('@/app/books/page');
@@ -37,8 +39,8 @@ describe('pages propagate upstream failures to their error boundary', () => {
     });
 
     it('detail: /books/[id] rejects instead of rendering "Book not found"', async () => {
-        vi.doMock('@/lib/services/books', () => ({
-            getBookById: () => Promise.reject(upstreamDown('getBookById(1)')),
+        vi.doMock('@/lib/catalog/server', () => ({
+            getBook: () => Promise.reject(upstreamDown('getBook(1)')),
         }));
         const { default: BookPage } = await import('@/app/books/[id]/page');
         await expect(
@@ -47,8 +49,8 @@ describe('pages propagate upstream failures to their error boundary', () => {
     });
 
     it('detail: a missing book (null) is a real 404 via notFound()', async () => {
-        vi.doMock('@/lib/services/books', () => ({
-            getBookById: async () => null,
+        vi.doMock('@/lib/catalog/server', () => ({
+            getBook: async () => null,
         }));
         const { default: BookPage } = await import('@/app/books/[id]/page');
         await expect(
@@ -96,20 +98,15 @@ describe('MCP proxy route handlers answer 5xx with the shared error body', () =>
             code: 'ECONNREFUSED',
         });
 
+    // The handlers read through the real catalog module; only the MCP client
+    // underneath is faked.
+    const mockClient = (api: Record<string, unknown>) =>
+        vi.doMock('@/lib/mcp', () => ({ createApi: () => ({ api }) }));
+
     it('list: GET /api/mcp/books → 502 { error } when the MCP server is down', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
+        mockClient({ listBooks: vi.fn().mockRejectedValue(econnrefused()) });
         const route = await import('@/app/api/mcp/books/route');
-        vi.spyOn(
-            route as { createApi: () => Api<unknown> },
-            'createApi',
-        ).mockImplementation(
-            () =>
-                ({
-                    api: {
-                        listBooks: vi.fn().mockRejectedValue(econnrefused()),
-                    },
-                }) as unknown as Api<unknown>,
-        );
 
         const res = (await route.GET()) as Response;
         expect(res.status).toBe(502);
@@ -118,22 +115,14 @@ describe('MCP proxy route handlers answer 5xx with the shared error body', () =>
 
     it('detail: GET /api/mcp/books/[id] passes through an upstream 503', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
+        mockClient({
+            getBook: vi.fn().mockRejectedValue(
+                Object.assign(new Error('Service Unavailable'), {
+                    response: { status: 503, data: 'down' },
+                }),
+            ),
+        });
         const route = await import('@/app/api/mcp/books/[id]/route');
-        vi.spyOn(
-            route as { createApi: () => Api<unknown> },
-            'createApi',
-        ).mockImplementation(
-            () =>
-                ({
-                    api: {
-                        getBook: vi.fn().mockRejectedValue(
-                            Object.assign(new Error('Service Unavailable'), {
-                                response: { status: 503, data: 'down' },
-                            }),
-                        ),
-                    },
-                }) as unknown as Api<unknown>,
-        );
 
         const res = (await route.GET(
             new NextRequest('http://localhost/api/mcp/books/1'),
