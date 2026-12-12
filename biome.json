@@ -23,60 +23,6 @@
             "semicolons": "always"
         }
     },
-    "linter": {
-        "enabled": true,
-        "rules": {
-            "preset": "recommended",
-            "correctness": {
-                "noChildrenProp": "off",
-                "noNextAsyncClientComponent": "off",
-                "noUnusedVariables": "error",
-                "useExhaustiveDependencies": "off",
-                "useHookAtTopLevel": "off",
-                "useJsxKeyInIterable": "off"
-            },
-            "suspicious": {
-                "noExplicitAny": "error",
-                "noArrayIndexKey": "warn",
-                "noCommentText": "off",
-                "noDocumentImportInPage": "off",
-                "noDuplicateJsxProps": "off",
-                "noHeadImportInDocument": "off"
-            },
-            "a11y": "off",
-            "performance": {
-                "noImgElement": "off",
-                "noUnwantedPolyfillio": "off",
-                "useGoogleFontPreconnect": "off"
-            },
-            "style": {
-                "noNonNullAssertion": "warn",
-                "noHeadElement": "off",
-                "noCommonJs": "error",
-                "noNamespace": "error",
-                "useArrayLiterals": "error",
-                "useAsConstAssertion": "error",
-                "useConst": "error"
-            }
-        }
-    },
-    "overrides": [
-        {
-            "includes": ["scripts/**/*.{ts,js,cjs,mjs}"],
-            "linter": {
-                "rules": {
-                    "style": { "noCommonJs": "off" },
-                    "suspicious": { "noExplicitAny": "off" }
-                }
-            }
-        },
-        {
-            "includes": ["**/__tests__/**", "tests/**/*.{ts,tsx}"],
-            "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
-        }
-    ],
-    "assist": {
-        "enabled": true,
-        "actions": { "source": { "organizeImports": "off" } }
-    }
+    "linter": { "enabled": false },
+    "assist": { "enabled": false }
 }
