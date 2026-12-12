@@ -81,7 +81,7 @@
     "@types/jest": "^30.0.0",
     "@types/jsdom": "^28.0.3",
     "@types/node": "^24",
-    "@types/pixelmatch": "^5.2.6",
+    "@types/pixelmatch": "^7.1.0",
     "@types/pngjs": "^6.0.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
