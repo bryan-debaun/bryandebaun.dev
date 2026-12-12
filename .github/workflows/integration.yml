@@ -2,8 +2,10 @@ name: Integration / E2E
 
 # Integration suite (issue #84): admin auth + Books CRUD against the LIVE prod
 # MCP server, plus negative auth cases. WRITES to production data (namespaced
-# `[e2e-<runId>]` + guaranteed teardown) — so it is gated on repo secrets and
-# SKIPS GRACEFULLY when they're absent (e.g. PRs from forks).
+# `[e2e-<runId>]` + guaranteed teardown) — so it is gated on repo secrets. It
+# skips (with a warning) only where GitHub withholds them: fork PRs and
+# Dependabot. Anywhere else, missing secrets FAIL the job — a green skip once
+# hid the fact that this suite had never run in CI.
 
 on:
   workflow_dispatch:
@@ -31,16 +33,33 @@ jobs:
       E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
       E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
       E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
+      # A throwaway, not a secret: it only configures the server this job starts,
+      # so /api/revalidate answers 401 (not 503 "not configured") to the
+      # access-boundaries feature. Must match playwright.integration.config.ts.
+      REVALIDATE_SECRET: e2e-only-revalidate-secret
     steps:
       - name: Preflight — are the integration secrets present?
         id: preflight
+        env:
+          IS_FORK: ${{ github.event.pull_request.head.repo.fork }}
+          ACTOR: ${{ github.actor }}
         run: |
-          if [ -z "$MCP_API_KEY" ] || [ -z "$E2E_ADMIN_EMAIL" ] || [ -z "$E2E_USER_EMAIL" ] || [ -z "$NEXT_PUBLIC_SUPABASE_URL" ]; then
-            echo "Integration secrets unavailable (likely a fork). Skipping."
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          else
+          missing=""
+          for key in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY MCP_BASE_URL MCP_API_KEY E2E_ADMIN_EMAIL E2E_ADMIN_PASSWORD E2E_USER_EMAIL E2E_USER_PASSWORD; do
+            if [ -z "${!key}" ]; then missing="$missing $key"; fi
+          done
+          if [ -z "$missing" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          echo "run=false" >> "$GITHUB_OUTPUT"
+          # GitHub withholds Actions secrets from both (Dependabot has its own store), so a skip is expected.
+          if [ "$IS_FORK" = "true" ] || [ "$ACTOR" = "dependabot[bot]" ]; then
+            echo "::warning title=Integration suite skipped::Secrets are not available to this run (actor $ACTOR, fork=$IS_FORK). Missing:$missing"
+            exit 0
+          fi
+          echo "::error title=Integration secrets missing::Add these repository Actions secrets (Settings → Secrets and variables → Actions):$missing"
+          exit 1
 
       - uses: actions/checkout@v7
         if: steps.preflight.outputs.run == 'true'

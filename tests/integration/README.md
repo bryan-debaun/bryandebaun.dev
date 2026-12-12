@@ -40,6 +40,13 @@ Node 24's `process.loadEnvFile`). Required keys:
 If required keys are missing the specs **skip** rather than fail — so forks and
 contributors without secrets aren't blocked.
 
+CI is stricter. `.github/workflows/integration.yml` skips (with a warning)
+only where GitHub withholds Actions secrets: fork PRs and Dependabot. On any
+other run, a missing secret **fails** the job and names the key, so the suite
+can't silently stop running. The secrets it needs are the keys above plus
+`NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, under
+Settings → Secrets and variables → **Actions**.
+
 ## Specs
 
 - **`admin-books.crud.spec.ts`** — admin create → read (get + list) → update →
