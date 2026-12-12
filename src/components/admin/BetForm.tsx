@@ -82,11 +82,10 @@ export default function BetForm({
     );
     const [notes, setNotes] = useState(initialValues?.notes ?? '');
 
-    const legIdRef = useRef(0);
     const [legs, setLegs] = useState<LegInput[]>(() =>
         Array.isArray(initialValues?.legs)
-            ? (initialValues?.legs as BetLeg[]).map((l) => ({
-                  id: legIdRef.current++,
+            ? (initialValues?.legs as BetLeg[]).map((l, i) => ({
+                  id: i,
                   event: l.event ?? '',
                   selection: l.selection ?? '',
                   oddsAmerican:
@@ -95,6 +94,8 @@ export default function BetForm({
               }))
             : [],
     );
+    // Initial legs take ids 0..n-1 above; legs added later continue from n.
+    const legIdRef = useRef(legs.length);
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
