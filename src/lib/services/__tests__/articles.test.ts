@@ -67,14 +67,18 @@ describe('listPublishedArticles', () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
         listArticles.mockResolvedValue({ data: '<!doctype html><p>challenge' });
         await expect(listPublishedArticles()).rejects.toThrow(
-            /upstream returned HTML/,
+            /unexpected response shape/,
         );
     });
 
-    it('returns an empty list when the payload is missing articles', async () => {
+    // #163: a response without an articles list is malformed, so it fails
+    // like any other upstream error instead of reading as "nothing published".
+    it('treats a payload without an articles list as a failure, not an empty list', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
         listArticles.mockResolvedValue({ data: {} });
-        const result = await listPublishedArticles();
-        expect(result).toEqual([]);
+        await expect(listPublishedArticles()).rejects.toMatchObject({
+            name: 'UpstreamError',
+        });
     });
 });
 

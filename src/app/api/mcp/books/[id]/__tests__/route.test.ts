@@ -1,93 +1,56 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { describe, it, expect, vi } from 'vitest';
-import * as route from '../route';
-import type { Api } from '@bryandebaun/mcp-client';
+
+vi.mock('server-only', () => ({}));
+const api = { getBook: vi.fn() };
+vi.mock('@/lib/mcp', () => ({ createApi: () => ({ api }) }));
+
+import { GET } from '../route';
+
+const call = (id = '1') =>
+    GET(new NextRequest('http://localhost/api/mcp/books/' + id), {
+        params: Promise.resolve({ id }),
+    }) as Promise<Response>;
+
+afterEach(() => {
+    vi.resetAllMocks();
+    vi.restoreAllMocks();
+});
 
 describe('GET /api/mcp/books/[id]', () => {
-    it('returns a book from the generated Api client', async () => {
-        const fakeApi = {
-            api: {
-                getBook: vi
-                    .fn()
-                    .mockResolvedValue({ data: { id: 1, title: 'Test Book' } }),
-            },
-        } as any;
-        const spy = vi
-            .spyOn(route as { createApi: () => Api<unknown> }, 'createApi')
-            .mockImplementation(() => fakeApi);
-
-        const res = (await route.GET(
-            new NextRequest('http://localhost/api/mcp/books/1'),
-            { params: { id: '1' } as any },
-        )) as Response;
-        const json = await res.json();
-        expect(json.id).toBe(1);
-        expect(json.title).toBe('Test Book');
-
-        spy.mockRestore();
+    it('returns the book from the MCP client', async () => {
+        api.getBook.mockResolvedValue({ data: { id: 1, title: 'Test' } });
+        const res = await call();
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual({ id: 1, title: 'Test' });
+        expect(api.getBook).toHaveBeenCalledWith(1);
     });
 
-    it('returns 502 when the generated client throws', async () => {
-        const fakeApi = {
-            api: { getBook: vi.fn().mockRejectedValue(new Error('boom')) },
-        } as any;
-        const spy = vi
-            .spyOn(route as { createApi: () => Api<unknown> }, 'createApi')
-            .mockImplementation(() => fakeApi);
+    it('answers 404 when the MCP server has no such book', async () => {
+        api.getBook.mockRejectedValue(
+            Object.assign(new Error('Not Found'), {
+                response: { status: 404 },
+            }),
+        );
+        const res = await call('999');
+        expect(res.status).toBe(404);
+    });
 
-        const res = (await route.GET(
-            new NextRequest('http://localhost/api/mcp/books/1'),
-            { params: { id: '1' } as any },
-        )) as Response;
+    it('answers 502 with the shared error body when the client throws', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        api.getBook.mockRejectedValue(new Error('network'));
+        const res = await call();
         expect(res.status).toBe(502);
-
-        spy.mockRestore();
+        expect(await res.json()).toEqual({ error: 'Failed to fetch from MCP' });
     });
 
-    it('returns 502 when the upstream returns HTML (Cloudflare challenge)', async () => {
-        const html =
-            '<!DOCTYPE html><html><body>Enable JavaScript and cookies</body></html>';
-
-        // Case A: client returns HTML string in `.data`
-        const fakeApiA = {
-            api: { getBook: vi.fn().mockResolvedValue({ data: html }) },
-        } as any;
-        const spyA = vi
-            .spyOn(route as { createApi: () => Api<unknown> }, 'createApi')
-            .mockImplementation(() => fakeApiA);
-
-        const resA = (await route.GET(
-            new NextRequest('http://localhost/api/mcp/books/1'),
-            { params: { id: '1' } as any },
-        )) as Response;
-        expect(resA.status).toBe(502);
-        const jsonA = await resA.json();
-        expect(jsonA).toEqual({ error: 'Failed to fetch from MCP' });
-
-        spyA.mockRestore();
-
-        // Case B: client returns a Response-like object with a text() method that yields HTML
-        const fakeResponseLike = {
-            status: 403,
-            text: vi.fn().mockResolvedValue(html),
-        } as any;
-        const fakeApiB = {
-            api: {
-                getBook: vi.fn().mockResolvedValue({ data: fakeResponseLike }),
-            },
-        } as any;
-        const spyB = vi
-            .spyOn(route as { createApi: () => Api<unknown> }, 'createApi')
-            .mockImplementation(() => fakeApiB);
-
-        const resB = (await route.GET(
-            new NextRequest('http://localhost/api/mcp/books/1'),
-            { params: { id: '1' } as any },
-        )) as Response;
-        expect(resB.status).toBe(502);
-        const jsonB = await resB.json();
-        expect(jsonB).toEqual({ error: 'Failed to fetch from MCP' });
-
-        spyB.mockRestore();
+    it('answers 502 when the upstream returns HTML (Cloudflare challenge)', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        api.getBook.mockResolvedValue({
+            data: '<!DOCTYPE html><html><body>Just a moment...</body></html>',
+        });
+        const res = await call();
+        expect(res.status).toBe(502);
+        expect(await res.json()).toEqual({ error: 'Failed to fetch from MCP' });
     });
 });

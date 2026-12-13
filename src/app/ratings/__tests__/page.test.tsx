@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 
 describe('Ratings page static checks', () => {
-    it('fetches from the MCP books API for embedded ratings', () => {
+    it('reads books through the catalog read path for embedded ratings', () => {
         const filePath = path.resolve(
             process.cwd(),
             'src',
@@ -12,7 +12,8 @@ describe('Ratings page static checks', () => {
             'page.tsx',
         );
         const src = readFileSync(filePath, 'utf8');
-        // Ratings page now fetches books and filters by rating field
-        expect(src).toContain('/api/mcp/books');
+        // Server-side read, not a fetch to this app's own proxy route (#163)
+        expect(src).toContain("from '@/lib/catalog/server'");
+        expect(src).not.toContain('/api/mcp/');
     });
 });

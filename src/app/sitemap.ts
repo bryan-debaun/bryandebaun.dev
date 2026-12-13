@@ -3,8 +3,8 @@ import { listPublishedArticles } from '@/lib/services/articles';
 import { withBuildFallback } from '@/lib/build-phase';
 
 /**
- * Base site URL. Mirrors the source used across the app (server-fetch, auth
- * routes): prefer NEXT_PUBLIC_SITE_URL, fall back to the canonical domain.
+ * Base site URL. Mirrors the source used across the app (auth routes):
+ * prefer NEXT_PUBLIC_SITE_URL, fall back to the canonical domain.
  */
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://bryandebaun.dev';
 

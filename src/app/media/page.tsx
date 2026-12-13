@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import BooksTable from '@/components/BooksTable';
+import { listBooks } from '@/lib/catalog/server';
 import PublicBets from '@/components/PublicBets';
 import Tabs from '@/components/Tabs';
 import {
@@ -26,9 +27,7 @@ type MediaTab = {
 };
 
 export default async function Page() {
-    const books = await import('@/lib/services/books').then((m) =>
-        m.listBooks(),
-    );
+    const { books } = await listBooks();
 
     const [bets, betAnalytics] = await Promise.all([
         listPublicBets(),

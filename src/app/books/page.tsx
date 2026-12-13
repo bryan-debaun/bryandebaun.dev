@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import BooksTable from '@/components/BooksTable';
+import { listBooks } from '@/lib/catalog/server';
 
 export const metadata: Metadata = {
     title: 'Books — Bryan DeBaun',
@@ -13,9 +14,7 @@ export const dynamic = 'force-dynamic';
 export default async function Page() {
     // Server-side fetch to our API routes via services.
     // Books now include embedded personal ratings (rating, review, ratedAt).
-    const books = await import('@/lib/services/books').then((m) =>
-        m.listBooks(),
-    );
+    const { books } = await listBooks();
 
     const hasBooks = Boolean(books && books.length > 0);
 

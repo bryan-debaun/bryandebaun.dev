@@ -2,7 +2,6 @@ import type { Article, ListArticlesResponse } from '@bryandebaun/mcp-client';
 import { ArticleReadStatus, ArticleStatus } from '@bryandebaun/mcp-client';
 import { createApi } from '@/lib/mcp';
 import { unwrapApiResponse } from '@/lib/api-response';
-import { looksLikeHtmlPayload } from '@/lib/mcp-proxy';
 import { logger } from '@/lib/logger';
 import {
     isUpstreamNotFound,
@@ -30,13 +29,15 @@ export async function listPublishedArticles(): Promise<Article[]> {
         });
         const payload = unwrapApiResponse<ListArticlesResponse>(res);
 
-        if (await looksLikeHtmlPayload(payload)) {
+        // A response of the wrong shape (an HTML challenge page, say) is a
+        // failure, not an empty list.
+        if (!Array.isArray(payload?.articles)) {
             throw new UpstreamError('listPublishedArticles', {
-                reason: 'upstream returned HTML',
+                reason: 'unexpected response shape',
             });
         }
 
-        return payload?.articles ?? [];
+        return payload.articles;
     } catch (e) {
         const err = toUpstreamError('listPublishedArticles', e);
         logger.error(err.message, e);
@@ -80,12 +81,6 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
             status: ArticleReadStatus.Published,
         });
         const payload = unwrapApiResponse<Article>(res);
-
-        if (await looksLikeHtmlPayload(payload)) {
-            throw new UpstreamError(`getArticleBySlug(${slug})`, {
-                reason: 'upstream returned HTML',
-            });
-        }
 
         // Defensive: never surface a non-published article on the public path,
         // even if an upstream bug returned one.
