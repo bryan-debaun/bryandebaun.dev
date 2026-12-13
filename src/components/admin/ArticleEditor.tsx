@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { Article } from '@bryandebaun/mcp-client';
 import { ArticleStatus } from '@bryandebaun/mcp-client';
 import ArticleBody from '@/components/ArticleBody';
+import SuggestControl from '@/components/admin/SuggestControl';
 import { useAdminArticles } from '@/lib/hooks/useAdminArticles';
 import { ArticleFieldError } from '@/lib/repositories/articlesRepository';
 import { slugify } from '@/lib/slug';
@@ -96,6 +97,23 @@ function partitionPairs(files: File[]): {
 
     const singles = files.filter((f) => !used.has(f));
     return { pairs, singles };
+}
+
+/**
+ * Background for the writing assistant: the title, plus the body when the
+ * summary is being written (a summary of what, otherwise?).
+ */
+function articleContext(
+    values: ArticleFormValues,
+    includeBody: boolean,
+): string | undefined {
+    const parts: string[] = [];
+    if (values.title.trim())
+        parts.push(`Article title: ${values.title.trim()}`);
+    if (includeBody && values.body.trim()) {
+        parts.push(`Article body (Markdown):\n${values.body}`);
+    }
+    return parts.length > 0 ? parts.join('\n\n') : undefined;
 }
 
 /**
@@ -458,6 +476,13 @@ export default function ArticleEditor({ mode, article }: Props) {
                                 setField('summary', e.target.value)
                             }
                         />
+                        <SuggestControl
+                            field="article-summary"
+                            label="Summary"
+                            value={values.summary}
+                            onAccept={(next) => setField('summary', next)}
+                            context={articleContext(values, true)}
+                        />
                     </div>
 
                     <div>
@@ -543,6 +568,14 @@ export default function ArticleEditor({ mode, article }: Props) {
                             onPaste={handleBodyPaste}
                             aria-invalid={Boolean(fieldErrors.body)}
                             spellCheck
+                        />
+                        <SuggestControl
+                            field="article-body"
+                            label="Body"
+                            value={values.body}
+                            onAccept={(next) => setField('body', next)}
+                            context={articleContext(values, false)}
+                            textareaRef={bodyRef}
                         />
                         <p className="mt-1 text-xs text-[var(--color-norwegian-500)] dark:text-[var(--color-norwegian-400)]">
                             Upload, drag-and-drop, or paste an image to insert

@@ -15,6 +15,7 @@ Feature: The admin API rejects everyone who is not an admin
 
     Examples:
       | method | path                                 |
+      | POST   | /api/admin/ai/suggest                |
       | GET    | /api/admin/articles                  |
       | POST   | /api/admin/articles                  |
       | DELETE | /api/admin/articles/e2e-guard-check  |
@@ -54,6 +55,7 @@ Feature: The admin API rejects everyone who is not an admin
 
     Examples:
       | method | path                                 |
+      | POST   | /api/admin/ai/suggest                |
       | GET    | /api/admin/articles                  |
       | POST   | /api/admin/articles                  |
       | DELETE | /api/admin/articles/e2e-guard-check  |

@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import SuggestControl from '@/components/admin/SuggestControl';
+import type { ProseField } from '@/lib/ai/prose';
 import { useAdminResume } from '@/lib/hooks/useAdminResume';
 import { ResumeContentError } from '@/lib/repositories/resumeRepository';
 import {
@@ -9,6 +11,8 @@ import {
     emptyProjectRow,
     emptySkillRow,
     emptyStringRow,
+    highlightsToText,
+    textToHighlights,
     emptyWorkRow,
     formFromResume,
     toResume,
@@ -74,19 +78,21 @@ function TextField({
     );
 }
 
-/** A labelled textarea. */
+/** A labelled textarea, with the writing assistant when `assist` is set. */
 function TextAreaField({
     id,
     label,
     value,
     onChange,
     rows = 3,
+    assist,
 }: {
     id: string;
     label: string;
     value: string;
     onChange: (v: string) => void;
     rows?: number;
+    assist?: { field: ProseField; context?: string };
 }) {
     return (
         <div>
@@ -100,8 +106,28 @@ function TextAreaField({
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
             />
+            {assist ? (
+                <SuggestControl
+                    field={assist.field}
+                    label={label}
+                    value={value}
+                    onAccept={onChange}
+                    context={assist.context}
+                />
+            ) : null}
         </div>
     );
+}
+
+/** Background for a role's assistant: the position and the employer. */
+function roleContext(w: {
+    position: string;
+    name: string;
+}): string | undefined {
+    const role = [w.position.trim(), w.name.trim()]
+        .filter(Boolean)
+        .join(' at ');
+    return role ? `Role: ${role}` : undefined;
 }
 
 /**
@@ -374,6 +400,12 @@ export default function ResumeEditor() {
                     rows={4}
                     value={v.basics.summary}
                     onChange={(summary) => setBasics({ summary })}
+                    assist={{
+                        field: 'resume-summary',
+                        context: v.basics.label.trim()
+                            ? `Headline: ${v.basics.label.trim()}`
+                            : undefined,
+                    }}
                 />
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -554,6 +586,10 @@ export default function ResumeEditor() {
                             onChange={(summary) =>
                                 updateWork(w.id, { summary })
                             }
+                            assist={{
+                                field: 'resume-work-summary',
+                                context: roleContext(w),
+                            }}
                         />
                         <div>
                             <p className="text-sm font-medium mb-1">
@@ -566,6 +602,17 @@ export default function ResumeEditor() {
                                 onChange={(highlights) =>
                                     updateWork(w.id, { highlights })
                                 }
+                            />
+                            <SuggestControl
+                                field="resume-highlights"
+                                label="Highlights"
+                                value={highlightsToText(w.highlights)}
+                                onAccept={(text) =>
+                                    updateWork(w.id, {
+                                        highlights: textToHighlights(text),
+                                    })
+                                }
+                                context={roleContext(w)}
                             />
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -792,6 +839,12 @@ export default function ResumeEditor() {
                             onChange={(description) =>
                                 updateProject(p.id, { description })
                             }
+                            assist={{
+                                field: 'resume-project-description',
+                                context: p.name.trim()
+                                    ? `Project: ${p.name.trim()}`
+                                    : undefined,
+                            }}
                         />
                         <TextField
                             id={`project-url-${p.id}`}
