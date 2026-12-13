@@ -1,47 +1,30 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import type {
-    CreateArticleRequest,
-    ListArticlesResponse,
-} from '@bryandebaun/mcp-client';
-import { ArticleReadStatus } from '@bryandebaun/mcp-client';
-import { requireAdmin } from '@/lib/auth-guard';
-import { unwrapApiResponse } from '@/lib/api-response';
-import { createClient } from '@/lib/supabase/server';
+import type { CreateArticleRequest } from '@bryandebaun/mcp-client';
+import { readJsonObject } from '@/lib/admin-api';
 import {
     isSlugConflictError,
     revalidateArticlePaths,
 } from '@/lib/admin-articles';
-
-import { createApi as _createApi } from '@/lib/mcp';
 import { upstreamErrorResponse } from '@/lib/api-error';
-export function createApi(token?: string) {
-    return _createApi(token);
-}
+import { requireAdmin } from '@/lib/auth-guard';
+import {
+    createArticle,
+    listAdminArticles,
+} from '@/lib/services/admin-articles';
 
 /**
  * GET /api/admin/articles
  *
- * Lists ALL articles including drafts (`status=all`). Admin-only — the draft
- * visibility comes from sending the caller's Supabase JWT to the MCP server,
- * which is what authorizes returning unpublished content.
+ * Lists ALL articles, drafts included. Drafts are returned because the
+ * service sends the caller's Supabase JWT to the MCP server.
  */
 export async function GET() {
     const guard = await requireAdmin();
     if (guard) return guard;
 
-    const supabase = await createClient();
-    const {
-        data: { session },
-    } = await supabase.auth.getSession();
-    const api = createApi(session?.access_token);
-
     try {
-        const res = await api.api.listArticles({
-            status: ArticleReadStatus.All,
-        });
-        const payload = unwrapApiResponse<ListArticlesResponse>(res);
-        return NextResponse.json({ articles: payload?.articles ?? [] });
+        return NextResponse.json({ articles: await listAdminArticles() });
     } catch (e) {
         return upstreamErrorResponse(e, 'Failed to list articles');
     }
@@ -50,26 +33,24 @@ export async function GET() {
 /**
  * POST /api/admin/articles
  *
- * Creates a new article. A duplicate slug is surfaced as a clean 400 field
- * error so the editor can show it inline. On success we revalidate the public
- * writing paths so a freshly-published article appears without waiting out
- * the ISR window.
+ * Creates an article. A duplicate slug comes back as a 400 field error so the
+ * editor can show it inline. On success the public writing paths are
+ * revalidated, so a newly published article appears without waiting out ISR.
  */
 export async function POST(req: NextRequest) {
     const guard = await requireAdmin();
     if (guard) return guard;
 
-    const supabase = await createClient();
-    const {
-        data: { session },
-    } = await supabase.auth.getSession();
-    const api = createApi(session?.access_token);
-
-    const payload = (await req.json()) as CreateArticleRequest;
+    const payload = await readJsonObject<CreateArticleRequest>(req);
+    if (!payload) {
+        return NextResponse.json(
+            { fieldErrors: { form: 'Invalid JSON body.' } },
+            { status: 400 },
+        );
+    }
 
     try {
-        const res = await api.api.createArticle(payload);
-        const created = unwrapApiResponse(res);
+        const created = await createArticle(payload);
         revalidateArticlePaths(revalidatePath, payload.slug);
         return NextResponse.json(created, { status: 201 });
     } catch (e) {

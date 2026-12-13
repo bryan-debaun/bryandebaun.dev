@@ -1,42 +1,64 @@
+import 'server-only';
 import type {
     Bet,
     BetAnalyticsResponse,
     CreateBetRequest,
+    ListBetsResponse,
     SettleBetRequest,
     UpdateBetRequest,
 } from '@bryandebaun/mcp-client';
-import type { BetFilters } from '@/lib/bets';
-import * as repo from '@/lib/repositories/betsRepository';
+import { adminApi, type McpApi } from '@/lib/admin-api';
+import { unwrapApiResponse } from '@/lib/api-response';
 
 /**
- * Admin Bets service — the orchestration layer between the `useAdminBets` hook
- * and the {@link repo betsRepository}. Keeps UI components free of direct fetch
- * wiring and gives a single seam to mock in tests, mirroring the articles
- * service split.
+ * Server-side admin bets: the only code that calls the MCP Bet API (#163).
+ * The `/api/admin/bets` routes call these after `requireAdmin()`; every call
+ * acts as the signed-in admin. Errors propagate, and the routes map them with
+ * `upstreamErrorResponse`.
  */
 
-export function listBets(filters?: BetFilters): Promise<Bet[]> {
-    return repo.listBets(filters);
+type Api = McpApi['api'];
+export type ListBetsQuery = NonNullable<Parameters<Api['listBets']>[0]>;
+export type AnalyticsQuery = NonNullable<Parameters<Api['getAnalytics']>[0]>;
+
+export async function listBets(
+    query: ListBetsQuery,
+): Promise<ListBetsResponse> {
+    const api = await adminApi();
+    return unwrapApiResponse<ListBetsResponse>(await api.api.listBets(query));
 }
 
-export function getAnalytics(
-    filters?: BetFilters,
+export async function getAnalytics(
+    query: AnalyticsQuery,
 ): Promise<BetAnalyticsResponse> {
-    return repo.getAnalytics(filters);
+    const api = await adminApi();
+    return unwrapApiResponse<BetAnalyticsResponse>(
+        await api.api.getAnalytics(query),
+    );
 }
 
-export function createBet(body: CreateBetRequest): Promise<Bet> {
-    return repo.createBet(body);
+export async function createBet(body: CreateBetRequest): Promise<Bet> {
+    const api = await adminApi();
+    return unwrapApiResponse<Bet>(await api.api.createBet(body));
 }
 
-export function updateBet(id: number, body: UpdateBetRequest): Promise<Bet> {
-    return repo.updateBet(id, body);
+export async function updateBet(
+    id: number,
+    body: UpdateBetRequest,
+): Promise<Bet> {
+    const api = await adminApi();
+    return unwrapApiResponse<Bet>(await api.api.updateBet(id, body));
 }
 
-export function settleBet(id: number, body: SettleBetRequest): Promise<Bet> {
-    return repo.settleBet(id, body);
+export async function settleBet(
+    id: number,
+    body: SettleBetRequest,
+): Promise<Bet> {
+    const api = await adminApi();
+    return unwrapApiResponse<Bet>(await api.api.settleBet(id, body));
 }
 
-export function deleteBet(id: number): Promise<void> {
-    return repo.deleteBet(id);
+export async function deleteBet(id: number): Promise<void> {
+    const api = await adminApi();
+    await api.api.deleteBet(id);
 }

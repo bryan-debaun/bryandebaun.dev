@@ -1,50 +1,32 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import type { UpdateBetRequest } from '@bryandebaun/mcp-client';
-import { requireAdmin } from '@/lib/auth-guard';
-import { unwrapApiResponse } from '@/lib/api-response';
-import { createClient } from '@/lib/supabase/server';
-
-import { createApi as _createApi } from '@/lib/mcp';
+import { readJsonObject } from '@/lib/admin-api';
 import { upstreamErrorResponse } from '@/lib/api-error';
-export function createApi(token?: string) {
-    return _createApi(token);
-}
+import { requireAdmin } from '@/lib/auth-guard';
+import { parseId } from '@/lib/catalog/ids';
+import { deleteBet, updateBet } from '@/lib/services/admin-bets';
 
-function mcpConfigured(): boolean {
-    return Boolean(process.env.MCP_API_KEY || process.env.MCP_BASE_URL);
-}
+type RouteContext = {
+    params: { id: string } | Promise<{ id: string }>;
+};
 
-const unconfigured = () =>
-    NextResponse.json(
-        { error: 'Bet tracking is not configured.' },
-        { status: 503 },
-    );
+const badRequest = (error: string) =>
+    NextResponse.json({ error }, { status: 400 });
 
 /**
- * PUT /api/admin/bets/[id] — edit a bet (details or closing line for CLV).
+ * PUT /api/admin/bets/[id] — edit a bet (details, or the closing line for CLV).
  */
-export async function PUT(
-    req: NextRequest,
-    context: { params: { id: string } | Promise<{ id: string }> },
-) {
+export async function PUT(req: NextRequest, context: RouteContext) {
     const guard = await requireAdmin();
     if (guard) return guard;
 
-    if (!mcpConfigured()) return unconfigured();
-
-    const supabase = await createClient();
-    const {
-        data: { session },
-    } = await supabase.auth.getSession();
-    const params = await context.params;
-    const id = Number(params.id);
-    const api = createApi(session?.access_token);
+    const id = parseId((await context.params).id);
+    if (id === null) return badRequest('Invalid id');
+    const body = await readJsonObject<UpdateBetRequest>(req);
+    if (!body) return badRequest('Expected a JSON object');
 
     try {
-        const body = (await req.json()) as UpdateBetRequest;
-        const res = await api.api.updateBet(id, body);
-        const updated = unwrapApiResponse(res);
-        return NextResponse.json(updated);
+        return NextResponse.json(await updateBet(id, body));
     } catch (e) {
         return upstreamErrorResponse(e, 'Failed to update bet');
     }
@@ -53,25 +35,15 @@ export async function PUT(
 /**
  * DELETE /api/admin/bets/[id] — remove a bet.
  */
-export async function DELETE(
-    _req: NextRequest,
-    context: { params: { id: string } | Promise<{ id: string }> },
-) {
+export async function DELETE(_req: NextRequest, context: RouteContext) {
     const guard = await requireAdmin();
     if (guard) return guard;
 
-    if (!mcpConfigured()) return unconfigured();
-
-    const supabase = await createClient();
-    const {
-        data: { session },
-    } = await supabase.auth.getSession();
-    const params = await context.params;
-    const id = Number(params.id);
-    const api = createApi(session?.access_token);
+    const id = parseId((await context.params).id);
+    if (id === null) return badRequest('Invalid id');
 
     try {
-        await api.api.deleteBet(id);
+        await deleteBet(id);
         return new NextResponse(null, { status: 204 });
     } catch (e) {
         return upstreamErrorResponse(e, 'Failed to delete bet');

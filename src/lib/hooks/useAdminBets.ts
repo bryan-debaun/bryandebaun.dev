@@ -5,7 +5,7 @@ import type {
     UpdateBetRequest,
 } from '@bryandebaun/mcp-client';
 import type { BetFilters } from '@/lib/bets';
-import * as service from '@/lib/services/admin-bets';
+import * as repo from '@/lib/repositories/betsRepository';
 
 const BETS_KEY = ['admin-bets'];
 const ANALYTICS_KEY = ['admin-bets-analytics'];
@@ -21,12 +21,12 @@ export function useAdminBets(filters: BetFilters) {
 
     const betsQuery = useQuery({
         queryKey: [...BETS_KEY, filters],
-        queryFn: () => service.listBets(filters),
+        queryFn: () => repo.listBets(filters),
     });
 
     const analyticsQuery = useQuery({
         queryKey: [...ANALYTICS_KEY, filters],
-        queryFn: () => service.getAnalytics(filters),
+        queryFn: () => repo.getAnalytics(filters),
     });
 
     const invalidate = () => {
@@ -35,24 +35,24 @@ export function useAdminBets(filters: BetFilters) {
     };
 
     const createMutation = useMutation({
-        mutationFn: (body: CreateBetRequest) => service.createBet(body),
+        mutationFn: (body: CreateBetRequest) => repo.createBet(body),
         onSettled: invalidate,
     });
 
     const updateMutation = useMutation({
         mutationFn: ({ id, body }: { id: number; body: UpdateBetRequest }) =>
-            service.updateBet(id, body),
+            repo.updateBet(id, body),
         onSettled: invalidate,
     });
 
     const settleMutation = useMutation({
         mutationFn: ({ id, body }: { id: number; body: SettleBetRequest }) =>
-            service.settleBet(id, body),
+            repo.settleBet(id, body),
         onSettled: invalidate,
     });
 
     const deleteMutation = useMutation({
-        mutationFn: (id: number) => service.deleteBet(id),
+        mutationFn: (id: number) => repo.deleteBet(id),
         onSettled: invalidate,
     });
 

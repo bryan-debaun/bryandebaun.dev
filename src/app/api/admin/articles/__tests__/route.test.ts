@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { NextRequest } from 'next/server';
 
+vi.mock('server-only', () => ({}));
+
 // Default: admin allowed. Individual tests can override with mockResolvedValueOnce.
 vi.mock('@/lib/auth-guard', () => ({
     requireAdmin: vi.fn().mockResolvedValue(null),
@@ -168,5 +170,20 @@ describe('POST /api/admin/articles', () => {
         });
         const res = await route.POST(req as unknown as NextRequest);
         expect((res as Response).status).toBe(403);
+    });
+});
+
+describe('POST /api/admin/articles body checks', () => {
+    it('answers 400 for a body that is not a JSON object', async () => {
+        const route = await import('../route');
+        for (const body of ['{oops', '"text"', '[]']) {
+            const req = new Request('http://localhost/api/admin/articles', {
+                method: 'POST',
+                body,
+            });
+            const res = await route.POST(req as unknown as NextRequest);
+            expect((res as Response).status).toBe(400);
+        }
+        expect(createArticle).not.toHaveBeenCalled();
     });
 });

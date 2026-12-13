@@ -15,8 +15,7 @@ import type {
 import { requireAdmin } from '@/lib/auth-guard';
 import { unwrapApiResponse } from '@/lib/api-response';
 import { upstreamErrorResponse } from '@/lib/api-error';
-import { createApi } from '@/lib/mcp';
-import { createClient } from '@/lib/supabase/server';
+import { adminApi, type McpApi, readJsonObject } from '@/lib/admin-api';
 import { parseId } from './ids';
 
 /**
@@ -30,8 +29,6 @@ import { parseId } from './ids';
  * method by reading the route file.
  */
 
-type McpApi = ReturnType<typeof createApi>;
-
 /** Next passes `params` as a promise; unit tests pass the plain object. */
 export type IdContext = {
     params: { id: string } | Promise<{ id: string }>;
@@ -43,29 +40,9 @@ type IdHandler = (req: NextRequest, context: IdContext) => Promise<Response>;
 const badRequest = (error: string) =>
     NextResponse.json({ error }, { status: 400 });
 
-/** A client acting as the signed-in admin: writes need their JWT. */
-async function adminApi(): Promise<McpApi> {
-    const supabase = await createClient();
-    const {
-        data: { session },
-    } = await supabase.auth.getSession();
-    return createApi(session?.access_token);
-}
-
-async function readBody(req: NextRequest): Promise<unknown> {
-    try {
-        return await req.json();
-    } catch {
-        return undefined;
-    }
-}
-
 async function readId(context: IdContext): Promise<number | null> {
     return parseId((await context.params).id);
 }
-
-const isObject = (v: unknown): v is Record<string, unknown> =>
-    typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** One catalog kind's writes, bound to its generated client methods. */
 type Writes<C, U> = {
@@ -81,7 +58,7 @@ type Writes<C, U> = {
  * so an anonymous or non-admin caller never gets as far as parsing a body.
  * The body is passed to the MCP server as sent: the server validates it.
  */
-export function adminRoutes<C, U>(
+export function adminRoutes<C extends object, U extends object>(
     w: Writes<C, U>,
 ): {
     POST: Handler;
@@ -92,10 +69,10 @@ export function adminRoutes<C, U>(
         async POST(req) {
             const guard = await requireAdmin();
             if (guard) return guard;
-            const body = await readBody(req);
-            if (!isObject(body)) return badRequest('Expected a JSON object');
+            const body = await readJsonObject<C>(req);
+            if (!body) return badRequest('Expected a JSON object');
             try {
-                const res = await w.create(await adminApi(), body as C);
+                const res = await w.create(await adminApi(), body);
                 return NextResponse.json(unwrapApiResponse(res), {
                     status: 201,
                 });
@@ -109,10 +86,10 @@ export function adminRoutes<C, U>(
             if (guard) return guard;
             const id = await readId(context);
             if (id === null) return badRequest('Invalid id');
-            const body = await readBody(req);
-            if (!isObject(body)) return badRequest('Expected a JSON object');
+            const body = await readJsonObject<U>(req);
+            if (!body) return badRequest('Expected a JSON object');
             try {
-                const res = await w.update(await adminApi(), id, body as U);
+                const res = await w.update(await adminApi(), id, body);
                 return NextResponse.json(unwrapApiResponse(res));
             } catch (e) {
                 return upstreamErrorResponse(e, `Failed to update ${w.noun}`);
