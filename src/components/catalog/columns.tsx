@@ -39,6 +39,51 @@ export function titleColumn<T>(
     };
 }
 
+/** A plain text column, with a dash when empty. */
+export function textColumn<T>(
+    accessor: keyof T & string,
+    header: string,
+): ColumnDef<T, unknown> {
+    return {
+        id: accessor,
+        accessorKey: accessor,
+        header,
+        cell: (info) => {
+            const v = info.getValue();
+            return v === undefined || v === null || v === '' ? '—' : String(v);
+        },
+    };
+}
+
+/** An external link, shown without its scheme, or a dash when absent. */
+export function externalLinkColumn<T>(
+    accessor: keyof T & string,
+    header: string,
+): ColumnDef<T, unknown> {
+    return {
+        id: accessor,
+        accessorKey: accessor,
+        header,
+        cell: (info) => {
+            const url = info.getValue();
+            if (typeof url !== 'string' || !url) return '—';
+            // Only web links become links: never a javascript: or data: URL.
+            if (!/^https?:\/\//i.test(url)) return url;
+            return (
+                <a
+                    href={url}
+                    className={linkClass}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    {url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                </a>
+            );
+        },
+    };
+}
+
 /** The personal 1–10 rating as stars, or a dash when unrated. */
 export function ratingColumn<T extends { rating?: number | null }>(): ColumnDef<
     T,

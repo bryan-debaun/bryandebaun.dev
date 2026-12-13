@@ -1,24 +1,72 @@
-import { BooksTable } from '@/components/catalog/books';
 import AdminNav from '@/components/admin/AdminNav';
+import Tabs from '@/components/Tabs';
+import { BooksTable } from '@/components/catalog/books';
+import { CreatorsTable } from '@/components/catalog/creators';
+import { GamesTable } from '@/components/catalog/games';
+import { MoviesTable } from '@/components/catalog/movies';
 import { requireAdminPage } from '@/lib/auth-guard';
-import { listBooks } from '@/lib/catalog/server';
+import {
+    listBooks,
+    listContentCreators,
+    listMovies,
+    listVideoGames,
+} from '@/lib/catalog/server';
 
 export const dynamic = 'force-dynamic';
 
+/** The library admin: every catalog kind, one tab each (#170). */
 export default async function AdminPage() {
     // SECURITY: app_metadata-based guard inside requireAdminPage(). Redirects
     // non-admins. The role is NEVER read from the user-editable metadata bag,
     // which would be a privilege-escalation bug.
     await requireAdminPage();
 
-    const { books } = await listBooks();
+    const [{ books }, { movies }, { videoGames }, { creators }] =
+        await Promise.all([
+            listBooks(),
+            listMovies(),
+            listVideoGames(),
+            listContentCreators(),
+        ]);
 
     return (
         <main className="p-6">
             <h1 className="text-2xl font-semibold mb-6">Admin</h1>
             <AdminNav />
-            <section aria-label="Books">
-                <BooksTable books={books} isAdmin={true} />
+            <section aria-label="Library">
+                <Tabs
+                    tabs={[
+                        {
+                            id: 'books',
+                            label: 'Books',
+                            panel: <BooksTable books={books} isAdmin={true} />,
+                        },
+                        {
+                            id: 'movies',
+                            label: 'Movies',
+                            panel: (
+                                <MoviesTable movies={movies} isAdmin={true} />
+                            ),
+                        },
+                        {
+                            id: 'games',
+                            label: 'Games',
+                            panel: (
+                                <GamesTable games={videoGames} isAdmin={true} />
+                            ),
+                        },
+                        {
+                            id: 'creators',
+                            label: 'Creators',
+                            panel: (
+                                <CreatorsTable
+                                    creators={creators}
+                                    isAdmin={true}
+                                />
+                            ),
+                        },
+                    ]}
+                />
             </section>
         </main>
     );

@@ -16,6 +16,7 @@ const api = {
     createBook: vi.fn(),
     updateBook: vi.fn(),
     deleteBook: vi.fn(),
+    updateMovie: vi.fn(),
 };
 const createApi = vi.fn((_token?: string) => ({ api }));
 vi.mock('@/lib/mcp', () => ({
@@ -23,7 +24,12 @@ vi.mock('@/lib/mcp', () => ({
 }));
 
 import { requireAdmin } from '@/lib/auth-guard';
-import { bookRoutes, publicItemRoute, publicListRoute } from '../routes';
+import {
+    bookRoutes,
+    movieRoutes,
+    publicItemRoute,
+    publicListRoute,
+} from '../routes';
 
 const req = (body?: string) =>
     new Request('http://localhost/x', {
@@ -105,6 +111,17 @@ describe('adminRoutes', () => {
         const res = await bookRoutes.DELETE(req(), ctx('5'));
         expect(res.status).toBe(204);
         expect(api.deleteBook).toHaveBeenCalledWith(5);
+    });
+});
+
+describe('kinds whose update body carries the id', () => {
+    it('take the id from the URL, not the body', async () => {
+        api.updateMovie.mockResolvedValue({ data: { id: 4 } });
+        await movieRoutes.PATCH(
+            req(JSON.stringify({ id: 99, title: 'T' })),
+            ctx('4'),
+        );
+        expect(api.updateMovie).toHaveBeenCalledWith(4, { id: 4, title: 'T' });
     });
 });
 

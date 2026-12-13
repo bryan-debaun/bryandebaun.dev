@@ -3,14 +3,21 @@ import { NextResponse, type NextRequest } from 'next/server';
 import type {
     CreateAuthorRequest,
     CreateBookRequest,
+    CreateContentCreatorRequest,
+    CreateMovieRequest,
+    CreateVideoGameRequest,
     UpdateAuthorRequest,
     UpdateBookRequest,
+    UpdateContentCreatorRequest,
+    UpdateMovieRequest,
+    UpdateVideoGameRequest,
 } from '@bryandebaun/mcp-client';
 import { requireAdmin } from '@/lib/auth-guard';
 import { unwrapApiResponse } from '@/lib/api-response';
 import { upstreamErrorResponse } from '@/lib/api-error';
 import { createApi } from '@/lib/mcp';
 import { createClient } from '@/lib/supabase/server';
+import { parseId } from './ids';
 
 /**
  * Route handlers for the catalog kinds (#170). Each kind's route files are one
@@ -54,9 +61,7 @@ async function readBody(req: NextRequest): Promise<unknown> {
 }
 
 async function readId(context: IdContext): Promise<number | null> {
-    const { id } = await context.params;
-    const n = Number(id);
-    return Number.isInteger(n) && n > 0 ? n : null;
+    return parseId((await context.params).id);
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -179,4 +184,39 @@ export const authorRoutes = adminRoutes<
     create: (api, body) => api.api.createAuthor(body),
     update: (api, id, body) => api.api.updateAuthor(id, body),
     remove: (api, id) => api.api.deleteAuthor(id),
+});
+
+// The movie, game and creator update requests also carry the id in the body,
+// so it is set from the URL here and a client cannot send a different one.
+type WithoutId<T> = Omit<T, 'id'>;
+
+export const movieRoutes = adminRoutes<
+    CreateMovieRequest,
+    WithoutId<UpdateMovieRequest>
+>({
+    noun: 'movie',
+    create: (api, body) => api.api.createMovie(body),
+    update: (api, id, body) => api.api.updateMovie(id, { ...body, id }),
+    remove: (api, id) => api.api.deleteMovie(id),
+});
+
+export const videoGameRoutes = adminRoutes<
+    CreateVideoGameRequest,
+    WithoutId<UpdateVideoGameRequest>
+>({
+    noun: 'game',
+    create: (api, body) => api.api.createVideoGame(body),
+    update: (api, id, body) => api.api.updateVideoGame(id, { ...body, id }),
+    remove: (api, id) => api.api.deleteVideoGame(id),
+});
+
+export const contentCreatorRoutes = adminRoutes<
+    CreateContentCreatorRequest,
+    WithoutId<UpdateContentCreatorRequest>
+>({
+    noun: 'creator',
+    create: (api, body) => api.api.createContentCreator(body),
+    update: (api, id, body) =>
+        api.api.updateContentCreator(id, { ...body, id }),
+    remove: (api, id) => api.api.deleteContentCreator(id),
 });

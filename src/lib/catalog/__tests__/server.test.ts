@@ -8,10 +8,27 @@ const api = {
     getBook: vi.fn(),
     listAuthors: vi.fn(),
     getAuthor: vi.fn(),
+    listMovies: vi.fn(),
+    getMovie: vi.fn(),
+    listVideoGames: vi.fn(),
+    getVideoGame: vi.fn(),
+    listContentCreators: vi.fn(),
+    getContentCreator: vi.fn(),
 };
 vi.mock('@/lib/mcp', () => ({ createApi: () => ({ api }) }));
 
-import { getAuthor, getBook, listAuthors, listBooks } from '../server';
+import {
+    getAuthor,
+    getBook,
+    getContentCreator,
+    getMovie,
+    getVideoGame,
+    listAuthors,
+    listBooks,
+    listContentCreators,
+    listMovies,
+    listVideoGames,
+} from '../server';
 
 /** An axios-shaped rejection, as the generated client throws. */
 const upstream = (status: number) =>
@@ -90,5 +107,49 @@ describe('catalog reads', () => {
             name: 'UpstreamError',
             status: 500,
         });
+    });
+});
+
+// The kinds added in #170 go through the same read helpers: each list is
+// checked for its own array key, and each single read maps 404 to null.
+describe.each([
+    {
+        list: listMovies,
+        get: getMovie,
+        key: 'movies',
+        listFn: api.listMovies,
+        getFn: api.getMovie,
+    },
+    {
+        list: listVideoGames,
+        get: getVideoGame,
+        key: 'videoGames',
+        listFn: api.listVideoGames,
+        getFn: api.getVideoGame,
+    },
+    {
+        list: listContentCreators,
+        get: getContentCreator,
+        key: 'creators',
+        listFn: api.listContentCreators,
+        getFn: api.getContentCreator,
+    },
+])('$key reads', ({ list, get, key, listFn, getFn }) => {
+    it('returns the list response as sent', async () => {
+        const body = { [key]: [{ id: 1 }], total: 1 };
+        listFn.mockResolvedValue({ data: body });
+        await expect(list()).resolves.toEqual(body);
+    });
+
+    it('rejects a list without its array', async () => {
+        listFn.mockResolvedValue({ data: { books: [], total: 0 } });
+        await expect(list()).rejects.toMatchObject({ name: 'UpstreamError' });
+    });
+
+    it('answers null for a 404 and throws for anything else', async () => {
+        getFn.mockRejectedValueOnce(upstream(404));
+        await expect(get(1)).resolves.toBeNull();
+        getFn.mockRejectedValueOnce(upstream(500));
+        await expect(get(1)).rejects.toMatchObject({ status: 500 });
     });
 });

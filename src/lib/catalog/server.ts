@@ -2,8 +2,14 @@ import 'server-only';
 import type {
     AuthorWithBooks,
     BookWithAuthors,
+    ContentCreator,
     ListAuthorsResponse,
     ListBooksResponse,
+    ListContentCreatorsResponse,
+    ListMoviesResponse,
+    ListVideoGamesResponse,
+    Movie,
+    VideoGame,
 } from '@bryandebaun/mcp-client';
 import { createApi } from '@/lib/mcp';
 import { unwrapApiResponse } from '@/lib/api-response';
@@ -110,4 +116,45 @@ export function listAuthors(): Promise<ListAuthorsResponse> {
 
 export function getAuthor(id: number): Promise<AuthorWithBooks | null> {
     return readOne(`getAuthor(${id})`, (api) => api.api.getAuthor(id));
+}
+
+/** The full list response (`{ movies, total }`), as the server sends it. */
+export function listMovies(): Promise<ListMoviesResponse> {
+    return readList(
+        'listMovies',
+        (api) => api.api.listMovies(),
+        hasArray<ListMoviesResponse>('movies'),
+    );
+}
+
+export function getMovie(id: number): Promise<Movie | null> {
+    return readOne(`getMovie(${id})`, (api) => api.api.getMovie(id));
+}
+
+/** The full list response (`{ videoGames, total }`), as the server sends it. */
+export function listVideoGames(): Promise<ListVideoGamesResponse> {
+    return readList(
+        'listVideoGames',
+        (api) => api.api.listVideoGames(),
+        hasArray<ListVideoGamesResponse>('videoGames'),
+    );
+}
+
+export function getVideoGame(id: number): Promise<VideoGame | null> {
+    return readOne(`getVideoGame(${id})`, (api) => api.api.getVideoGame(id));
+}
+
+/** The full list response (`{ creators, total }`), as the server sends it. */
+export function listContentCreators(): Promise<ListContentCreatorsResponse> {
+    return readList(
+        'listContentCreators',
+        (api) => api.api.listContentCreators(),
+        hasArray<ListContentCreatorsResponse>('creators'),
+    );
+}
+
+export function getContentCreator(id: number): Promise<ContentCreator | null> {
+    return readOne(`getContentCreator(${id})`, (api) =>
+        api.api.getContentCreator(id),
+    );
 }

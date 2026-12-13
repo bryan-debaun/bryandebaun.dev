@@ -59,6 +59,48 @@ describe('pages propagate upstream failures to their error boundary', () => {
     });
 });
 
+describe.each([
+    {
+        path: 'movies',
+        getter: 'getMovie',
+        page: () => import('@/app/movies/[id]/page'),
+    },
+    {
+        path: 'games',
+        getter: 'getVideoGame',
+        page: () => import('@/app/games/[id]/page'),
+    },
+    {
+        path: 'creators',
+        getter: 'getContentCreator',
+        page: () => import('@/app/creators/[id]/page'),
+    },
+])('detail: /$path/[id]', ({ getter, page }) => {
+    const load = async () => (await page()).default;
+
+    it('rejects with the upstream error instead of rendering', async () => {
+        vi.doMock('@/lib/catalog/server', () => ({
+            [getter]: () => Promise.reject(upstreamDown(getter)),
+        }));
+        const Page = await load();
+        await expect(
+            Page({ params: Promise.resolve({ id: '1' }) }),
+        ).rejects.toMatchObject({ name: 'UpstreamError' });
+    });
+
+    it('is a 404 when the item is missing or the id is not a number', async () => {
+        const get = vi.fn(async () => null);
+        vi.doMock('@/lib/catalog/server', () => ({ [getter]: get }));
+        const Page = await load();
+        for (const id of ['999', 'abc']) {
+            await expect(
+                Page({ params: Promise.resolve({ id }) }),
+            ).rejects.toMatchObject({ digest: expect.stringContaining('404') });
+        }
+        expect(get).toHaveBeenCalledTimes(1);
+    });
+});
+
 describe('error boundaries say the data could not be loaded', () => {
     it('renders the message, the digest reference and a working retry', async () => {
         const logged = vi.spyOn(console, 'error').mockImplementation(() => {});

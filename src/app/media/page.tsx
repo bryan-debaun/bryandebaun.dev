@@ -1,7 +1,14 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
 import { BooksTable } from '@/components/catalog/books';
-import { listBooks } from '@/lib/catalog/server';
+import { CreatorsTable } from '@/components/catalog/creators';
+import { GamesTable } from '@/components/catalog/games';
+import { MoviesTable } from '@/components/catalog/movies';
+import {
+    listBooks,
+    listContentCreators,
+    listMovies,
+    listVideoGames,
+} from '@/lib/catalog/server';
 import PublicBets from '@/components/PublicBets';
 import Tabs from '@/components/Tabs';
 import {
@@ -12,40 +19,71 @@ import {
 export const metadata: Metadata = {
     title: 'Media — Bryan DeBaun',
     description:
-        'Books Bryan DeBaun is reading, with personal ratings and short notes.',
+        'Books, movies and games Bryan DeBaun is into, with personal ratings, and the creators he follows.',
 };
 
 export const dynamic = 'force-dynamic';
 
-type MediaTab = {
-    id: string;
-    label: string;
-    panel: ReactNode;
-    // Tabs flagged `comingSoon` are kept in the data path but not rendered until
-    // they have real content. Flip to `false` (or remove the flag) to re-enable.
-    comingSoon?: boolean;
-};
+function Empty({ what }: { what: string }) {
+    return (
+        <p className="text-sm text-[var(--color-norwegian-700)] dark:text-[var(--color-white)]">
+            No {what} to show just yet — check back soon.
+        </p>
+    );
+}
 
 export default async function Page() {
-    const { books } = await listBooks();
-
-    const [bets, betAnalytics] = await Promise.all([
+    const [
+        { books },
+        { movies },
+        { videoGames },
+        { creators },
+        bets,
+        betAnalytics,
+    ] = await Promise.all([
+        listBooks(),
+        listMovies(),
+        listVideoGames(),
+        listContentCreators(),
         listPublicBets(),
         getPublicBetAnalytics(),
     ]);
 
-    const hasBooks = Boolean(books && books.length > 0);
-
-    const allTabs: MediaTab[] = [
+    const tabs = [
         {
             id: 'books',
             label: 'Books',
-            panel: hasBooks ? (
+            panel: books.length ? (
                 <BooksTable books={books} />
             ) : (
-                <p className="text-sm text-[var(--color-norwegian-700)] dark:text-[var(--color-white)]">
-                    No books to show just yet — check back soon.
-                </p>
+                <Empty what="books" />
+            ),
+        },
+        {
+            id: 'movies',
+            label: 'Movies',
+            panel: movies.length ? (
+                <MoviesTable movies={movies} />
+            ) : (
+                <Empty what="movies" />
+            ),
+        },
+        {
+            id: 'games',
+            label: 'Games',
+            panel: videoGames.length ? (
+                <GamesTable games={videoGames} />
+            ) : (
+                <Empty what="games" />
+            ),
+        },
+        {
+            id: 'creators',
+            label: 'Creators',
+            panel: creators.length ? (
+                <CreatorsTable creators={creators} />
+            ) : (
+                <Empty what="creators" />
             ),
         },
         {
@@ -53,45 +91,7 @@ export default async function Page() {
             label: 'Bets',
             panel: <PublicBets bets={bets} analytics={betAnalytics} />,
         },
-        {
-            id: 'movies',
-            label: 'Movies',
-            comingSoon: true,
-            panel: (
-                <div className="prose">
-                    <p>
-                        Coming soon — a list of movies I like and short notes.
-                    </p>
-                </div>
-            ),
-        },
-        {
-            id: 'games',
-            label: 'Games',
-            comingSoon: true,
-            panel: (
-                <div className="prose">
-                    <p>
-                        Coming soon — favorite video games and platform notes.
-                    </p>
-                </div>
-            ),
-        },
-        {
-            id: 'creators',
-            label: 'Creators',
-            comingSoon: true,
-            panel: (
-                <div className="prose">
-                    <p>Coming soon — content creators I follow and why.</p>
-                </div>
-            ),
-        },
     ];
-
-    // Show all media-type tabs (Books + the "Coming soon" placeholders) so the
-    // planned categories are visible.
-    const tabs = allTabs.map(({ comingSoon: _comingSoon, ...t }) => t);
 
     return (
         <main className="p-6">
