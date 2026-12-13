@@ -7,7 +7,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://bryandebaun.dev';
 function formatRange(startDate: string, endDate?: string): string {
     const start = formatDate(startDate, { month: 'short' });
     const end = endDate ? formatDate(endDate, { month: 'short' }) : 'Present';
-    return `${start} — ${end}`;
+    return `${start} – ${end}`;
 }
 
 /** Strip a display phone to a `tel:`-safe value (digits, keep a leading +). */
@@ -49,7 +49,7 @@ function WorkEntry({ job }: { job: ResumeWork }) {
                     job.name
                 )}
             </h4>
-            <p className="text-sm text-muted !mt-0 !mb-1">
+            <p className="text-sm text-muted-foreground !mt-0 !mb-1">
                 {formatRange(job.startDate, job.endDate)}
             </p>
             {job.summary ? <p className="!mt-0">{job.summary}</p> : null}
@@ -133,7 +133,7 @@ export function ResumeDocument({
     };
 
     return (
-        <article className="resume-page prose prose-norwegian dark:prose-invert max-w-none">
+        <article className="resume-page prose max-w-none">
             <script
                 type="application/ld+json"
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD must be emitted as a raw script body; content is a serialized object, not user HTML
@@ -142,10 +142,10 @@ export function ResumeDocument({
 
             {/* Basics header */}
             <header>
-                <h2 className="!mb-1">{basics.name}</h2>
+                <h2 className="!mb-1 text-center">{basics.name}</h2>
                 <p className="lead !mt-0 text-center">{basics.label}</p>
                 {basics.location ? (
-                    <p className="text-sm text-muted text-center !mt-0 !mb-2">
+                    <p className="text-sm text-muted-foreground text-center !mt-0 !mb-2">
                         {[basics.location.city, basics.location.region]
                             .filter(Boolean)
                             .join(', ')}
@@ -215,7 +215,7 @@ export function ResumeDocument({
                                 {ed.studyType}
                                 {ed.area ? `, ${ed.area}` : ''}
                             </h4>
-                            <p className="text-sm text-muted !mt-0 !mb-0">
+                            <p className="text-sm text-muted-foreground !mt-0 !mb-0">
                                 {ed.url ? (
                                     <a
                                         href={ed.url}
@@ -274,7 +274,7 @@ export function ResumeDocument({
                             </h4>
                             <p className="!mt-0">{project.description}</p>
                             {project.keywords && project.keywords.length > 0 ? (
-                                <p className="text-sm text-muted !mt-0">
+                                <p className="text-sm text-muted-foreground !mt-0">
                                     {project.keywords.join(', ')}
                                 </p>
                             ) : null}

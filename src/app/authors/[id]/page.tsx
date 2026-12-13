@@ -32,7 +32,7 @@ export default async function AuthorPage({
                 </div>
             </div>
 
-            <div className="mb-4 text-sm text-[var(--color-norwegian-700)]">
+            <div className="mb-4 text-sm text-muted-foreground">
                 {author.bio ?? 'No bio available'}
             </div>
 
@@ -48,7 +48,7 @@ export default async function AuthorPage({
                                 >
                                     <Link
                                         href={`/books/${b?.id ?? ''}`}
-                                        className="text-[var(--color-norwegian-700)] hover:underline dark:text-[var(--color-white)]"
+                                        className="text-accent hover:underline"
                                     >
                                         {b.title}
                                     </Link>
@@ -56,7 +56,7 @@ export default async function AuthorPage({
                             ),
                         )
                     ) : (
-                        <div className="text-sm text-gray-500">
+                        <div className="text-sm text-muted-foreground">
                             No books listed
                         </div>
                     )}

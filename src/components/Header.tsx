@@ -1,11 +1,25 @@
 'use client';
 
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import DarkModeToggle from './DarkModeToggle';
+import SectionNav from './SectionNav';
+import WolfMark from './brand/WolfMark';
 import { AuthContext } from '@/lib/auth';
+
+const NAV = [
+    { href: '/about', label: 'About' },
+    { href: '/projects', label: 'Projects' },
+    { href: '/media', label: 'Media' },
+    { href: '/writing', label: 'Writing' },
+];
+
+/** A section is current on its own page and on anything beneath it. */
+function isCurrent(pathname: string | null, href: string) {
+    if (!pathname) return false;
+    return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 function AuthStatus() {
     const { user, logout, isAuthenticated } = useContext(AuthContext);
@@ -52,28 +66,26 @@ function AuthStatus() {
 
     if (!isAuthenticated) {
         return (
-            <div className="auth-status flex items-center gap-3">
-                <Link href="/login" className="text-sm">
+            <div className="auth-status flex items-center gap-1">
+                <Link href="/login" className="site-nav-link">
                     Sign in
                 </Link>
-                <span
-                    aria-hidden="true"
-                    className="inline-flex h-6 items-center text-sm text-[var(--color-norwegian-400)] px-1 select-none md:hidden"
-                >
-                    |
-                </span>
-                <Link href="/register" className="text-sm">
+                <Link href="/register" className="site-register">
                     Register
                 </Link>
             </div>
         );
     }
 
+    const item =
+        'block w-full px-4 py-2 text-left text-sm text-foreground no-underline hover:bg-accent-subtle cursor-pointer';
+
     return (
         <div className="auth-status relative account-dropdown">
             <button
+                type="button"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="text-sm uppercase cursor-pointer font-semibold tracking-wider !text-[var(--color-norwegian-700)] hover:!text-[var(--color-fjord-600)] hover:opacity-80 transition-opacity"
+                className="site-nav-link site-nav-link--plain cursor-pointer"
                 aria-expanded={dropdownOpen}
                 aria-haspopup="true"
             >
@@ -81,10 +93,10 @@ function AuthStatus() {
             </button>
 
             {dropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg py-1 z-50 flex flex-col text-gray-900 dark:text-gray-100">
+                <div className="absolute right-0 top-full mt-2 w-48 bg-surface border border-border rounded-lg shadow-lg py-1 z-50 flex flex-col text-foreground">
                     <Link
                         href="/account"
-                        className="block px-4 py-2 text-sm !normal-case cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 !no-underline !text-current"
+                        className={item}
                         onClick={() => setDropdownOpen(false)}
                     >
                         Account
@@ -92,29 +104,20 @@ function AuthStatus() {
                     {user?.isAdmin && (
                         <Link
                             href="/admin"
-                            className="block px-4 py-2 text-sm !normal-case cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 !no-underline !text-current"
+                            className={item}
                             onClick={() => setDropdownOpen(false)}
                         >
                             Admin
                         </Link>
                     )}
-                    <Link
-                        href="#"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            if (!busy) {
-                                setDropdownOpen(false);
-                                onLogout();
-                            }
-                        }}
-                        className="block px-4 py-2 text-sm !normal-case cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 !no-underline !text-current"
-                        style={{
-                            opacity: busy ? 0.5 : 1,
-                            pointerEvents: busy ? 'none' : 'auto',
-                        }}
+                    <button
+                        type="button"
+                        onClick={onLogout}
+                        disabled={busy}
+                        className={`${item} disabled:opacity-50 disabled:cursor-default`}
                     >
                         {busy ? 'Signing out…' : 'Sign out'}
-                    </Link>
+                    </button>
                 </div>
             )}
         </div>
@@ -123,6 +126,9 @@ function AuthStatus() {
 
 export default function Header() {
     const [open, setOpen] = useState(false);
+    const pathname = usePathname();
+    const current =
+        NAV.find(({ href }) => isCurrent(pathname, href))?.href ?? null;
     const menuId = 'mobile-nav';
     const toggleId = 'mobile-nav-toggle';
 
@@ -134,17 +140,22 @@ export default function Header() {
         return () => document.removeEventListener('keydown', onKey);
     }, [open]);
 
+    // Whether the menu has been open, so closing can return focus to the
+    // toggle without the first render stealing focus on every page load.
+    const wasOpen = useRef(false);
+
     useEffect(() => {
         // When opening the mobile menu, move focus to the first menu item.
         // When closing, return focus to the toggle button.
         if (open) {
+            wasOpen.current = true;
             requestAnimationFrame(() => {
                 const first = document.getElementById(
                     'mobile-nav-about',
                 ) as HTMLElement | null;
                 first?.focus();
             });
-        } else {
+        } else if (wasOpen.current) {
             requestAnimationFrame(() => {
                 const toggle = document.getElementById(
                     toggleId,
@@ -156,59 +167,40 @@ export default function Header() {
 
     return (
         <header className="site-header border-b sticky top-0 z-10">
-            <div className="mx-auto max-w-5xl px-6 py-4 flex items-center justify-between">
+            <div className="mx-auto flex h-14 max-w-5xl items-center justify-between pl-6 pr-3 md:h-16 md:px-6">
                 <Link
                     href="/"
-                    className="inline-flex items-center gap-2"
-                    aria-label="Home — Bryan DeBaun"
+                    className="site-brand inline-flex items-center gap-2.5"
+                    aria-label="Bryan DeBaun, home"
                 >
-                    <Image
-                        src="/icons/wolf.svg"
-                        alt=""
-                        className="site-logo w-12 h-12 md:w-16 md:h-16 object-contain"
-                        width={64}
-                        height={64}
-                        priority
-                    />
-                    <span className="site-brand text-lg font-semibold tracking-wide">
-                        BAD
-                    </span>
+                    <WolfMark className="h-7 w-auto md:h-8" />
+                    <span>BAD</span>
                 </Link>
 
-                {/* Desktop nav */}
-                <nav className="hidden md:flex site-nav items-center gap-6 prose prose-norwegian dark:prose-invert">
-                    <Link href="/about" className="text-sm">
-                        About
-                    </Link>
-                    <Link href="/projects" className="text-sm">
-                        Projects
-                    </Link>
-                    <Link href="/media" className="text-sm">
-                        Media
-                    </Link>
-                    <Link href="/writing" className="text-sm">
-                        Writings
-                    </Link>
+                {/* Desktop nav: sections, then theme + account. */}
+                <nav
+                    aria-label="Main"
+                    className="hidden md:flex site-nav items-center gap-1"
+                >
+                    <SectionNav items={NAV} current={current} />
                     <DarkModeToggle />
                     <AuthStatus />
                 </nav>
 
                 {/* Mobile controls */}
-                <div className="md:hidden flex items-center gap-2">
+                <div className="md:hidden flex items-center">
                     <DarkModeToggle />
                     <button
                         id={toggleId}
+                        type="button"
                         aria-controls={menuId}
                         aria-expanded={open}
                         onClick={() => setOpen((s) => !s)}
-                        className="p-3 h-11 w-11 rounded cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--color-fjord-600)]"
+                        className="grid h-11 w-11 place-items-center rounded-full cursor-pointer text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         aria-label={
                             open ? 'Close navigation' : 'Open navigation'
                         }
                     >
-                        <span className="sr-only">
-                            {open ? 'Close navigation' : 'Open navigation'}
-                        </span>
                         <svg
                             className="w-6 h-6"
                             viewBox="0 0 24 24"
@@ -225,7 +217,7 @@ export default function Header() {
                                 />
                             ) : (
                                 <path
-                                    d="M4 6h16M4 12h16M4 18h16"
+                                    d="M4 7h16M4 12h16M4 17h16"
                                     stroke="currentColor"
                                     strokeWidth={2}
                                     strokeLinecap="round"
@@ -245,42 +237,21 @@ export default function Header() {
                 aria-labelledby={toggleId}
                 aria-hidden={!open}
             >
-                <div className="px-6 py-3 space-y-2 flex flex-col items-center site-nav prose prose-norwegian dark:prose-invert">
-                    <Link
-                        href="/about"
-                        id="mobile-nav-about"
-                        className="inline-block px-3 py-3 rounded text-sm text-center uppercase font-semibold tracking-wide"
-                        role="menuitem"
-                    >
-                        About
-                    </Link>
-                    <Link
-                        href="/projects"
-                        id="mobile-nav-projects"
-                        className="inline-block px-3 py-3 rounded text-sm text-center uppercase font-semibold tracking-wide"
-                        role="menuitem"
-                    >
-                        Projects
-                    </Link>
-                    <Link
-                        href="/media"
-                        id="mobile-nav-media"
-                        className="inline-block px-3 py-3 rounded text-sm text-center uppercase font-semibold tracking-wide"
-                        role="menuitem"
-                    >
-                        Media
-                    </Link>
-                    <Link
-                        href="/writing"
-                        id="mobile-nav-writings"
-                        className="inline-block px-3 py-3 rounded text-sm text-center uppercase font-semibold tracking-wide"
-                        role="menuitem"
-                    >
-                        Writings
-                    </Link>
-                    <div className="px-3 py-2">
-                        <AuthStatus />
-                    </div>
+                <div className="site-menu px-6 py-3 space-y-1 flex flex-col items-center site-nav">
+                    {NAV.map(({ href, label }) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            id={`mobile-nav-${label.toLowerCase()}`}
+                            className="site-nav-link h-11"
+                            role="menuitem"
+                            aria-current={href === current ? 'page' : undefined}
+                            onClick={() => setOpen(false)}
+                        >
+                            {label}
+                        </Link>
+                    ))}
+                    <AuthStatus />
                 </div>
             </div>
         </header>

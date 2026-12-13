@@ -26,8 +26,7 @@ type Props = {
     onClose: () => void;
 };
 
-const muted =
-    'text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)]';
+const muted = 'text-muted-foreground';
 
 /**
  * The bet assistant (#104): the admin describes what to look for, the
@@ -88,7 +87,7 @@ export default function BetAssistant({ onUseDraft, onClose }: Props) {
     return (
         <section
             aria-label="Bet assistant"
-            className="mb-6 space-y-3 rounded-lg border border-[var(--btn-accent)]/30 p-4"
+            className="mb-6 space-y-3 rounded-lg border border-accent/30 p-4"
         >
             <div className="flex items-start justify-between gap-4">
                 <div>

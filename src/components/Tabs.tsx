@@ -4,6 +4,13 @@ import React from 'react';
 
 type Tab = { id: string; label: string; panel: React.ReactNode };
 
+/**
+ * Tabs styled like the header nav (#69): uppercase labels, an accent
+ * underline on the selected one. The tab row scrolls sideways on its own when
+ * it doesn't fit, rather than widening the page. Arrow keys, Home and End
+ * move between tabs and select them (automatic activation: every panel is
+ * already rendered, so switching is instant).
+ */
 export default function Tabs({
     tabs,
     defaultIndex = 0,
@@ -14,45 +21,38 @@ export default function Tabs({
     const [selected, setSelected] = React.useState(defaultIndex);
     const btnRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
-    React.useEffect(() => {
-        // ensure refs array length equals tabs length
-        btnRefs.current = btnRefs.current.slice(0, tabs.length);
-    }, [tabs.length]);
-
-    function focusIndex(idx: number) {
-        const el = btnRefs.current[idx];
-        el?.focus();
+    function select(idx: number) {
+        setSelected(idx);
+        btnRefs.current[idx]?.focus();
     }
 
     function onKeyDown(e: React.KeyboardEvent, index: number) {
-        if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            const next = (index + 1) % tabs.length;
-            focusIndex(next);
-        } else if (e.key === 'ArrowLeft') {
-            e.preventDefault();
-            const prev = (index - 1 + tabs.length) % tabs.length;
-            focusIndex(prev);
-        } else if (e.key === 'Home') {
-            e.preventDefault();
-            focusIndex(0);
-        } else if (e.key === 'End') {
-            e.preventDefault();
-            focusIndex(tabs.length - 1);
-        }
+        const last = tabs.length - 1;
+        const target =
+            e.key === 'ArrowRight'
+                ? index === last
+                    ? 0
+                    : index + 1
+                : e.key === 'ArrowLeft'
+                  ? index === 0
+                      ? last
+                      : index - 1
+                  : e.key === 'Home'
+                    ? 0
+                    : e.key === 'End'
+                      ? last
+                      : null;
+        if (target === null) return;
+        e.preventDefault();
+        select(target);
     }
-
-    // Match the content panel's own border (e.g. BooksTable's box) so the active
-    // tab merges into it for an open-folder look, without adding a second box.
-    const borderColor =
-        'border-[var(--tw-prose-td-borders)] dark:border-[var(--tw-prose-invert-td-borders)]';
 
     return (
         <div>
             <div
                 role="tablist"
                 aria-orientation="horizontal"
-                className="flex items-end gap-1"
+                className="-mx-6 flex overflow-x-auto border-b border-border px-6 scrollbar-none sm:mx-0 sm:px-0"
             >
                 {tabs.map((t, i) => {
                     const active = selected === i;
@@ -63,14 +63,15 @@ export default function Tabs({
                             ref={(el) => {
                                 btnRefs.current[i] = el;
                             }}
+                            type="button"
                             role="tab"
                             aria-selected={active}
                             aria-controls={`panel-${t.id}`}
                             tabIndex={active ? 0 : -1}
-                            className={`relative -mb-px rounded-t-md border px-4 py-2 text-sm font-medium cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-fjord-600)] focus-visible:ring-inset ${
+                            className={`relative shrink-0 cursor-pointer px-3 py-3 text-[0.8125rem] font-semibold uppercase tracking-[0.08em] transition-colors first:pl-0 after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:bg-accent after:shadow-[0_0_10px_var(--accent)] after:transition-opacity first:after:left-0 focus:outline-none focus-visible:text-foreground focus-visible:underline ${
                                 active
-                                    ? `z-10 ${borderColor} border-b-0 bg-[var(--background)] text-[var(--color-norwegian-800)] dark:text-[var(--color-white)]`
-                                    : 'border-transparent text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)] hover:bg-[var(--color-norwegian-100)] dark:hover:bg-white/5'
+                                    ? 'text-foreground after:opacity-100'
+                                    : 'text-muted-foreground after:opacity-0 hover:text-foreground'
                             }`}
                             onClick={() => setSelected(i)}
                             onKeyDown={(e) => onKeyDown(e, i)}
@@ -81,7 +82,7 @@ export default function Tabs({
                 })}
             </div>
 
-            <div>
+            <div className="mt-6">
                 {tabs.map((t, i) => (
                     <div
                         key={t.id}

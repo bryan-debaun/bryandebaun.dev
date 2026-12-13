@@ -65,7 +65,7 @@ export default async function BookPage({
                 <>
                     <section className="mb-6">
                         <h2 className="text-lg font-medium">Description</h2>
-                        <p className="mt-2 text-sm text-[var(--color-norwegian-700)] text-center">
+                        <p className="mt-2 text-sm text-muted-foreground text-center">
                             {book.description ?? 'No description'}
                         </p>
                     </section>
@@ -74,11 +74,13 @@ export default async function BookPage({
                         <h2 className="text-lg font-medium">Details</h2>
                         <dl className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-center">
                             <div>
-                                <dt className="text-xs text-gray-500">ISBN</dt>
-                                <dd className="mt-1">{book.isbn ?? '—'}</dd>
+                                <dt className="text-xs text-muted-foreground">
+                                    ISBN
+                                </dt>
+                                <dd className="mt-1">{book.isbn ?? '–'}</dd>
                             </div>
                             <div>
-                                <dt className="text-xs text-gray-500">
+                                <dt className="text-xs text-muted-foreground">
                                     Author
                                 </dt>
                                 <dd className="mt-1">
@@ -108,7 +110,7 @@ export default async function BookPage({
                                                         {authorId ? (
                                                             <Link
                                                                 href={`/authors/${authorId}`}
-                                                                className="text-[var(--color-norwegian-700)] hover:underline dark:text-[var(--color-white)]"
+                                                                className="text-accent hover:underline"
                                                             >
                                                                 {name}
                                                             </Link>
@@ -131,7 +133,7 @@ export default async function BookPage({
                                 </dd>
                             </div>
                             <div>
-                                <dt className="text-xs text-gray-500">
+                                <dt className="text-xs text-muted-foreground">
                                     Published
                                 </dt>
                                 <dd className="mt-1">
@@ -139,7 +141,7 @@ export default async function BookPage({
                                 </dd>
                             </div>
                             <div>
-                                <dt className="text-xs text-gray-500">
+                                <dt className="text-xs text-muted-foreground">
                                     Updated
                                 </dt>
                                 <dd className="mt-1">

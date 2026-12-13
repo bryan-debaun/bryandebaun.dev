@@ -12,7 +12,7 @@ import { isValidResumeFullToken } from '@/lib/resume-download';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-    title: 'Résumé (full) — Bryan DeBaun',
+    title: 'Résumé (full) | Bryan DeBaun',
     // Never indexable — this render includes private contact info.
     robots: { index: false, follow: false },
 };

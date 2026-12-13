@@ -1,0 +1,104 @@
+/* The theme toggle (#69): the Ω is a horizon; the sun sets behind its legs
+   and a crescent rises in its bowl.
+
+   Every state rule keys off `html.dark`, the class the pre-paint script in
+   `src/lib/theme.ts` sets before first paint, not off React state. So the
+   toggle is right from the first frame, and only animates when the theme
+   actually changes (not on hydration). */
+
+.toggle {
+    --sun: #f4b740;
+    --moon: #e9f6f4;
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --sink: cubic-bezier(0.55, 0, 0.75, 0.25);
+
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    transition:
+        background-color 200ms ease,
+        color 400ms ease;
+}
+.toggle:hover {
+    background-color: color-mix(
+        in srgb,
+        var(--accent) 14%,
+        transparent
+    );
+}
+.toggle:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+.toggle svg {
+    display: block;
+    overflow: visible;
+}
+
+.sun,
+.moon {
+    transform-box: view-box;
+}
+.sun {
+    transform: translateY(0);
+    transition: transform 650ms var(--spring) 160ms;
+}
+.moon {
+    transform: translateY(17px);
+    transition: transform 420ms var(--sink);
+}
+:global(html.dark) .sun {
+    transform: translateY(17px);
+    transition: transform 420ms var(--sink);
+}
+:global(html.dark) .moon {
+    transform: translateY(0);
+    transition: transform 650ms var(--spring) 160ms;
+}
+
+.star {
+    opacity: 0;
+    transform: scale(0.2);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+        opacity 300ms ease,
+        transform 300ms ease;
+}
+:global(html.dark) .star {
+    opacity: 1;
+    transform: scale(1);
+    transition:
+        opacity 400ms ease 500ms,
+        transform 500ms var(--spring) 500ms;
+    animation: twinkle 3.2s ease-in-out 1.2s infinite;
+}
+:global(html.dark) .star + .star {
+    animation-delay: 2.4s;
+}
+
+@keyframes twinkle {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toggle,
+    .toggle * {
+        transition-duration: 1ms !important;
+        transition-delay: 0ms !important;
+        animation: none !important;
+    }
+}

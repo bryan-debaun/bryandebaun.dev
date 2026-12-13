@@ -246,7 +246,7 @@ export default function BetForm({
             aria-modal="true"
             aria-label={mode === 'create' ? 'Log Bet' : 'Edit Bet'}
         >
-            <div className="bg-[var(--background)] rounded-lg shadow-xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto">
+            <div className="bg-surface rounded-lg shadow-xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto">
                 <h2 className="text-xl font-semibold mb-4">
                     {mode === 'create' ? 'Log Bet' : 'Edit Bet'}
                 </h2>
@@ -255,7 +255,7 @@ export default function BetForm({
                     <div>
                         <p className="block text-sm font-medium mb-1">Source</p>
                         <div
-                            className="flex rounded-md overflow-hidden border border-[var(--color-norwegian-300)] dark:border-[var(--color-norwegian-600)]"
+                            className="flex rounded-md overflow-hidden border border-border"
                             role="group"
                             aria-label="Bet source"
                         >
@@ -267,13 +267,11 @@ export default function BetForm({
                                     aria-checked={source === s}
                                     onClick={() => setSource(s)}
                                     className={[
-                                        'flex-1 px-3 py-2 text-sm font-medium transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-fjord-600)] focus-visible:z-10',
-                                        i > 0
-                                            ? 'border-l border-[var(--color-norwegian-300)] dark:border-[var(--color-norwegian-600)]'
-                                            : '',
+                                        'flex-1 px-3 py-2 text-sm font-medium transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:z-10',
+                                        i > 0 ? 'border-l border-border' : '',
                                         source === s
-                                            ? 'bg-[var(--btn-accent)] text-white'
-                                            : 'bg-transparent text-[var(--color-norwegian-700)] dark:text-[var(--tw-prose-invert-body)] hover:bg-[var(--color-norwegian-100)] dark:hover:bg-white/10',
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'bg-transparent text-foreground hover:bg-accent-subtle',
                                     ].join(' ')}
                                 >
                                     {s === BetSource.AI_ASSISTED
@@ -332,7 +330,7 @@ export default function BetForm({
                         >
                             Event{' '}
                             {isParlay ? (
-                                <span className="text-[var(--color-norwegian-500)] font-normal">
+                                <span className="text-muted-foreground font-normal">
                                     (auto from legs)
                                 </span>
                             ) : (
@@ -384,7 +382,7 @@ export default function BetForm({
                             >
                                 Selection{' '}
                                 {isParlay ? (
-                                    <span className="text-[var(--color-norwegian-500)] font-normal">
+                                    <span className="text-muted-foreground font-normal">
                                         (auto)
                                     </span>
                                 ) : (
@@ -484,10 +482,10 @@ export default function BetForm({
                     </div>
 
                     {payout !== null ? (
-                        <p className="text-sm text-[var(--color-norwegian-700)] dark:text-[var(--color-norwegian-200)]">
+                        <p className="text-sm text-muted-foreground">
                             {isParlay ? 'Parlay payout' : 'Potential payout'}:{' '}
                             <strong>{formatCurrency(payout)}</strong>{' '}
-                            <span className="text-[var(--color-norwegian-500)]">
+                            <span className="text-muted-foreground">
                                 (to win{' '}
                                 {formatCurrency(
                                     payout - (numOrUndefined(stake) ?? 0),
@@ -498,20 +496,20 @@ export default function BetForm({
                     ) : null}
 
                     {isParlay ? (
-                        <fieldset className="rounded-md border border-[var(--color-norwegian-300)] dark:border-[var(--color-norwegian-600)] p-3 space-y-3">
+                        <fieldset className="rounded-md border border-border p-3 space-y-3">
                             <legend className="px-1 text-sm font-medium">
                                 Parlay legs
                             </legend>
-                            <p className="text-xs text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)]">
+                            <p className="text-xs text-muted-foreground">
                                 Add 2+ legs (event + selection required; per-leg{' '}
-                                <strong>odds optional</strong> — leave blank for
+                                <strong>odds optional</strong>; leave blank for
                                 same-game parlays that don&apos;t show them).
                                 Combined odds + total stake go above. Per-leg
                                 Line is only for totals/spreads (e.g. Over 2.5 →
                                 2.5).
                             </p>
                             {legs.length === 0 ? (
-                                <p className="text-sm text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)]">
+                                <p className="text-sm text-muted-foreground">
                                     No legs yet.
                                 </p>
                             ) : null}
@@ -599,7 +597,7 @@ export default function BetForm({
                                             type="number"
                                             step="any"
                                             className="mt-1 w-full form-input"
-                                            placeholder="—"
+                                            placeholder="–"
                                             value={leg.line}
                                             onChange={(e) =>
                                                 updateLeg(
@@ -651,7 +649,7 @@ export default function BetForm({
                     </div>
 
                     {isAi ? (
-                        <fieldset className="rounded-md border border-[var(--color-norwegian-300)] dark:border-[var(--color-norwegian-600)] p-3 space-y-3">
+                        <fieldset className="rounded-md border border-border p-3 space-y-3">
                             <legend className="px-1 text-sm font-medium">
                                 AI metadata
                             </legend>

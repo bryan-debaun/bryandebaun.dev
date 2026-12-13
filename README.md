@@ -101,15 +101,15 @@ The philosophy routes use ISR (`export const revalidate = 300`). For instant upd
 
 - CI runs on push and PRs and performs build, lint, content checks, tests, and the a11y/visual suite.
 
-### PWA icons / Troubleshooting ⚠️
+### Logo and icons
 
-- If you see an outdated or incorrect icon after installing the PWA (for example, an old `omega` icon), Chrome may be caching the manifest or icon files. Try the following to refresh the installed app:
-  - Open Chrome > More tools > Clear browsing data and clear "Cached images and files" for the site, or use an Incognito/fresh profile to test installation.
-  - On the site, open DevTools > Application > Manifest and confirm the icons listed match `/public/icons` (look for `wolf-` or `badge-` assets).
-  - Re-install the PWA (Chrome > Install app) after clearing site data.
-
-- Developers: the icon generator defaults to `public/icons/wolf.svg`. Run `pnpm run icons:generate` to regenerate PNG assets into `public/icons/`.
-- CI will run `pnpm run verify:no-omega` (added) to prevent accidental re-introduction of legacy `omega` references.
+- The wolf mark has one master, [`brand/wolf.svg`](brand/wolf.svg): a `silhouette` path and a `details` path (ear, eye and Ω). Edit it, then run `pnpm icons:generate` and commit what changes. That regenerates:
+  - `src/components/brand/wolf-paths.ts`, used by the inline `<WolfMark />` in the header and footer;
+  - `src/app/icon.svg` (tab favicon, light/dark aware), `src/app/favicon.ico` and `src/app/apple-icon.png`, which Next serves through its file conventions;
+  - `public/icons/icon-192.png`, `icon-512.png` and `icon-maskable-512.png`, listed by the web manifest in `src/app/manifest.ts`.
+- `pnpm verify:icons` (part of `content:checks`) fails if the manifest lists a missing file or lacks the 192/512 and maskable icons.
+- If an installed PWA shows a stale icon, Chrome is caching the manifest: clear the site's data, then re-install.
+- CI runs `pnpm run verify:no-omega` to prevent re-introducing references to the legacy `omega` icon assets.
 
 ## GitHub API access
 

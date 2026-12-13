@@ -193,7 +193,7 @@ function Section({
     children: React.ReactNode;
 }) {
     return (
-        <fieldset className="rounded-md border border-[var(--color-norwegian-300)] dark:border-[var(--color-norwegian-600)] p-4 space-y-4">
+        <fieldset className="rounded-md border border-border p-4 space-y-4">
             <legend className="px-1 text-lg font-semibold">{title}</legend>
             {children}
         </fieldset>
@@ -229,7 +229,7 @@ export default function ResumeEditor() {
 
     if (isLoading && !values) {
         return (
-            <p role="status" className="text-sm text-muted">
+            <p role="status" className="text-sm text-muted-foreground">
                 Loading résumé…
             </p>
         );
@@ -245,7 +245,7 @@ export default function ResumeEditor() {
 
     if (!values) {
         return (
-            <p role="status" className="text-sm text-muted">
+            <p role="status" className="text-sm text-muted-foreground">
                 Loading résumé…
             </p>
         );
@@ -366,7 +366,7 @@ export default function ResumeEditor() {
             }}
         >
             {isNew && (
-                <p role="status" className="text-sm text-muted">
+                <p role="status" className="text-sm text-muted-foreground">
                     No résumé is saved yet. Fill in at least your name and save
                     to create it.
                 </p>
@@ -502,8 +502,8 @@ export default function ResumeEditor() {
             </Section>
 
             {/* Private contact */}
-            <Section title="Private — only on the downloadable PDF">
-                <p className="text-sm text-muted">
+            <Section title="Private: only on the downloadable PDF">
+                <p className="text-sm text-muted-foreground">
                     Email and phone are rendered ONLY into the gated full résumé
                     download. They are stripped from the public{' '}
                     <code>/resume</code> page and its HTML/JSON-LD server-side
@@ -531,7 +531,7 @@ export default function ResumeEditor() {
                 {v.work.map((w, idx) => (
                     <fieldset
                         key={w.id}
-                        className="rounded-md border border-[var(--color-norwegian-200)] dark:border-[var(--color-norwegian-700)] p-3 space-y-3"
+                        className="rounded-md border border-border p-3 space-y-3"
                     >
                         <legend className="px-1 text-sm font-medium">
                             Role {idx + 1}
@@ -661,7 +661,7 @@ export default function ResumeEditor() {
                 {v.education.map((e, idx) => (
                     <fieldset
                         key={e.id}
-                        className="rounded-md border border-[var(--color-norwegian-200)] dark:border-[var(--color-norwegian-700)] p-3 space-y-3"
+                        className="rounded-md border border-border p-3 space-y-3"
                     >
                         <legend className="px-1 text-sm font-medium">
                             Entry {idx + 1}
@@ -759,7 +759,7 @@ export default function ResumeEditor() {
                 {v.skills.map((sk, idx) => (
                     <fieldset
                         key={sk.id}
-                        className="rounded-md border border-[var(--color-norwegian-200)] dark:border-[var(--color-norwegian-700)] p-3 space-y-3"
+                        className="rounded-md border border-border p-3 space-y-3"
                     >
                         <legend className="px-1 text-sm font-medium">
                             Skill group {idx + 1}
@@ -821,7 +821,7 @@ export default function ResumeEditor() {
                 {v.projects.map((p, idx) => (
                     <fieldset
                         key={p.id}
-                        className="rounded-md border border-[var(--color-norwegian-200)] dark:border-[var(--color-norwegian-700)] p-3 space-y-3"
+                        className="rounded-md border border-border p-3 space-y-3"
                     >
                         <legend className="px-1 text-sm font-medium">
                             Project {idx + 1}
@@ -900,7 +900,7 @@ export default function ResumeEditor() {
                 </p>
             ) : null}
 
-            <div className="flex items-center gap-3 border-t border-[var(--tw-prose-td-borders)] pt-4">
+            <div className="flex items-center gap-3 border-t border-border pt-4">
                 <button
                     type="button"
                     className="btn btn--primary"

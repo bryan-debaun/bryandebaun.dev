@@ -172,7 +172,7 @@ async function run() {
                         const fullUrl = subPath === '/' ? url : `${url.replace(/\/$/, '')}${subPath}`;
                         await page.goto(fullUrl, { waitUntil: 'networkidle' });
 
-                        // Dispatch a 'themechange' event to notify any client-side listeners (e.g., DarkModeToggle) to re-sync.
+                        // Legacy: the theme toggle now follows the <html> class itself; this event is harmless.
                         try {
                             await page.evaluate(() => {
                                 window.dispatchEvent(new CustomEvent('themechange'));

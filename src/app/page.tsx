@@ -1,22 +1,17 @@
-import Link from 'next/link';
+import HeroWolf from '@/components/home/HeroWolf';
+import NowGrid from '@/components/home/NowGrid';
+import { loadHomeData } from '@/lib/services/home';
 
-export default function Home() {
+// The Now grid reads articles, GitHub and the library: refresh it every ten
+// minutes. Publishing an article revalidates '/' straight away.
+export const revalidate = 600;
+
+export default async function Home() {
+    const data = await loadHomeData();
     return (
-        <div className="prose prose-norwegian dark:prose-invert max-w-none">
-            <h1 className="font-bold">Hi, I&apos;m Bryan DeBaun.</h1>
-            <p className="text-lg">
-                A Software Engineer focused on building reliable, scalable web
-                apps and developer tools. This site is where I share my
-                projects, writing, and what I&apos;m reading.
-            </p>
-            <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:gap-4">
-                <Link
-                    href="/projects"
-                    className="block w-full sm:inline-block sm:w-auto text-center rounded px-4 py-3 no-underline btn btn--primary"
-                >
-                    See projects
-                </Link>
-            </div>
-        </div>
+        <>
+            <HeroWolf />
+            <NowGrid data={data} />
+        </>
     );
 }

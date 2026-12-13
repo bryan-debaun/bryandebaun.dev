@@ -29,14 +29,14 @@ export default async function CreatorPage({
                     value: isWebUrl(creator.website) ? (
                         <a
                             href={creator.website}
-                            className="text-[var(--color-norwegian-700)] hover:underline dark:text-[var(--color-white)]"
+                            className="text-accent hover:underline"
                             target="_blank"
                             rel="noopener noreferrer"
                         >
                             {creator.website}
                         </a>
                     ) : (
-                        creator.website || '—'
+                        creator.website || '–'
                     ),
                 },
                 { label: 'Updated', value: formatDate(creator.updatedAt) },

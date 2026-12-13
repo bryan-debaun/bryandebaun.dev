@@ -22,7 +22,7 @@ export function RatingSection({ item }: { item: Rated }) {
             <h2 className="text-lg font-medium">My Rating</h2>
             <div className="mt-2 text-center">
                 {typeof item.rating === 'number' ? (
-                    <div className="p-3 rounded border border-[var(--tw-prose-td-borders)] text-center">
+                    <div className="p-3 rounded border border-border text-center">
                         <div className="flex flex-col sm:flex-row items-center sm:justify-center sm:gap-3">
                             <div className="flex items-center gap-3">
                                 <Stars value={item.rating} />
@@ -31,7 +31,7 @@ export function RatingSection({ item }: { item: Rated }) {
                                 </div>
                             </div>
                             {item.ratedAt && (
-                                <div className="text-xs text-gray-500 mt-2 sm:mt-0">
+                                <div className="text-xs text-muted-foreground mt-2 sm:mt-0">
                                     {formatDate(item.ratedAt)}
                                 </div>
                             )}
@@ -43,7 +43,9 @@ export function RatingSection({ item }: { item: Rated }) {
                         ) : null}
                     </div>
                 ) : (
-                    <div className="text-sm text-gray-500">No rating yet</div>
+                    <div className="text-sm text-muted-foreground">
+                        No rating yet
+                    </div>
                 )}
             </div>
         </section>
@@ -91,7 +93,7 @@ export default function CatalogDetail({
 
             <section className="mb-6">
                 <h2 className="text-lg font-medium">Description</h2>
-                <p className="mt-2 text-sm text-[var(--color-norwegian-700)] text-center">
+                <p className="mt-2 text-sm text-muted-foreground text-center">
                     {description || 'No description'}
                 </p>
             </section>
@@ -101,7 +103,9 @@ export default function CatalogDetail({
                 <dl className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-center">
                     {details.map((d) => (
                         <div key={d.label}>
-                            <dt className="text-xs text-gray-500">{d.label}</dt>
+                            <dt className="text-xs text-muted-foreground">
+                                {d.label}
+                            </dt>
                             <dd className="mt-1">{d.value}</dd>
                         </div>
                     ))}

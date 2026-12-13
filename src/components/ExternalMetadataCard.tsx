@@ -55,13 +55,13 @@ export default function ExternalMetadataCard({
                         className="w-32 h-auto object-cover rounded"
                     />
                 ) : (
-                    <div className="w-32 h-40 bg-gray-100 rounded" />
+                    <div className="w-32 h-40 bg-surface-muted rounded" />
                 )}
 
                 <div className="flex-1">
                     <h3 className="text-lg font-medium">{metadata.title}</h3>
                     {metadata.subtitle ? (
-                        <div className="text-sm text-gray-600">
+                        <div className="text-sm text-muted-foreground">
                             {metadata.subtitle}
                         </div>
                     ) : null}
@@ -71,12 +71,12 @@ export default function ExternalMetadataCard({
                         </div>
                     ) : null}
                     {metadata.publishDate ? (
-                        <div className="text-sm text-gray-500 mt-2">
+                        <div className="text-sm text-muted-foreground mt-2">
                             Published {metadata.publishDate}
                         </div>
                     ) : null}
                     {metadata.pages ? (
-                        <div className="text-sm text-gray-500">
+                        <div className="text-sm text-muted-foreground">
                             {metadata.pages} pages
                         </div>
                     ) : null}
@@ -88,7 +88,7 @@ export default function ExternalMetadataCard({
                         <div className="mt-3">
                             <Link
                                 href={`/authors/${matchedAuthor.id}`}
-                                className="text-[var(--color-norwegian-700)] hover:underline dark:text-[var(--color-white)]"
+                                className="text-accent hover:underline"
                             >
                                 View author: {matchedAuthor.name}
                             </Link>

@@ -37,10 +37,10 @@ export default function ResumeRequestButton() {
     if (!isAuthenticated) {
         return (
             <div className="resume-actions flex flex-col items-center gap-1 !mt-4">
-                <a href="/login" className="btn btn--primary !no-underline">
+                <a href="/login" className="btn btn--primary">
                     Sign in to request the full résumé (PDF)
                 </a>
-                <span className="text-sm text-muted">
+                <span className="text-sm text-muted-foreground">
                     A copy with full contact details is available to verified
                     users on request.
                 </span>
@@ -72,11 +72,8 @@ export default function ResumeRequestButton() {
     if (state.kind === 'success') {
         return (
             <div className="resume-actions flex flex-col items-center gap-1 !mt-4">
-                <p
-                    role="status"
-                    className="text-sm text-[var(--color-norwegian-700)] dark:text-[var(--color-white)]"
-                >
-                    Thanks — your request was submitted. You&rsquo;ll get an
+                <p role="status" className="text-sm text-muted-foreground">
+                    Thanks, your request was submitted. You&rsquo;ll get an
                     email with a download link once it&rsquo;s approved.
                 </p>
             </div>
@@ -100,7 +97,7 @@ export default function ResumeRequestButton() {
                     maxLength={MAX_REASON_LENGTH}
                     rows={2}
                     placeholder="e.g. Considering you for a Senior Engineer role at Acme."
-                    className="rounded-md border border-[var(--tw-prose-td-borders)] bg-[var(--background)] px-3 py-2 text-sm"
+                    className="rounded-md border border-border bg-surface px-3 py-2 text-sm"
                     disabled={submitting}
                 />
             </div>

@@ -1,6 +1,9 @@
 import { vi } from 'vitest';
 const pushMock = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: pushMock }) }));
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: pushMock }),
+    usePathname: () => '/',
+}));
 
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

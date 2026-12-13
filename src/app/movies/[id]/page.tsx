@@ -27,14 +27,14 @@ export default async function MoviePage({
                     value: movie.imdbId ? (
                         <a
                             href={`https://www.imdb.com/title/${encodeURIComponent(movie.imdbId)}/`}
-                            className="text-[var(--color-norwegian-700)] hover:underline dark:text-[var(--color-white)]"
+                            className="text-accent hover:underline"
                             target="_blank"
                             rel="noopener noreferrer"
                         >
                             {movie.imdbId}
                         </a>
                     ) : (
-                        '—'
+                        '–'
                     ),
                 },
                 { label: 'Updated', value: formatDate(movie.updatedAt) },

@@ -1,66 +1,36 @@
 #!/usr/bin/env node
-import fs from 'fs';
-import path from 'path';
+/**
+ * Checks the web manifest (src/app/manifest.ts) against the files on disk:
+ * every icon it lists must exist under public/, and it must offer both an
+ * "any" and a "maskable" icon at 512px plus a 192px icon, which is what
+ * install prompts on Chrome and Android look for. The icons themselves come
+ * from `pnpm icons:generate` (#69).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import manifest from '../src/app/manifest';
 
-function getArg(name: string, def?: string) {
-    const argv = process.argv.slice(2);
-    const idx = argv.findIndex((a) => a === `--${name}` || a.startsWith(`--${name}=`));
-    if (idx === -1) return def;
-    const val = argv[idx].includes('=') ? argv[idx].split('=')[1] : argv[idx + 1];
-    return val || def;
+const icons = manifest().icons ?? [];
+const problems: string[] = [];
+
+for (const icon of icons) {
+    const file = path.join(process.cwd(), 'public', icon.src.replace(/^\//, ''));
+    if (!fs.existsSync(file)) problems.push(`missing file: ${icon.src}`);
 }
 
-const manifestRel = getArg('manifest', 'public/icons/site.webmanifest')!;
-const manifestPath = path.resolve(process.cwd(), manifestRel);
+const has = (size: string, purpose: string) =>
+    icons.some(
+        (i) => i.sizes === size && (i.purpose ?? 'any').split(' ').includes(purpose),
+    );
 
-if (!fs.existsSync(manifestPath)) {
-    console.error(`Manifest not found at ${manifestPath}`);
-    process.exit(2);
-}
+if (!has('192x192', 'any')) problems.push('no 192x192 "any" icon');
+if (!has('512x512', 'any')) problems.push('no 512x512 "any" icon');
+if (!has('512x512', 'maskable')) problems.push('no 512x512 "maskable" icon');
 
-type Manifest = { icons?: Array<{ src?: string }> }
-
-let manifest: unknown;
-try {
-    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-} catch (e: unknown) {
-    const msg = e && typeof e === 'object' && 'message' in e ? (e as { message?: string }).message : String(e);
-    console.error('Failed to parse manifest:', msg);
-    process.exit(2);
-}
-
-const icons = (manifest && typeof manifest === 'object' && 'icons' in manifest && Array.isArray((manifest as Manifest).icons))
-    ? (manifest as Manifest).icons!
-    : [];
-const missing: string[] = [];
-
-icons.forEach((icon) => {
-    if (!icon || typeof icon !== 'object') return;
-    const raw = (icon as { src?: string }).src;
-    if (!raw) return;
-    const rel = raw.startsWith('/') ? raw.slice(1) : raw;
-    // Try expected locations: project root (rare), and public/ (Next.js public)
-    const candidates = [
-        path.resolve(process.cwd(), rel),
-        path.resolve(process.cwd(), 'public', rel)
-    ];
-    const exists = candidates.some((p) => fs.existsSync(p));
-    if (!exists) missing.push(raw);
-});
-
-if (missing.length) {
-    console.error('Missing icon files referenced in manifest:');
-    missing.forEach((m) => console.error('  -', m));
+if (problems.length) {
+    console.error('Web manifest icon problems:');
+    for (const p of problems) console.error(`  - ${p}`);
     process.exit(1);
 }
 
-// Ensure the primary icon is the wolf icon to avoid accidental regressions where a different
-// icon (e.g., the "badge") becomes the default PWA icon.
-const firstIconSrc = icons && icons[0] && typeof icons[0].src === 'string' ? icons[0].src : '';
-if (!/wolf/.test(firstIconSrc)) {
-    console.error('Primary manifest icon should be the wolf icon, but manifest lists:', firstIconSrc);
-    process.exit(1);
-}
-
-console.log('All manifest icon files exist.');
-process.exit(0);
+console.log(`All ${icons.length} manifest icons exist.`);

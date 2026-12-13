@@ -16,7 +16,7 @@ export default function Stars({ value }: { value: number }) {
                         return (
                             <svg
                                 key={i}
-                                className={`h-5 w-5 text-[var(--color-norwegian-400)]`}
+                                className={`h-5 w-5 text-accent`}
                                 viewBox="0 0 20 20"
                                 fill="currentColor"
                                 xmlns="http://www.w3.org/2000/svg"
@@ -42,11 +42,11 @@ export default function Stars({ value }: { value: number }) {
                                     <linearGradient id={gradId} x1="0" x2="1">
                                         <stop
                                             offset="50%"
-                                            stopColor="var(--color-norwegian-400)"
+                                            stopColor="var(--accent)"
                                         />
                                         <stop
                                             offset="50%"
-                                            stopColor="var(--color-norwegian-200)"
+                                            stopColor="var(--border-strong)"
                                         />
                                     </linearGradient>
                                 </defs>
@@ -62,7 +62,7 @@ export default function Stars({ value }: { value: number }) {
                     return (
                         <svg
                             key={i}
-                            className={`h-5 w-5 text-[var(--color-norwegian-200)]`}
+                            className={`h-5 w-5 text-border-strong`}
                             viewBox="0 0 20 20"
                             fill="currentColor"
                             xmlns="http://www.w3.org/2000/svg"

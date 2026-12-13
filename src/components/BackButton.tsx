@@ -27,7 +27,7 @@ export default function BackButton({
         <button
             type="button"
             onClick={handleClick}
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-md text-sm cursor-pointer bg-[var(--color-norwegian-50)] hover:bg-[var(--color-norwegian-100)] dark:bg-[var(--background)] dark:hover:bg-[var(--color-norwegian-100-dark)] dark:hover:text-[var(--color-white)] border border-[var(--color-fjord-600)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-fjord-600)] ${className}`}
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-md text-sm cursor-pointer bg-surface text-foreground hover:bg-accent-subtle border border-border hover:border-border-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
             aria-label="Go back"
         >
             <svg

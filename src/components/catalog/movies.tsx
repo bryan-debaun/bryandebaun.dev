@@ -7,7 +7,12 @@ import type {
 } from '@bryandebaun/mcp-client';
 import CatalogTable, { type CatalogKind } from './CatalogTable';
 import { toRequestBody, type FieldSpec } from './CatalogForm';
-import { ratingColumn, statusColumn, titleColumn } from './columns';
+import {
+    ratingColumn,
+    statusColumn,
+    statusDetail,
+    titleColumn,
+} from './columns';
 import { catalogClient } from '@/lib/catalog/client';
 
 type MovieUpdate = Omit<UpdateMovieRequest, 'id'>;
@@ -34,7 +39,7 @@ export const movieKind: CatalogKind<Movie, CreateMovieRequest, MovieUpdate> = {
     href,
     label: (m) => m.title,
     columns: [
-        titleColumn<Movie>('title', 'Title', href),
+        titleColumn<Movie>('title', 'Title', href, (m) => [statusDetail(m)]),
         ratingColumn<Movie>(),
         statusColumn<Movie>(),
     ],

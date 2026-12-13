@@ -19,17 +19,11 @@ export default function AccountPage() {
                 <h1 className="text-2xl font-semibold mb-4">Account</h1>
                 <p>
                     You are not signed in.{' '}
-                    <a
-                        href="/login"
-                        className="text-[var(--color-norwegian-700)] hover:underline"
-                    >
+                    <a href="/login" className="text-accent hover:underline">
                         Sign in
                     </a>{' '}
                     or{' '}
-                    <a
-                        href="/register"
-                        className="text-[var(--color-norwegian-700)] hover:underline"
-                    >
+                    <a href="/register" className="text-accent hover:underline">
                         create an account
                     </a>
                     .
@@ -46,10 +40,7 @@ export default function AccountPage() {
             </p>
             {user?.isAdmin ? (
                 <p className="mb-4">
-                    <a
-                        href="/admin"
-                        className="text-[var(--color-norwegian-700)] hover:underline"
-                    >
+                    <a href="/admin" className="text-accent hover:underline">
                         Go to admin
                     </a>
                 </p>

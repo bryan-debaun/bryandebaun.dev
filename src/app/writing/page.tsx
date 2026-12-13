@@ -5,7 +5,7 @@ import { formatDate } from '@/lib/dates';
 import { withBuildFallback } from '@/lib/build-phase';
 
 export const metadata: Metadata = {
-    title: 'Philosophy & Thoughts — Bryan DeBaun',
+    title: 'Philosophy & Thoughts | Bryan DeBaun',
     description:
         'Notes and reflections by Bryan DeBaun on philosophy, engineering, and the ideas that shape his thinking.',
 };
@@ -24,7 +24,7 @@ export default async function Philosophy() {
         [],
     );
     return (
-        <div className="prose prose-norwegian dark:prose-invert">
+        <div className="prose">
             <h2>Philosophy & Thoughts</h2>
             {posts.length === 0 ? (
                 <p>No notes yet.</p>

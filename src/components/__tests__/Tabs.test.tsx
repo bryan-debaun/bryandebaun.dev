@@ -7,33 +7,51 @@ const tabs = [
     { id: 'c', label: 'C', panel: <div>Panel C</div> },
 ];
 
+const tab = (name: string) => screen.getByRole('tab', { name });
+const panel = (text: string) =>
+    screen.getByText(text).closest('[role="tabpanel"]') as HTMLElement;
+
 describe('Tabs component', () => {
-    it('renders tabs and updates selected state', () => {
+    it('shows the selected panel and switches on click', () => {
         render(<Tabs tabs={tabs} defaultIndex={0} />);
-        const tabA = screen.getByRole('tab', { name: 'A' });
-        const tabB = screen.getByRole('tab', { name: 'B' });
+        expect(tab('A')).toHaveAttribute('aria-selected', 'true');
+        expect(tab('B')).toHaveAttribute('aria-selected', 'false');
+        expect(panel('Panel A').hidden).toBe(false);
+        expect(panel('Panel B').hidden).toBe(true);
 
-        // initial selection: A active (open folder tab), B/C inactive
-        expect(tabA).toHaveAttribute('aria-selected', 'true');
-        expect(tabB).toHaveAttribute('aria-selected', 'false');
-        // active tab merges into the content box: bordered, no bottom border
-        expect(tabA.className).toContain('border-b-0');
-        expect(tabA.className).toContain('rounded-t-md');
-        // inactive tabs have no box (transparent border)
-        expect(tabB.className).toContain('border-transparent');
-
-        // switch selection
-        fireEvent.click(tabB);
-        expect(tabB).toHaveAttribute('aria-selected', 'true');
-        expect(tabA).toHaveAttribute('aria-selected', 'false');
-        expect(tabB.className).toContain('border-b-0');
-        expect(tabA.className).toContain('border-transparent');
+        fireEvent.click(tab('B'));
+        expect(tab('B')).toHaveAttribute('aria-selected', 'true');
+        expect(tab('A')).toHaveAttribute('aria-selected', 'false');
+        expect(panel('Panel B').hidden).toBe(false);
     });
 
-    it('panel container has no border around content', () => {
+    it('selects with the arrow keys, Home and End, wrapping at the ends', () => {
         render(<Tabs tabs={tabs} defaultIndex={0} />);
-        const panelWrapper = screen.getByText('Panel A').parentElement
-            ?.parentElement as HTMLElement;
-        expect(panelWrapper.className).not.toContain('border');
+        fireEvent.keyDown(tab('A'), { key: 'ArrowRight' });
+        expect(tab('B')).toHaveAttribute('aria-selected', 'true');
+        expect(document.activeElement).toBe(tab('B'));
+
+        fireEvent.keyDown(tab('B'), { key: 'End' });
+        expect(tab('C')).toHaveAttribute('aria-selected', 'true');
+        fireEvent.keyDown(tab('C'), { key: 'ArrowRight' });
+        expect(tab('A')).toHaveAttribute('aria-selected', 'true');
+        fireEvent.keyDown(tab('A'), { key: 'ArrowLeft' });
+        expect(tab('C')).toHaveAttribute('aria-selected', 'true');
+        fireEvent.keyDown(tab('C'), { key: 'Home' });
+        expect(tab('A')).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('keeps only the selected tab in the tab order', () => {
+        render(<Tabs tabs={tabs} defaultIndex={1} />);
+        expect(tab('B').tabIndex).toBe(0);
+        expect(tab('A').tabIndex).toBe(-1);
+        expect(tab('C').tabIndex).toBe(-1);
+    });
+
+    it('scrolls its own row instead of widening the page', () => {
+        render(<Tabs tabs={tabs} />);
+        expect(screen.getByRole('tablist').className).toContain(
+            'overflow-x-auto',
+        );
     });
 });

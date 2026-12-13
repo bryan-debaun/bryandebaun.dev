@@ -13,8 +13,8 @@ import { formatDate } from '@/lib/dates';
 function StatusPill({ status }: { status: ArticleStatus }) {
     const classes =
         status === ArticleStatus.Published
-            ? 'bg-gradient-to-b from-[var(--color-norwegian-500)] to-[var(--color-norwegian-400)] text-[var(--color-white)] border border-[rgba(0,0,0,0.06)] shadow-sm'
-            : 'bg-[var(--color-norwegian-50)] text-[var(--color-norwegian-700)] dark:bg-[var(--color-norwegian-100-dark)] dark:text-[var(--color-norwegian-300-dark)]';
+            ? 'bg-primary text-primary-foreground border border-transparent shadow-sm'
+            : 'bg-surface-muted text-muted-foreground';
     return (
         <span
             className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${classes}`}
@@ -125,7 +125,7 @@ export default function ArticlesAdmin() {
                         <div className="flex items-center justify-end gap-2">
                             <button
                                 type="button"
-                                className="inline-flex items-center justify-center rounded-md px-2 py-1 text-xs cursor-pointer bg-[var(--color-norwegian-100)] dark:bg-white/10 hover:bg-[var(--color-norwegian-200)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-fjord-600)]"
+                                className="inline-flex items-center justify-center rounded-md px-2 py-1 text-xs cursor-pointer bg-surface-muted hover:bg-accent-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={() => handleTogglePublish(article)}
                                 disabled={updateMutation.isPending}
                             >
@@ -133,7 +133,7 @@ export default function ArticlesAdmin() {
                             </button>
                             <button
                                 type="button"
-                                className="inline-flex items-center justify-center rounded-md px-2 py-1 text-xs text-[var(--color-white)] cursor-pointer bg-gradient-to-b from-red-600 to-red-500 hover:from-red-500 hover:to-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-fjord-600)]"
+                                className="inline-flex items-center justify-center rounded-md px-2 py-1 text-xs text-white cursor-pointer bg-gradient-to-b from-red-600 to-red-500 hover:from-red-500 hover:to-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={() => handleDelete(article)}
                                 disabled={deleteMutation.isPending}
                             >
@@ -166,7 +166,6 @@ export default function ArticlesAdmin() {
             <Table
                 data={articles}
                 columns={columns}
-                className="overflow-x-auto rounded-lg border border-[var(--tw-prose-td-borders)] dark:border-[var(--tw-prose-invert-td-borders)] bg-[var(--background)] shadow-sm ring-1 ring-[var(--tw-prose-td-borders)]"
                 caption="Admin articles list"
             />
         </div>

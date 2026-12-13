@@ -15,10 +15,10 @@ type Props = {
 function StatusPill({ status }: { status: AdminUserStatus }) {
     const classes =
         status === 'active'
-            ? 'bg-gradient-to-b from-[var(--color-norwegian-500)] to-[var(--color-norwegian-400)] text-[var(--color-white)] border border-[rgba(0,0,0,0.06)] shadow-sm'
+            ? 'bg-primary text-primary-foreground border border-transparent shadow-sm'
             : status === 'invited'
-              ? 'bg-gradient-to-b from-[var(--color-norwegian-200)] to-[var(--color-norwegian-300)] text-[var(--color-norwegian-800)] border border-[rgba(0,0,0,0.03)]'
-              : 'bg-[var(--color-norwegian-50)] text-[var(--color-norwegian-700)] dark:bg-[var(--color-norwegian-100-dark)] dark:text-[var(--color-norwegian-300-dark)]';
+              ? 'bg-accent-subtle text-accent border border-transparent'
+              : 'bg-surface-muted text-muted-foreground';
     return (
         <span
             className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${classes}`}
@@ -29,9 +29,9 @@ function StatusPill({ status }: { status: AdminUserStatus }) {
 }
 
 function formatDate(value: string | null): string {
-    if (!value) return '—';
+    if (!value) return '–';
     const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString();
+    return Number.isNaN(d.getTime()) ? '–' : d.toLocaleDateString();
 }
 
 export default function UsersAdmin({ initialUsers }: Props) {
@@ -100,13 +100,13 @@ export default function UsersAdmin({ initialUsers }: Props) {
                     cellClassName: 'text-left',
                 },
                 cell: (info: CellContext<AdminUserView, unknown>) =>
-                    info.row.original.email ?? '—',
+                    info.row.original.email ?? '–',
             },
             {
                 id: 'role',
                 header: 'Role',
                 cell: (info: CellContext<AdminUserView, unknown>) =>
-                    info.row.original.role ?? '—',
+                    info.row.original.role ?? '–',
             },
             {
                 id: 'status',
@@ -138,15 +138,15 @@ export default function UsersAdmin({ initialUsers }: Props) {
                     const user = info.row.original;
                     if (user.status === 'active') {
                         return (
-                            <span className="text-xs text-[var(--color-norwegian-500)]">
-                                —
+                            <span className="text-xs text-muted-foreground">
+                                –
                             </span>
                         );
                     }
                     return (
                         <button
                             type="button"
-                            className="inline-flex items-center justify-center rounded-md px-2 py-1 text-xs text-[var(--color-white)] cursor-pointer bg-gradient-to-b from-red-600 to-red-500 hover:from-red-500 hover:to-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-fjord-600)]"
+                            className="inline-flex items-center justify-center rounded-md px-2 py-1 text-xs text-white cursor-pointer bg-gradient-to-b from-red-600 to-red-500 hover:from-red-500 hover:to-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             onClick={() => handleRevoke(user)}
                             disabled={revokeMutation.isPending}
                         >
@@ -178,7 +178,7 @@ export default function UsersAdmin({ initialUsers }: Props) {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="person@example.com"
-                        className="rounded-md border border-[var(--tw-prose-td-borders)] bg-[var(--background)] px-3 py-2 text-sm"
+                        className="rounded-md border border-border bg-surface px-3 py-2 text-sm"
                         autoComplete="off"
                     />
                 </div>
@@ -197,9 +197,7 @@ export default function UsersAdmin({ initialUsers }: Props) {
                 </p>
             ) : null}
             {notice ? (
-                <p className="mb-4 text-sm text-[var(--color-norwegian-700)] dark:text-[var(--color-white)]">
-                    {notice}
-                </p>
+                <p className="mb-4 text-sm text-muted-foreground">{notice}</p>
             ) : null}
             {inviteLink ? (
                 <p className="mb-4 text-sm break-all">
@@ -215,12 +213,7 @@ export default function UsersAdmin({ initialUsers }: Props) {
                 </p>
             ) : null}
 
-            <Table
-                data={users}
-                columns={columns}
-                className="overflow-x-auto rounded-lg border border-[var(--tw-prose-td-borders)] dark:border-[var(--tw-prose-invert-td-borders)] bg-[var(--background)] shadow-sm ring-1 ring-[var(--tw-prose-td-borders)]"
-                caption="Admin users list"
-            />
+            <Table data={users} columns={columns} caption="Admin users list" />
         </div>
     );
 }

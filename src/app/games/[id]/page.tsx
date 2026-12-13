@@ -21,9 +21,9 @@ export default async function GamePage({
             status={game.status}
             description={game.description}
             details={[
-                { label: 'Platform', value: game.platform || '—' },
+                { label: 'Platform', value: game.platform || '–' },
                 { label: 'Released', value: formatDate(game.releasedAt) },
-                { label: 'IGDB ID', value: game.igdbId || '—' },
+                { label: 'IGDB ID', value: game.igdbId || '–' },
                 { label: 'Updated', value: formatDate(game.updatedAt) },
             ]}
             rated={game}

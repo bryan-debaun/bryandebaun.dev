@@ -38,8 +38,7 @@ const SETTLE_OPTIONS: SettleBetRequest['status'][] = [
 
 function StatusPill({ status }: { status: BetStatus }) {
     const tone: Record<BetStatus, string> = {
-        [BetStatus.PENDING]:
-            'bg-[var(--color-norwegian-100)] text-[var(--color-norwegian-700)] dark:bg-[var(--color-norwegian-100-dark)] dark:text-[var(--color-norwegian-300-dark)]',
+        [BetStatus.PENDING]: 'bg-surface-muted text-muted-foreground',
         [BetStatus.WON]: 'bg-green-100 text-green-800',
         [BetStatus.LOST]: 'bg-red-100 text-red-800',
         [BetStatus.PUSH]: 'bg-amber-100 text-amber-800',
@@ -60,8 +59,8 @@ function SourcePill({ source }: { source: BetSource }) {
         <span
             className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                 isAi
-                    ? 'bg-[var(--color-fjord-500)]/15 text-[var(--color-fjord-600)] dark:text-[var(--color-fjord-500)]'
-                    : 'bg-[var(--color-norwegian-500)]/15 text-[var(--color-norwegian-700)] dark:text-[var(--color-norwegian-300)]'
+                    ? 'bg-accent-subtle text-accent'
+                    : 'bg-chart-2/15 text-chart-2'
             }`}
         >
             {isAi ? 'AI' : 'Intuition'}
@@ -72,7 +71,7 @@ function SourcePill({ source }: { source: BetSource }) {
 /** AI metadata cell: model + EV with an expandable rationale. */
 function AiMetaCell({ bet }: { bet: Bet }) {
     if (bet.source !== BetSource.AI_ASSISTED) {
-        return <span className="text-[var(--color-norwegian-400)]">—</span>;
+        return <span className="text-muted-foreground">–</span>;
     }
     const evText =
         bet.aiEV != null ? `EV ${bet.aiEV > 0 ? '+' : ''}${bet.aiEV}` : null;
@@ -80,16 +79,14 @@ function AiMetaCell({ bet }: { bet: Bet }) {
         <div className="flex flex-col gap-0.5 text-xs">
             <span className="font-medium">{bet.aiModel ?? 'model ?'}</span>
             {evText ? (
-                <span className="text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)]">
-                    {evText}
-                </span>
+                <span className="text-muted-foreground">{evText}</span>
             ) : null}
             {bet.aiRationale ? (
                 <details className="max-w-[16rem]">
-                    <summary className="cursor-pointer text-[var(--color-fjord-600)]">
+                    <summary className="cursor-pointer text-accent">
                         Rationale
                     </summary>
-                    <p className="mt-1 whitespace-normal text-[var(--color-norwegian-700)] dark:text-[var(--color-norwegian-200)]">
+                    <p className="mt-1 whitespace-normal text-muted-foreground">
                         {bet.aiRationale}
                     </p>
                 </details>
@@ -279,13 +276,13 @@ export default function BetsAdmin(_props: Props) {
                     const est = potentialReturn(bet.stake, bet.oddsAmerican);
                     return est != null ? (
                         <span
-                            className="italic text-[var(--color-norwegian-500)]"
+                            className="italic text-muted-foreground"
                             title="Estimated payout if this bet wins"
                         >
                             ~{formatCurrency(est)}
                         </span>
                     ) : (
-                        '—'
+                        '–'
                     );
                 },
             },
@@ -344,7 +341,7 @@ export default function BetsAdmin(_props: Props) {
                                         <button
                                             key={s}
                                             type="button"
-                                            className="rounded border border-[var(--color-norwegian-300)] px-1.5 py-0.5 text-[10px] cursor-pointer hover:bg-[var(--color-norwegian-100)]"
+                                            className="rounded border border-border px-1.5 py-0.5 text-[10px] cursor-pointer hover:bg-accent-subtle"
                                             onClick={() => handleSettle(bet, s)}
                                             disabled={settleMutation.isPending}
                                         >
@@ -512,17 +509,12 @@ export default function BetsAdmin(_props: Props) {
                 </p>
             ) : null}
             {betsLoading ? (
-                <p className="mb-4 text-sm text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)]">
+                <p className="mb-4 text-sm text-muted-foreground">
                     Loading bets…
                 </p>
             ) : null}
 
-            <Table
-                data={bets}
-                columns={columns}
-                className="overflow-x-auto rounded-lg border border-[var(--tw-prose-td-borders)] dark:border-[var(--tw-prose-invert-td-borders)] bg-[var(--background)] shadow-sm ring-1 ring-[var(--tw-prose-td-borders)]"
-                caption="Admin bet log"
-            />
+            <Table data={bets} columns={columns} caption="Admin bet log" />
 
             {formOpen ? (
                 <BetForm

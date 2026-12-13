@@ -9,7 +9,7 @@ export default function Skeleton({
 }) {
     return (
         <div
-            className={`animate-pulse bg-[var(--tw-prose-td-borders)] rounded ${className}`}
+            className={`animate-pulse bg-border rounded ${className}`}
             aria-hidden
         >
             {children}

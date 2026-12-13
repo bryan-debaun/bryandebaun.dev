@@ -28,7 +28,7 @@ const MARKET_LABELS = Object.fromEntries(
 export function marketLabel(
     value: BetMarket | string | null | undefined,
 ): string {
-    if (!value) return '—';
+    if (!value) return '–';
     return MARKET_LABELS[value as BetMarket] ?? String(value);
 }
 
@@ -84,7 +84,7 @@ export interface BetFilters {
  * Returns an em dash when the value is missing/invalid.
  */
 export function formatAmericanOdds(odds: number | null | undefined): string {
-    if (odds === null || odds === undefined || Number.isNaN(odds)) return '—';
+    if (odds === null || odds === undefined || Number.isNaN(odds)) return '–';
     const rounded = Math.round(odds);
     return rounded > 0 ? `+${rounded}` : `${rounded}`;
 }
@@ -152,7 +152,7 @@ export function clvPercent(
 /** Format a CLV percentage for display with a sign, or an em dash when absent. */
 export function formatClvPercent(value: number | null | undefined): string {
     if (value === null || value === undefined || Number.isNaN(value))
-        return '—';
+        return '–';
     const sign = value > 0 ? '+' : '';
     return `${sign}${value.toFixed(1)}%`;
 }
@@ -163,14 +163,14 @@ export function formatPercent(
     fractionDigits = 1,
 ): string {
     if (value === null || value === undefined || Number.isNaN(value))
-        return '—';
+        return '–';
     return `${(value * 100).toFixed(fractionDigits)}%`;
 }
 
 /** Format a ROI value (already a ratio, e.g. 0.12 → +12.0%). */
 export function formatRoi(value: number | null | undefined): string {
     if (value === null || value === undefined || Number.isNaN(value))
-        return '—';
+        return '–';
     const pct = value * 100;
     const sign = pct > 0 ? '+' : '';
     return `${sign}${pct.toFixed(1)}%`;
@@ -179,7 +179,7 @@ export function formatRoi(value: number | null | undefined): string {
 /** Format a units value with a sign (e.g. `+3.2u`, `-1.0u`). */
 export function formatUnits(value: number | null | undefined): string {
     if (value === null || value === undefined || Number.isNaN(value))
-        return '—';
+        return '–';
     const sign = value > 0 ? '+' : '';
     return `${sign}${value.toFixed(2)}u`;
 }
@@ -194,14 +194,14 @@ const currencyFormatter = new Intl.NumberFormat('en-US', {
 /** Format a currency (USD) amount; em dash for missing values. */
 export function formatCurrency(value: number | null | undefined): string {
     if (value === null || value === undefined || Number.isNaN(value))
-        return '—';
+        return '–';
     return currencyFormatter.format(value);
 }
 
 /** Format a signed currency (profit) amount with an explicit `+` for gains. */
 export function formatProfit(value: number | null | undefined): string {
     if (value === null || value === undefined || Number.isNaN(value))
-        return '—';
+        return '–';
     const formatted = currencyFormatter.format(Math.abs(value));
     if (value > 0) return `+${formatted}`;
     if (value < 0) return `-${formatted}`;
@@ -210,9 +210,9 @@ export function formatProfit(value: number | null | undefined): string {
 
 /** Format an ISO timestamp as a short local date; em dash when absent/invalid. */
 export function formatBetDate(value: string | null | undefined): string {
-    if (!value) return '—';
+    if (!value) return '–';
     const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString();
+    return Number.isNaN(d.getTime()) ? '–' : d.toLocaleDateString();
 }
 
 /**

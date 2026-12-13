@@ -17,12 +17,13 @@ describe('isSlugConflictError', () => {
 });
 
 describe('revalidateArticlePaths', () => {
-    it('revalidates the index and the slug page', () => {
+    it('revalidates the home page, the index and the slug page', () => {
         const spy = vi.fn();
         revalidateArticlePaths(spy, 'cptsd');
+        expect(spy).toHaveBeenCalledWith('/');
         expect(spy).toHaveBeenCalledWith('/writing');
         expect(spy).toHaveBeenCalledWith('/writing/cptsd');
-        expect(spy).toHaveBeenCalledTimes(2);
+        expect(spy).toHaveBeenCalledTimes(3);
     });
 
     it('also revalidates the previous slug on a rename', () => {
@@ -35,6 +36,6 @@ describe('revalidateArticlePaths', () => {
     it('does not double-revalidate when the slug is unchanged', () => {
         const spy = vi.fn();
         revalidateArticlePaths(spy, 'same', 'same');
-        expect(spy).toHaveBeenCalledTimes(2);
+        expect(spy).toHaveBeenCalledTimes(3);
     });
 });

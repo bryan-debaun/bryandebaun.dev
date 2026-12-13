@@ -1,973 +1,814 @@
 @import "tailwindcss";
-/* Tailwind plugins are registered in tailwind.config.mjs */
+/* Tailwind v4 reads plugins from CSS, not from tailwind.config.*. */
+@plugin "@tailwindcss/typography";
 
-/* Allow toggling dark mode via the `.dark` class on the <html> element */
+/* Dark mode follows the `.dark` class the pre-paint script sets on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Norwegian / Fjord color palette (sea greens + blues) */
+/* ---------------------------------------------------------------------------
+   Theme (#69): "Afterglow, cobalt only". Semantic tokens, named after the
+   shadcn/ui convention, flip between light and dark here and nowhere else, so
+   components never need a `dark:` colour override.
+   --------------------------------------------------------------------------- */
 :root {
-  /* Default background / foreground (light mode) */
-  --background: var(--color-norwegian-100);
-  --foreground: var(--color-norwegian-700);
-  --color-white: #ffffff;
+  color-scheme: light;
 
-  /* Norwegian sea/teal palette */
-  --color-norwegian-50: #f2fbfb;
-  --color-norwegian-100: #e6f7f7;
-  --color-norwegian-200: #bfeff0;
-  --color-norwegian-300: #99e7e7;
-  --color-norwegian-400: #40d7d0;
-  --color-norwegian-500: #00b9b3;
-  --color-norwegian-600: #00908a;
-  --color-norwegian-700: #00706d;
-  --color-norwegian-800: #00554f;
-  --color-norwegian-900: #003d3a;
+  --background: #f9faff;
+  --foreground: #0b1026;
+  /* Cards and raised panels. */
+  --surface: #ffffff;
+  /* Subtle fills: table headers, chips, segmented controls. */
+  --surface-muted: #f1f4fd;
+  --muted-foreground: #525c7c;
+  --border: #e1e6f6;
+  --border-strong: #c9d2ee;
 
-  /* Dark-mode variants for the Norwegian palette (accents/overlays on dark bg) */
-  --color-norwegian-50-dark: #062a29;
-  /* deep muted teal */
-  --color-norwegian-100-dark: #083634;
-  --color-norwegian-200-dark: #084c4a;
-  --color-norwegian-300-dark: #0b6b68;
-  --color-norwegian-400-dark: #108f8b;
-  --color-norwegian-500-dark: #19b3ac;
+  /* Button fill, drawn as a gradient from --primary to --primary-2. */
+  --primary: #1f45d6;
+  --primary-2: #1636a8;
+  --primary-foreground: #ffffff;
+  /* Links, icons and accent text: 4.5:1 or better on --background. */
+  --accent: #1f45d6;
+  /* Tinted fill behind accent text: tags, selected rows, hovers. */
+  --accent-subtle: #e5ebff;
+  --ring: #1f45d6;
 
-  /* Semantic dark background/foreground */
-  --color-bg-dark: #0a0a0a;
-  --color-fg-dark: #ededed;
+  /* Data series (shadcn's chart tokens): two hues that stay distinct. */
+  --chart-1: #1f45d6;
+  --chart-2: #0e7490;
 
-  /* Fjord deep blues */
-  --color-fjord-500: #1e88e5;
-  --color-fjord-600: #176fc4;
-  --color-fjord-700: #0f538f;
-  /* neon accent for dark mode (subtler) */
-  --color-fjord-neon: #e6fbf4;
-  --tw-prose-body: var(--color-norwegian-700);
-  --tw-prose-headings: var(--color-norwegian-900);
-  --tw-prose-lead: var(--color-norwegian-700);
-  --tw-prose-links: var(--color-fjord-600);
-  --tw-prose-bold: var(--color-norwegian-900);
-  --tw-prose-counters: var(--color-norwegian-700);
-  --tw-prose-bullets: var(--color-norwegian-400);
-  --tw-prose-hr: var(--color-norwegian-300);
-  --tw-prose-quotes: var(--color-norwegian-900);
-  --tw-prose-quote-borders: var(--color-norwegian-300);
-  --tw-prose-captions: var(--color-norwegian-700);
-  --tw-prose-code: var(--color-fjord-600);
-  --tw-prose-pre-code: var(--color-norwegian-100);
-  --tw-prose-pre-bg: var(--color-norwegian-900);
-  --tw-prose-th-borders: var(--color-norwegian-300);
-  --tw-prose-td-borders: var(--color-norwegian-200);
+  /* Ambient glows (top left, top right, bottom) and their strengths. */
+  --glow-1: #1f45d6;
+  --glow-2: #4f7dff;
+  --glow-3: #93b0ff;
+  --glow-strength-1: 14%;
+  --glow-strength-2: 12%;
+  --glow-strength-3: 8%;
 
-  /* invert / dark mode */
-  --tw-prose-invert-body: var(--color-norwegian-100);
-  --tw-prose-invert-headings: var(--color-white);
-  --tw-prose-invert-lead: var(--color-norwegian-300);
-  --tw-prose-invert-links: var(--color-white);
-  --tw-prose-invert-bold: var(--color-white);
-  --tw-prose-invert-counters: var(--color-norwegian-400);
-  --tw-prose-invert-bullets: var(--color-norwegian-600);
-  --tw-prose-invert-hr: var(--color-norwegian-700);
-  --tw-prose-invert-quotes: var(--color-norwegian-100);
-  --tw-prose-invert-quote-borders: var(--color-norwegian-700);
-  --tw-prose-invert-captions: var(--color-norwegian-400);
-  --tw-prose-invert-code: var(--color-white);
-  --tw-prose-invert-pre-code: var(--color-norwegian-300);
-  --tw-prose-invert-pre-bg: rgb(0 0 0 / 50%);
-  --tw-prose-invert-th-borders: var(--color-norwegian-600);
-  --tw-prose-invert-td-borders: var(--color-norwegian-700);
-}
+  /* Display gradient (the home-page name). Each stop clears 3:1 as large text. */
+  --gradient-from: #0b1a6e;
+  --gradient-via: #1f45d6;
+  --gradient-to: #4f7dff;
 
-/* Typography tokens (fonts + type scale) — tokens are defined in `src/styles/tokens.css` */
-@import "../styles/tokens.css";
+  /* Code blocks stay dark in both themes. */
+  --code-background: #070c22;
+  --code-foreground: #e9eeff;
 
-:root {
-  /* Map next/font variables into semantic tokens used by the site */
-  --font-body: var(--font-inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial);
-  --font-display: var(--font-orbitron, "Orbitron", system-ui);
-  --fs-hero: 2.25rem;
-  --fs-h1: 1.75rem;
-  --fs-h2: 1.25rem;
-  --fs-h3: 1.125rem;
-  --fs-body: 1rem;
-  --fs-small: 0.875rem;
-  --leading-tight: 1.15;
-  --leading-normal: 1.5;
-}
-
-/* Apply the tokens */
-body {
-  font-family: var(--font-body);
-  font-size: var(--fs-body);
-  line-height: var(--leading-normal);
-  color: var(--foreground);
-  background: var(--background);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Ensure images don't cause horizontal overflow on small screens */
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
- 
-/* Themed article diagrams render BOTH a light and a dark <img> and swap by
-   theme. The swap MUST live here (unlayered, class specificity) rather than via
-   Tailwind `hidden`/`dark:*` utilities: those are layered, and under Tailwind v4
-   cascade layers the unlayered `img { display: block }` rule above outranks
-   them — which would otherwise leave both variants visible. The light variant
-   keeps the global `display: block`; the dark variant is hidden until `.dark`. */
-img.themed-img-dark {
-  display: none;
-}
-
-.dark img.themed-img-light {
-  display: none;
-}
-
-.dark img.themed-img-dark {
-  display: block;
-}
-
-/* Markdown (GFM) tables inside article bodies. The admin/media data grids use
-   the dedicated <Table> component; this styles prose-authored tables only.
-   Written as unlayered, class-specificity rules so they win over Tailwind's
-   layered prose table defaults (and the bare browser defaults that were
-   leaving cells with no padding). A `table` wrapper in ArticleBody adds
-   horizontal scroll for wide tables. */
-.prose table {
-  width: auto;
-  max-width: 100%;
-  border-collapse: collapse;
-  /* `auto` side margins center the content-width table in its column. */
-  margin: 1.5rem auto;
-  font-size: 0.95rem;
-  line-height: 1.45;
-}
-
-.prose thead th {
-  text-align: left;
-  font-weight: 600;
-  color: var(--color-norwegian-800);
-  background: var(--color-norwegian-50);
-  padding: 0.5rem 0.9rem;
-  border-bottom: 2px solid var(--color-norwegian-300);
-  white-space: nowrap;
-}
-
-.prose tbody td {
-  padding: 0.5rem 0.9rem;
-  border-bottom: 1px solid var(--color-norwegian-200);
-  vertical-align: top;
-}
-
-/* Default alignment: the first column reads as row labels (left); value columns
-   are centered. Authors can still override per column with GFM alignment
-   (`:---:`), whose inline `text-align` wins over this rule. */
-.prose thead th:not(:first-child),
-.prose tbody td:not(:first-child) {
-  text-align: center;
-}
-
-.prose tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.prose tbody tr:hover {
-  background: color-mix(in srgb, var(--color-norwegian-100) 55%, transparent);
-}
-
-.dark .prose thead th {
-  color: var(--color-norwegian-100);
-  background: rgba(255, 255, 255, 0.04);
-  border-bottom-color: var(--color-norwegian-300-dark);
-}
-
-.dark .prose tbody td {
-  border-bottom-color: var(--color-norwegian-200-dark);
-}
-
-.dark .prose tbody tr:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-/* Utility: allow a child container to full-bleed the viewport while
-   preserving site gutters. Use on pages that should use the entire width.
-   Example: <div class="prose site-bleed max-w-none">...</div> */
-.site-bleed {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-  padding-left: 1.5rem;
-  /* matches px-6 */
-  padding-right: 1.5rem;
+  --radius: 0.75rem;
+  /* The sticky header's height (h-14, h-16 from md, in Header.tsx). Anchor
+     scrolling uses it so headings don't land underneath. */
+  --header-height: 56px;
 }
 
 @media (min-width: 768px) {
+  :root {
+    --header-height: 64px;
+  }
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --background: #04081a;
+  --foreground: #e9eeff;
+  --surface: #0a1230;
+  --surface-muted: #0d1638;
+  --muted-foreground: #9aa6cc;
+  --border: #1a2554;
+  --border-strong: #283672;
+
+  --primary: #2f55ff;
+  --primary-2: #1d3fd6;
+  --primary-foreground: #ffffff;
+  --accent: #7f9dff;
+  --accent-subtle: #0f1d50;
+  --ring: #7f9dff;
+
+  --chart-1: #7f9dff;
+  --chart-2: #5ee6f5;
+
+  --glow-1: #2f55ff;
+  --glow-2: #1d3fd6;
+  --glow-3: #5b8cff;
+  --glow-strength-1: 30%;
+  --glow-strength-2: 22%;
+  --glow-strength-3: 12%;
+
+  --gradient-from: #dbe4ff;
+  --gradient-via: #8fa8ff;
+  --gradient-to: #4f7dff;
+
+  --code-background: #030716;
+  --code-foreground: #e9eeff;
+}
+
+/* Expose the tokens to Tailwind: `bg-surface`, `text-muted-foreground`,
+   `border-border`, `ring-ring`, `font-mono` and so on. `inline` keeps the
+   var() references, so utilities follow the theme switch. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+
+  /* next/font sets --font-geist / --font-geist-mono on <body> (layout.tsx).
+     `inline` means these feed the font-sans / font-mono utilities but are not
+     emitted as variables, so plain CSS below names --font-geist directly. */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ---------------------------------------------------------------------------
+   Base: element defaults only. Kept in the base layer so that any utility or
+   component class wins without !important.
+   --------------------------------------------------------------------------- */
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
+
+  html {
+    background: var(--background);
+    scroll-padding-top: var(--header-height);
+  }
+
+  body {
+    /* Transparent so the fixed glow layer below shows through; the page colour
+       lives on <html>. */
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Afterglow: cobalt light falling in from the corners. Fixed, so it stays
+     put as the page scrolls; z-index -1 sits between <html>'s background and
+     the page content. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 45% at 0% 0%, color-mix(in srgb, var(--glow-1) var(--glow-strength-1), transparent), transparent 70%),
+      radial-gradient(50% 40% at 100% 10%, color-mix(in srgb, var(--glow-2) var(--glow-strength-2), transparent), transparent 70%),
+      radial-gradient(45% 35% at 55% 100%, color-mix(in srgb, var(--glow-3) var(--glow-strength-3), transparent), transparent 70%);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--foreground);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  h4 {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  a {
+    text-underline-offset: 3px;
+    transition: color 0.12s ease, text-decoration-color 0.12s ease;
+  }
+
+  a:hover,
+  a:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Anything clickable shows a pointer. */
+  button,
+  [role="button"],
+  select,
+  option,
+  [role="option"],
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="date"],
+  input[type="file"],
+  input[type="color"],
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+
+  /* Native <select>: drop the platform arrow and draw a themed chevron. Option
+     popups follow `color-scheme` above. */
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23525c7c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    background-size: 1rem;
+    padding-right: 2rem;
+  }
+
+  html.dark select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239aa6cc' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Components: shared, named pieces of UI.
+   --------------------------------------------------------------------------- */
+@layer components {
+  /* Header ---------------------------------------------------------------- */
+  .site-header {
+    background: color-mix(in srgb, var(--background) 72%, transparent);
+    backdrop-filter: saturate(140%) blur(12px);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  }
+
+  .site-brand {
+    color: var(--foreground);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  @media (min-width: 768px) {
+    .site-brand {
+      font-size: 1.0625rem;
+    }
+  }
+
+  .site-brand:hover {
+    text-decoration: none;
+  }
+
+  /* Nav links, Sign in and Register: small tracked caps. text-transform
+     keeps the source text in normal case for screen readers. Every control
+     shares one hit area (36px tall, 12px inset), so the links, the 44px theme
+     toggle and Register line up on one rhythm. */
+  .site-nav-link,
+  .site-register {
+    display: inline-flex;
+    align-items: center;
+    height: 2.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .site-nav-link {
+    position: relative;
+    padding-inline: 0.75rem;
+    border-radius: calc(var(--radius) - 0.25rem);
+    color: var(--muted-foreground);
+    transition: color 0.15s ease;
+  }
+
+  .site-nav-link:hover,
+  .site-nav-link[aria-current="page"] {
+    color: var(--foreground);
+    text-decoration: none;
+  }
+
+  /* The signed-in account button shows an email: keep its own case. */
+  .site-nav-link--plain {
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  /* Desktop: one underline shared by the section links (SectionNav.tsx). It
+     rests under the current page and glides to the hovered or focused link;
+     data-snap places it without the glide when it first appears. */
+  .site-nav-indicator {
+    position: absolute;
+    bottom: 0.3rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
+    pointer-events: none;
+    transition:
+      left 0.32s cubic-bezier(0.65, 0, 0.35, 1),
+      width 0.32s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0.2s ease;
+  }
+
+  .site-nav-indicator[data-snap="true"] {
+    transition: opacity 0.2s ease;
+  }
+
+  /* Mobile menu: no hover to glide to, so the current page gets a static
+     underline of its own. */
+  .site-menu .site-nav-link[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.3rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  /* Register: a quiet outline button at the end of the row. */
+  .site-register {
+    margin-left: 0.25rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--border-strong);
+    border-radius: calc(var(--radius) - 0.25rem);
+    color: var(--foreground);
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .site-register:hover {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+    text-decoration: none;
+  }
+
+  /* Mobile menu: a divider above the auth links. */
+  .site-nav .auth-status {
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .site-nav .auth-status {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+    }
+  }
+
+  .site-footer {
+    color: var(--muted-foreground);
+  }
+
+  /* Type helpers ----------------------------------------------------------- */
+  .lead {
+    font-size: 1.15rem;
+    line-height: 1.65;
+    color: var(--muted-foreground);
+  }
+
+  /* Small mono label above a heading, with a glowing dot. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  /* Gradient-filled display text (the home-page name). */
+  .text-gradient {
+    background: linear-gradient(100deg, var(--gradient-from) 0%, var(--gradient-via) 55%, var(--gradient-to) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Card with a glowing gradient edge. */
+  .card-glow {
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(135deg, color-mix(in srgb, var(--glow-1) 55%, var(--border)), var(--border) 45%, color-mix(in srgb, var(--glow-3) 50%, var(--border))) border-box;
+    box-shadow: 0 18px 40px -28px var(--glow-1);
+  }
+
+  /* Linked cards brighten their edge and glow on hover. */
+  a.card-glow:hover {
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(135deg, var(--glow-1), color-mix(in srgb, var(--glow-2) 45%, var(--border)) 50%, var(--glow-3)) border-box;
+    box-shadow: 0 24px 48px -24px var(--glow-1);
+    text-decoration: none;
+  }
+
+  /* A table's sideways scroller (#69): a soft shade on whichever edge has
+     more columns past it. The two "local" covers scroll with the content and
+     hide each shade once its edge is reached; CSS only. */
+  .table-scroll {
+    overflow-x: auto;
+    background:
+      linear-gradient(to right, var(--surface) 30%, transparent) left / 3rem 100% no-repeat local,
+      linear-gradient(to left, var(--surface) 30%, transparent) right / 3rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--glow-1) 45%, transparent), transparent) left / 1rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--glow-1) 45%, transparent), transparent) right / 1rem 100% no-repeat scroll;
+  }
+
+  /* Buttons ---------------------------------------------------------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    background: var(--surface);
+    color: var(--foreground);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    user-select: none;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease, background-color 0.12s ease, filter 0.12s ease;
+  }
+
+  .btn:hover {
+    border-color: var(--border-strong);
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+
+  .btn:disabled,
+  .btn[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Filled, glowing call to action. */
+  .btn--primary {
+    border-color: transparent;
+    background: linear-gradient(120deg, var(--primary), var(--primary-2));
+    color: var(--primary-foreground);
+    box-shadow:
+      0 10px 28px -12px var(--primary),
+      inset 0 0 0 1px color-mix(in srgb, #fff 12%, transparent);
+  }
+
+  .btn--primary:hover {
+    border-color: transparent;
+    color: var(--primary-foreground);
+    filter: brightness(1.08);
+    box-shadow:
+      0 14px 34px -12px var(--primary),
+      inset 0 0 0 1px color-mix(in srgb, #fff 16%, transparent);
+  }
+
+  .btn--primary:active {
+    transform: translateY(0);
+    filter: none;
+  }
+
+  .btn--outline {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent);
+  }
+
+  .btn--outline:hover {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+  }
+
+  /* Forms ------------------------------------------------------------------ */
+  .form-input,
+  .form-textarea,
+  .form-select,
+  .form-multiselect {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background-color: var(--surface);
+    color: var(--foreground);
+    transition: box-shadow 0.12s ease, border-color 0.12s ease;
+  }
+
+  .form-input::placeholder,
+  .form-textarea::placeholder {
+    color: color-mix(in srgb, var(--muted-foreground) 75%, transparent);
+  }
+
+  .form-input:focus,
+  .form-textarea:focus,
+  .form-select:focus,
+  .form-multiselect:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  /* Centre on mobile, right-align on md+. */
+  .form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .form-actions {
+      justify-content: flex-end;
+    }
+  }
+
+  /* Layout ----------------------------------------------------------------- */
+  /* Let a child container span the viewport while keeping the site gutters:
+     <div class="prose site-bleed max-w-none">…</div> */
   .site-bleed {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
     padding-left: 1.5rem;
-    /* md:px-6 */
     padding-right: 1.5rem;
   }
-}
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-display);
-  margin-top: 0;
-  margin-bottom: 0.5rem;
-  color: var(--tw-prose-headings);
-}
+  /* Themed article diagrams render both a light and a dark <img>; show one. */
+  img.themed-img-dark {
+    display: none;
+  }
 
-h1 {
-  font-size: var(--fs-hero);
-  line-height: var(--leading-tight);
-  /* Center H1 headings site-wide */
-  text-align: center;
-}
+  .dark img.themed-img-light {
+    display: none;
+  }
 
-h2 {
-  font-size: var(--fs-h1);
-  /* Ensure H2 headings always render in ALL CAPS for consistency */
-  text-transform: uppercase;
-  /* Temporarily center H2s for experimentation — can be removed later */
-  text-align: center;
-}
+  .dark img.themed-img-dark {
+    display: block;
+  }
 
-h3 {
-  font-size: var(--fs-h2);
-}
+  /* Résumé ----------------------------------------------------------------- */
+  .resume-entry {
+    margin-bottom: 1.25rem;
+  }
 
-h4 {
-  font-size: var(--fs-h3);
-}
+  /* Section headings: uppercase and tracked with a hairline rule, echoing the
+     single-column résumé the page is drawn from. */
+  .resume-page h3 {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+    padding-bottom: 0.2rem;
+  }
 
-small,
-.text-sm {
-  font-size: var(--fs-small);
-}
+  /* Now Playing equalizer (#186): three bars bouncing out of step. */
+  .now-playing-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 0.9em;
+  }
 
-/* Default native-control rendering (legible <select> option popups, date
-   pickers, scrollbars). The pre-paint theme script sets html.dark/.light, which
-   override below so native UI follows the user's theme. */
-:root {
-  color-scheme: light;
-}
+  .now-playing-eq span {
+    width: 3px;
+    height: 100%;
+    border-radius: 1px;
+    background: currentColor;
+    transform-origin: bottom;
+    animation: now-playing-eq 0.9s ease-in-out infinite alternate;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: var(--color-norwegian-100);
-    --foreground: var(--color-fg-dark);
-    color-scheme: dark;
+  .now-playing-eq span:nth-child(2) {
+    animation-delay: -0.3s;
+  }
+
+  .now-playing-eq span:nth-child(3) {
+    animation-delay: -0.6s;
   }
 }
 
-/* Also support toggling dark mode via the `.dark` class on <html> */
-html.dark {
-  --background: var(--color-bg-dark);
-  --foreground: var(--color-fg-dark);
-  color-scheme: dark;
-}
+@keyframes now-playing-eq {
+  from {
+    transform: scaleY(0.25);
+  }
 
-/* Explicit light mode override so user choice wins over prefers-color-scheme */
-html.light {
-  --background: var(--color-norwegian-100);
-  --foreground: var(--foreground);
-  color-scheme: light;
-}
-
-/* Header and nav — accent Norwegian styling */
-.site-header {
-  --header-height: 80px;
-  /* mobile default (logo 48 + py-4*2 = 48 + 32) */
-  background-color: var(--color-norwegian-50);
-  border-bottom: 1px solid var(--color-norwegian-300);
-  transition: background-color .15s ease, border-color .15s ease, color .12s ease;
-}
-
-/* Adjust header height variable for larger screens (logo 64 + py-4*2 = 64 + 32) */
-@media (min-width: 768px) {
-  .site-header {
-    --header-height: 96px;
+  to {
+    transform: scaleY(1);
   }
 }
 
-/* Allow anchored scrolling to avoid content being hidden under sticky header */
-html {
-  scroll-padding-top: var(--header-height);
-}
+/* ---------------------------------------------------------------------------
+   Prose (@tailwindcss/typography). Its colours come from these variables,
+   which already flip with the theme, so `prose-invert` is never needed. In the
+   utilities layer, after the plugin's own `.prose` rule.
+   --------------------------------------------------------------------------- */
+@layer utilities {
+  .prose {
+    --tw-prose-body: var(--foreground);
+    --tw-prose-headings: var(--foreground);
+    --tw-prose-lead: var(--muted-foreground);
+    --tw-prose-links: var(--accent);
+    --tw-prose-bold: var(--foreground);
+    --tw-prose-counters: var(--muted-foreground);
+    --tw-prose-bullets: var(--border-strong);
+    --tw-prose-hr: var(--border);
+    --tw-prose-quotes: var(--foreground);
+    --tw-prose-quote-borders: var(--accent);
+    --tw-prose-captions: var(--muted-foreground);
+    --tw-prose-kbd: var(--foreground);
+    --tw-prose-code: var(--foreground);
+    --tw-prose-pre-code: var(--code-foreground);
+    --tw-prose-pre-bg: var(--code-background);
+    --tw-prose-th-borders: var(--border-strong);
+    --tw-prose-td-borders: var(--border);
+  }
 
-/* Brand link: do not underline on hover/focus (logo + initials) */
-.site-header .inline-flex,
-.site-header .inline-flex:hover,
-.site-header .inline-flex:focus,
-.site-header .inline-flex:focus-visible {
-  text-decoration: none;
-}
+  .prose :where(h1, h2, h3, h4):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
 
-.site-header .inline-flex:focus-visible {
-  /* keep accessibility focus visible but without underline */
-  outline: 3px solid var(--color-fjord-600);
-  outline-offset: 3px;
-}
+  .prose :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    font-weight: 500;
+    text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    text-underline-offset: 3px;
+  }
 
-/* Brand text: use display font (Orbitron) for visual identity */
-.site-brand {
-  font-family: var(--font-display);
-  /* keep letter-spacing visually consistent with existing typography */
-  letter-spacing: 0.06em;
-}
+  .prose :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)):hover {
+    text-decoration-color: var(--accent);
+  }
 
-.site-nav {
-  /* Treat nav as header objects: use the display font (Orbitron) to match headings */
-  font-family: var(--font-display);
-}
+  /* Buttons inside prose keep their own colours: the plugin's link colour sits
+     in this layer and would otherwise beat .btn (components layer). */
+  .prose :where(a.btn) {
+    color: var(--foreground);
+    font-weight: 600;
+    text-decoration: none;
+  }
 
-.site-nav a,
-.site-nav a * {
-  font-family: inherit;
-  color: var(--color-norwegian-700) !important;
-  /* muted teal for better distinction */
-  position: relative;
-  display: inline-block;
-  vertical-align: middle;
-  font-weight: 600;
-  padding: 0.125rem 0.25rem;
-  padding-bottom: 0.25rem;
-  /* space for underline */
-  text-decoration: none;
-  text-transform: uppercase !important;
-  letter-spacing: 0.06em;
-  transition: color .12s ease, text-shadow .12s ease, transform .12s ease;
-}
+  .prose :where(a.btn--primary) {
+    color: var(--primary-foreground);
+  }
 
-/* Animated underline */
-.site-nav a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  height: 2px;
-  width: 100%;
-  transform-origin: left center;
-  transform: scaleX(0);
-  background: var(--color-fjord-600);
-  transition: transform .18s ease;
-}
+  .prose :where(a.btn--outline) {
+    color: var(--accent);
+  }
 
-.site-nav a:hover::after,
-.site-nav a:focus-visible::after {
-  transform: scaleX(1);
-}
+  /* Inline code: a tinted chip instead of the plugin's backticks. */
+  .prose :where(code):not(:where(pre *, [class~="not-prose"], [class~="not-prose"] *)) {
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+    background: var(--surface-muted);
+    font-size: 0.875em;
+    font-weight: 500;
+  }
 
-/* Global link style: no underline by default, show underline on hover/focus */
-a {
-  text-decoration: none;
-  transition: color .12s ease, text-decoration-color .12s ease;
-}
+  .prose :where(code):not(:where(pre *, [class~="not-prose"], [class~="not-prose"] *))::before,
+  .prose :where(code):not(:where(pre *, [class~="not-prose"], [class~="not-prose"] *))::after {
+    content: none;
+  }
 
-a:hover,
-a:focus-visible {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
+  .prose :where(pre):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+  }
 
-/* Links that opt out via `.no-underline` (e.g. whole-surface cards) stay
-   un-underlined at rest, on hover, AND on focus. This is unlayered and uses
-   class specificity so it beats the rule above AND any layered prose/utility
-   styling — under Tailwind v4 cascade layers the layered `no-underline` utility
-   alone loses to unlayered link rules. */
-a.no-underline,
-a.no-underline:hover,
-a.no-underline:focus-visible {
-  text-decoration: none;
-}
+  /* Markdown (GFM) tables in article bodies; admin and media grids use the
+     <Table> component instead. ArticleBody wraps them for horizontal scroll. */
+  .prose table {
+    width: auto;
+    max-width: 100%;
+    margin: 1.5rem auto;
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
 
-.site-nav a:hover {
-  color: var(--color-fjord-600);
-}
+  .prose thead th {
+    padding: 0.5rem 0.9rem;
+    background: var(--surface-muted);
+    color: var(--foreground);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
 
-/* Prevent global underline on hover for site-nav links; keep the animated ::after underline */
-.site-nav a:hover,
-.site-nav a:focus-visible {
-  text-decoration: none;
-}
+  .prose tbody td {
+    padding: 0.5rem 0.9rem;
+    vertical-align: top;
+  }
 
-.site-nav a:focus-visible {
-  outline: 3px solid var(--color-fjord-600);
-  outline-offset: 3px;
-}
+  /* The first column reads as row labels; value columns are centred. GFM
+     alignment (`:---:`) still wins, as an inline style. */
+  .prose thead th:not(:first-child),
+  .prose tbody td:not(:first-child) {
+    text-align: center;
+  }
 
-/* Auth links separator — show only on mobile (top border above hamburger menu auth links). Desktop: no divider. */
-.site-nav .auth-status {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-top: 1px solid var(--color-norwegian-200);
-  padding-top: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-@media (min-width: 768px) {
-
-  /* Remove separator on desktop — keep auth links visually integrated with nav */
-  .site-nav .auth-status {
-    border-top: none;
-    padding-top: 0;
-    margin-top: 0;
-    margin-left: 0;
-    padding-left: 0;
-    border-left: none;
-    /* ensure no leftover divider */
+  .prose tbody tr:hover {
+    background: color-mix(in srgb, var(--accent-subtle) 60%, transparent);
   }
 }
 
-html.dark .site-nav .auth-status {
-  border-top-color: rgba(255, 255, 255, 0.06);
+/* ---------------------------------------------------------------------------
+   Theme reveal (#69): `setTheme` in src/lib/use-theme.ts grows the new theme
+   as a circle from the toggle. Without these, the browser's default
+   cross-fade would run underneath it.
+   --------------------------------------------------------------------------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
-
-@media (min-width: 768px) {
-  html.dark .site-nav .auth-status {
-    border-left-color: transparent;
-  }
-}
-
-/* Preserve dark mode behavior */
-.dark .site-header {
-  /* Use the dark background variable so the header obscures content correctly in dark mode */
-  background-color: var(--background);
-  /* Add a subtle translucent overlay + blur for depth while keeping content obscured */
-  background-image: linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.02));
-  backdrop-filter: saturate(120%) blur(6px);
-  border-bottom: 1px solid var(--color-norwegian-300-dark);
-  /* tint header text slightly to our Norwegian light tone */
-  color: var(--color-norwegian-100);
-}
-
-.dark .site-header a {
-  color: inherit;
-}
-
-/* Make the header logo readable in dark mode using a small invert filter (quick, reversible fix). */
-@media (prefers-color-scheme: dark) {
-  .site-logo {
-    filter: invert(1) brightness(1.2) saturate(1.2);
-    transition: filter .12s ease;
-  }
-}
-
-/* Ensure explicit light mode or prefers-color-scheme: light uses original (unfiltered) asset */
-@media (prefers-color-scheme: light) {
-  .site-logo {
-    filter: none;
-    transition: filter .12s ease;
-  }
-}
-
-/* Site-level toggle wins: when html has .light class, remove filter regardless of OS */
-html.light .site-logo {
-  filter: none !important;
-  transition: filter .12s ease;
-}
-
-.dark .site-logo {
-  filter: invert(1) brightness(1.2) saturate(1.2);
-  transition: filter .12s ease;
-}
-
-.dark .site-nav a {
-  color: var(--color-fjord-neon);
-  font-weight: 700;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
-  transition: color .12s ease, text-shadow .12s ease;
-}
-
-.dark .site-nav a:hover {
-  color: var(--color-white);
-  text-shadow: none;
-}
-
-/* Footer color follows the Norwegian muted teal (light) and a soft mint in dark mode */
-.site-footer {
-  /* Use body font (Inter) for footer text for better legibility */
-  font-family: var(--font-body);
-  color: var(--color-norwegian-700);
-  transition: color .12s ease;
-}
-
-/* Ensure emphasized footer text (e.g., .font-semibold spans) use the body font explicitly */
-.site-footer .font-semibold,
-.site-footer strong {
-  font-family: var(--font-body);
-}
-
-html.dark .site-footer {
-  color: rgba(230, 247, 247, 0.85);
-  /* soft mint tint on dark background */
-}
-
-/* Global interactive cursor — any element the user can click should show a pointer */
-button,
-[role="button"],
-a,
-select,
-option,
-[role="option"],
-label[for],
-input[type="checkbox"],
-input[type="radio"],
-input[type="date"],
-input[type="file"],
-input[type="color"],
-[tabindex]:not([tabindex="-1"]) {
-  cursor: pointer;
-}
-
-/* Ensure date input calendar icon also shows pointer (Tailwind base can override) */
-input[type="date"]::-webkit-calendar-picker-indicator {
-  cursor: pointer;
-}
-
-/* Smooth transitions for typographic links and interactive text */
-.prose a,
-main a,
-.site-nav a {
-  transition: color .12s ease, background-color .12s ease, text-decoration-color .12s ease;
-}
-
-/* Polished global button base — rounded, roomy, accessible */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  /* allows icon + text spacing */
-  min-height: 2.5rem;
-  /* comfortable touch target */
-  padding: 0.5rem 0.875rem;
-  border-radius: var(--btn-radius);
-  cursor: pointer;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.95rem;
-  text-decoration: none;
-  user-select: none;
-  -webkit-font-smoothing: antialiased;
-  transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease, color .12s ease;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--color-norwegian-700);
-}
-
-.btn:hover,
-.btn:focus {
-  text-decoration: none;
-}
-
-/* Focus ring follows rounded corners */
-.btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px rgba(16, 143, 139, 0.12);
-}
-
-/* Disabled state */
-.btn:disabled,
-.btn[disabled] {
-  opacity: 0.55;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-/* Dark-mode base (keeps strong contrast) */
-.dark .btn {
-  background: var(--color-norwegian-400-dark);
-  color: var(--color-white);
-  border-color: var(--color-norwegian-300-dark);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-}
-
-.dark .btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
-  border-color: var(--color-norwegian-200-dark);
-}
-
-/* Light-mode hover */
-.btn:hover {
-  transform: translateY(-1px);
-  background: rgba(0, 0, 0, 0.03);
-  box-shadow: 0 6px 18px rgba(16, 143, 139, 0.04);
-}
-
-/* Neon outline variant for a poppy, minimal CTA */
-.btn--neon {
-  background: transparent;
-  border-radius: var(--btn-radius);
-  /* use the Fjord blue for light mode so the CTA shows up on pale backgrounds */
-  color: var(--color-fjord-600);
-  border: 1px solid var(--color-fjord-600);
-  text-shadow: none;
-}
-
-.dark .btn--neon {
-  color: var(--color-fjord-neon);
-  border-color: var(--color-fjord-neon);
-  border-radius: var(--btn-radius);
-  /* subtle neon fill to separate from page background */
-  background: rgba(230, 251, 244, 0.06);
-  /* soft mint fill */
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
-}
-
-.dark .btn--neon:hover {
-  background: rgba(230, 251, 244, 0.12);
-  color: var(--color-white);
-  border-color: var(--color-fjord-neon);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
-}
-
-.btn--neon:focus-visible {
-  outline: 3px solid var(--color-fjord-600);
-  outline-offset: 3px;
-}
-
-/* Button tokens used for primary/outline variants */
-:root {
-  --btn-accent: var(--color-norwegian-400);
-  --btn-accent-strong: var(--color-norwegian-500);
-  --btn-accent-dark: var(--color-norwegian-200-dark);
-  --btn-radius: 0.5rem;
-}
-
-
-
-/* Primary (filled) button for light mode */
-.btn--primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.5rem 0.875rem;
-  border-radius: var(--btn-radius);
-  font-weight: 600;
-  color: var(--color-white);
-  background: linear-gradient(180deg, var(--btn-accent), var(--btn-accent-strong));
-  border: 1px solid var(--btn-accent);
-  box-shadow: 0 6px 18px rgba(16, 143, 139, 0.08);
-}
-
-.btn--primary:hover {
-  transform: translateY(-1px);
-  /* Use a stronger accent on hover and ensure the text stays white for readability */
-  background: linear-gradient(180deg, var(--btn-accent-strong), var(--btn-accent));
-  color: var(--color-white);
-  border-color: var(--btn-accent-strong);
-  box-shadow: 0 10px 24px rgba(16, 143, 139, 0.12);
-}
-
-.btn--primary:active {
-  transform: translateY(0);
-  background: var(--btn-accent-strong);
-  color: var(--color-white);
-  filter: none;
-}
-
-/* Dark-mode tweak for primary (kept simple globally) */
-html.dark .btn--primary {
-  background: var(--btn-accent-dark);
-  color: var(--color-white);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-}
-
-html.dark .btn--primary:hover {
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
-}
-
-/* Dark-mode hover tweak: subtle brighten while maintaining white text */
-.dark .btn--primary:hover {
-  color: var(--color-white);
-  border-color: var(--color-norwegian-200-dark);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
-  filter: brightness(1.03);
-}
-
-/* Outline / secondary CTA */
-.btn--outline {
-  background: transparent;
-  border-radius: var(--btn-radius);
-  color: var(--btn-accent);
-  border: 1px solid var(--btn-accent);
-}
-
-.btn--outline:hover {
-  background: rgba(64, 215, 208, 0.06);
-}
-
-/* Focus and accessibility (uniform for variants) */
-.btn--primary:focus-visible,
-.btn--outline:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(16, 143, 139, 0.12);
-}
-
-/* Projects list styling now lives with the cards in `src/components/RepoCard.tsx`
-   (Tailwind utilities). The previous `.projects-list .btn--primary` gradient /
-   ::before / ::after override tangle was removed when the Projects page moved to
-   a responsive card grid (issue #39). The shared `.btn--primary` button styles
-   remain above for the other pages that use them (home, auth flows, BooksTable). */
 
 @media (prefers-reduced-motion: reduce) {
-
-  /* Provide a conservative global fallback that disables non-essential
-     transitions/animations. NOTE: do NOT blanket-disable `transform` here — the
-     dark-mode toggle knob and several centered elements rely on static
-     transforms; only the animated transition/animation should be suppressed. */
-  * {
+  /* Suppress animation and transition, but keep static transforms: the theme
+     toggle and several centred elements rely on them. */
+  *,
+  ::before,
+  ::after {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
     animation-delay: 0ms !important;
   }
-}
 
-/* Preserve dark-mode variants */
-.dark .btn--primary {
-  background: var(--btn-accent-dark);
-  color: var(--color-white);
-  border-color: var(--color-norwegian-300-dark);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-}
-
-/* Accent main page headings (h1) — light and dark modes */
-main h1,
-main .prose.prose-norwegian h1,
-main .prose h1 {
-  /* Make H1s pop on the soft Norwegian light background */
-  color: var(--color-norwegian-700);
-  font-weight: 600;
-  transition: color .15s ease-in-out, transform .12s ease;
-}
-
-/* Subheadings (h2) — slightly less prominent than h1 */
-main h2,
-main .prose.prose-norwegian h2,
-main .prose h2 {
-  color: var(--color-norwegian-700);
-  font-weight: 500;
-  font-size: 1.375rem;
-  margin-top: 1.25rem;
-  margin-bottom: 0.6rem;
-  transition: color .12s ease, transform .12s ease;
-}
-
-/* Dark mode overrides for headings */
-html.dark main h1,
-html.dark main .prose.prose-norwegian h1,
-html.dark main .prose h1 {
-  /* Ensure this overrides typography plugin defaults */
-  color: var(--tw-prose-invert-headings) !important;
-  transition: color .15s ease-in-out;
-}
-
-html.dark main h2,
-html.dark main .prose.prose-norwegian h2,
-html.dark main .prose h2 {
-  color: var(--tw-prose-invert-headings) !important;
-  font-weight: 500;
-  transition: color .12s ease;
-}
-
-/* Lists — markers and spacing tuned for both modes */
-main ul,
-main .prose ul,
-.prose ul {
-  margin-left: 1.25rem;
-  margin-bottom: 1rem;
-  line-height: 1.8;
-}
-
-/* Ensure list items use the same readable paragraph color (light mode) */
-main li,
-main .prose li,
-.prose li {
-  color: var(--color-norwegian-700);
-  transition: color .12s ease;
-}
-
-/* Ensure paragraphs inside list items inherit properly */
-main li p,
-main .prose li p,
-.prose li p {
-  color: inherit;
-}
-
-/* Marker color (modern browsers support ::marker) */
-main li::marker,
-main .prose li::marker,
-.prose li::marker {
-  color: var(--color-norwegian-400);
-}
-
-/* Dark-mode list color + marker tweak */
-html.dark main li,
-html.dark main .prose li,
-html.dark .prose li {
-  color: var(--color-fjord-neon) !important;
-}
-
-html.dark main li::marker,
-html.dark main .prose li::marker,
-html.dark .prose li::marker {
-  color: var(--color-norwegian-400-dark);
-}
-
-/* Paragraph styles — light-mode judgement (muted but readable) */
-main p,
-main .prose.prose-norwegian p,
-main .prose p,
-p {
-  color: var(--color-norwegian-700);
-  transition: color .15s ease-in-out;
-  line-height: 1.75;
-}
-
-/* Enhanced form control styling — improves contrast / focus for inputs (light & dark) */
-.form-input,
-.form-textarea,
-.form-select,
-.form-multiselect {
-  background-color: var(--color-norwegian-50);
-  border: 1px solid var(--color-norwegian-300);
-  color: var(--color-norwegian-700);
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.375rem;
-  transition: box-shadow .12s ease, border-color .12s ease, background-color .12s ease;
-  box-shadow: none;
-}
-
-.form-input::placeholder,
-.form-textarea::placeholder {
-  color: rgb(15 23 42 / 0.45);
-}
-
-.form-input:focus,
-.form-textarea:focus,
-.form-select:focus {
-  outline: none;
-  border-color: var(--color-fjord-600);
-  box-shadow: 0 0 0 4px rgb(16 143 139 / 0.08);
-  background-color: var(--color-white);
-}
-
-html.dark .form-input,
-html.dark .form-textarea,
-html.dark .form-select,
-html.dark .form-multiselect {
-  background-color: rgba(255, 255, 255, 0.02);
-  border-color: var(--color-norwegian-600);
-  color: var(--tw-prose-invert-body);
-}
-
-/* Modern <select>: drop the native arrow and draw a themed chevron. Applies to
-   every select (including .form-input / .form-select selects) for consistency.
-   Option-popup legibility in dark mode comes from `color-scheme` (set above). */
-select {
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23475569' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.6rem center;
-  background-size: 1rem;
-  padding-right: 2rem;
-}
-
-html.dark select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23cbd5e1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
-}
-
-html.dark .form-input::placeholder,
-html.dark .form-textarea::placeholder {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-/* Form action layout — center on mobile, right-align on md+ */
-.form-actions {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-@media (min-width: 768px) {
-  .form-actions {
-    justify-content: flex-end;
+  .now-playing-eq span {
+    animation: none;
+    transform: scaleY(0.6);
   }
 }
 
-
-/* Lead / intro paragraph (judgemented for emphasis) */
-main p.lead,
-main .prose p.lead,
-.prose .lead {
-  color: var(--color-norwegian-700);
-  font-weight: 500;
-  font-size: 1.125rem;
-}
-
-/* Accent basic paragraph text in dark mode with a neon Fjord tint */
-html.dark main p,
-html.dark main .prose.prose-norwegian p,
-html.dark main .prose p,
-html.dark p {
-  color: var(--color-fjord-neon) !important;
-  transition: color .15s ease-in-out;
-}
-
-/* Ensure the whole viewport, including the html element, uses the configured background */
-html {
-  background: var(--background);
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  /* Ensure body-level tokens resolve to the next/font-injected variables so var() looks up correctly */
-  --font-body: var(--font-inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial);
-  --font-display: var(--font-orbitron, "Orbitron", system-ui, -apple-system);
-  /* Use the typography token so next/font/our tokens control the font-family */
-  font-family: var(--font-body);
-}
-
-/* Resume entry spacing — keep grouped work/education/project blocks visually
-   distinct without relying on prose default margins between sibling headings. */
-.resume-entry {
-  margin-bottom: 1.25rem;
-}
-
-/* Résumé section headings — uppercase and tracked with a subtle rule, echoing
-   the classic single-column résumé look of the source document. The rule uses
-   color-mix on currentColor so it reads in both light and dark palettes. */
-.resume-page h3 {
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid color-mix(in oklab, currentColor 25%, transparent);
-  padding-bottom: 0.2rem;
-}
-
 /* ---------------------------------------------------------------------------
-   Print styles — for the /resume page and the gated /resume/full render.
-   Chrome's page.pdf() in scripts/generate-resume-pdf.ts (ADR 0007) honours
-   these rules when generating the downloadable résumé PDF.
+   Print: the /resume page and the gated /resume/full render. Chrome's
+   page.pdf() in scripts/generate-resume-pdf.ts (ADR 0007) uses these to build
+   the downloadable résumé. !important here is deliberate: print must beat every
+   screen style, whatever its layer.
    --------------------------------------------------------------------------- */
 @media print {
-
-  /* Chrome (and page.pdf with printBackground) — force a light, ink-friendly
-     palette regardless of the user's dark-mode preference. */
   html,
   html.dark,
   body {
@@ -975,7 +816,7 @@ body {
     color: #1a1a1a !important;
   }
 
-  /* Hide site chrome that doesn't belong in a printed/PDF résumé. */
+  body::before,
   .site-header,
   .site-footer,
   .resume-actions,
@@ -983,14 +824,11 @@ body {
     display: none !important;
   }
 
-  /* Remove the sticky-header offset/gutters so content starts at the top
-     with readable print margins. */
   main {
     padding: 0 !important;
     max-width: none !important;
   }
 
-  /* Single, full-width column with comfortable, readable type. */
   .resume-page {
     max-width: none !important;
     margin: 0 !important;
@@ -1006,7 +844,6 @@ body {
     text-decoration: none !important;
   }
 
-  /* Avoid awkward breaks inside a single role / education / project block. */
   .resume-page .resume-entry {
     break-inside: avoid;
     page-break-inside: avoid;
@@ -1015,42 +852,5 @@ body {
   .resume-page h3 {
     break-after: avoid;
     page-break-after: avoid;
-  }
-}
-/* Now Playing equalizer (#186): three bars bouncing out of step while a track
-   plays. Decorative (aria-hidden), and still for anyone who asks for less
-   motion. */
-.now-playing-eq {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 0.9em;
-}
-.now-playing-eq span {
-  width: 3px;
-  height: 100%;
-  border-radius: 1px;
-  background: currentColor;
-  transform-origin: bottom;
-  animation: now-playing-eq 0.9s ease-in-out infinite alternate;
-}
-.now-playing-eq span:nth-child(2) {
-  animation-delay: -0.3s;
-}
-.now-playing-eq span:nth-child(3) {
-  animation-delay: -0.6s;
-}
-@keyframes now-playing-eq {
-  from {
-    transform: scaleY(0.25);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .now-playing-eq span {
-    animation: none;
-    transform: scaleY(0.6);
   }
 }

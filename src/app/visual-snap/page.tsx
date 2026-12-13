@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Visual Snapshot — Stable',
+    title: 'Visual Snapshot | Stable',
 };
 
 export default function VisualSnapPage() {
@@ -9,7 +9,7 @@ export default function VisualSnapPage() {
         <main className="mx-auto max-w-3xl p-8">
             <header className="mb-6">
                 <h1 className="text-4xl font-semibold">
-                    Visual snapshot — stable fixture
+                    Visual snapshot: stable fixture
                 </h1>
                 <p className="mt-2 text-gray-600">
                     This page is intentionally static and deterministic for
@@ -50,7 +50,7 @@ export default function VisualSnapPage() {
             </section>
 
             <footer className="mt-12 text-sm text-gray-500">
-                Do not put dynamic content here — this page is for visual
+                Do not put dynamic content here. This page is for visual
                 regression baselines.
             </footer>
         </main>

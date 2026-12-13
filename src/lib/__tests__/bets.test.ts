@@ -23,10 +23,10 @@ describe('formatAmericanOdds', () => {
     it('keeps the minus sign for negative odds', () => {
         expect(formatAmericanOdds(-110)).toBe('-110');
     });
-    it('returns em dash for null/undefined/NaN', () => {
-        expect(formatAmericanOdds(null)).toBe('—');
-        expect(formatAmericanOdds(undefined)).toBe('—');
-        expect(formatAmericanOdds(Number.NaN)).toBe('—');
+    it('returns en dash for null/undefined/NaN', () => {
+        expect(formatAmericanOdds(null)).toBe('–');
+        expect(formatAmericanOdds(undefined)).toBe('–');
+        expect(formatAmericanOdds(Number.NaN)).toBe('–');
     });
 });
 
@@ -75,32 +75,32 @@ describe('formatClvPercent', () => {
         expect(formatClvPercent(13.64)).toBe('+13.6%');
         expect(formatClvPercent(-5.18)).toBe('-5.2%');
     });
-    it('returns em dash for null', () => {
-        expect(formatClvPercent(null)).toBe('—');
+    it('returns en dash for null', () => {
+        expect(formatClvPercent(null)).toBe('–');
     });
 });
 
 describe('formatPercent / formatRoi / formatUnits', () => {
     it('formats a 0-1 rate as a percentage', () => {
         expect(formatPercent(0.5326)).toBe('53.3%');
-        expect(formatPercent(null)).toBe('—');
+        expect(formatPercent(null)).toBe('–');
     });
     it('signs ROI', () => {
         expect(formatRoi(0.12)).toBe('+12.0%');
         expect(formatRoi(-0.04)).toBe('-4.0%');
-        expect(formatRoi(null)).toBe('—');
+        expect(formatRoi(null)).toBe('–');
     });
     it('signs units with a u suffix', () => {
         expect(formatUnits(3.2)).toBe('+3.20u');
         expect(formatUnits(-1)).toBe('-1.00u');
-        expect(formatUnits(null)).toBe('—');
+        expect(formatUnits(null)).toBe('–');
     });
 });
 
 describe('formatCurrency / formatProfit', () => {
     it('formats currency', () => {
         expect(formatCurrency(100)).toBe('$100.00');
-        expect(formatCurrency(null)).toBe('—');
+        expect(formatCurrency(null)).toBe('–');
     });
     it('signs profit', () => {
         expect(formatProfit(50)).toBe('+$50.00');
@@ -110,12 +110,12 @@ describe('formatCurrency / formatProfit', () => {
 });
 
 describe('formatBetDate', () => {
-    it('returns em dash for empty/invalid', () => {
-        expect(formatBetDate(null)).toBe('—');
-        expect(formatBetDate('not-a-date')).toBe('—');
+    it('returns en dash for empty/invalid', () => {
+        expect(formatBetDate(null)).toBe('–');
+        expect(formatBetDate('not-a-date')).toBe('–');
     });
     it('formats a valid ISO date', () => {
-        expect(formatBetDate('2026-06-28T12:00:00.000Z')).not.toBe('—');
+        expect(formatBetDate('2026-06-28T12:00:00.000Z')).not.toBe('–');
     });
 });
 
