@@ -1,6 +1,9 @@
 import { vi } from 'vitest';
 const pushMock = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: pushMock }) }));
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: pushMock }),
+    usePathname: () => '/projects',
+}));
 
 import { render, screen } from '@testing-library/react';
 import Header from '../Header';
@@ -37,5 +40,14 @@ describe('Header (mobile nav)', () => {
         // Axe accessibility check
         const results = await axe(container);
         expect(results.violations).toHaveLength(0);
+    });
+
+    it('leaves focus alone on first render (#69)', async () => {
+        render(<Header />);
+        const toggle = screen.getByRole('button', { name: /open navigation/i });
+        // The close-path refocus runs in a rAF; give it a frame to misbehave.
+        await new Promise((r) => requestAnimationFrame(() => r(null)));
+        expect(toggle).not.toHaveFocus();
+        expect(document.body).toHaveFocus();
     });
 });

@@ -41,12 +41,12 @@ export async function generateMetadata({
     const article = await getArticleBySlug(slug);
 
     if (!article) {
-        return { title: 'Note not found — Bryan DeBaun' };
+        return { title: 'Note not found | Bryan DeBaun' };
     }
 
-    const title = `${article.title} — Bryan DeBaun`;
+    const title = `${article.title} | Bryan DeBaun`;
     const description =
-        article.summary ?? `${article.title} — a note by Bryan DeBaun.`;
+        article.summary ?? `${article.title}: a note by Bryan DeBaun.`;
     const url = `${SITE_URL}/writing/${article.slug}`;
 
     return {
@@ -93,18 +93,18 @@ export default async function PhilosophyPage({
     };
 
     return (
-        <article className="prose prose-norwegian dark:prose-invert max-w-none">
+        <article className="prose mx-auto max-w-[72ch]">
             <script
                 type="application/ld+json"
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD must be emitted as a raw script body; content is a serialized object, not user HTML
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-            <h1 className="text-center scroll-mt-[var(--header-height)]">
+            <h1 className="scroll-mt-[var(--header-height)]">
                 {article.title}
             </h1>
             <ArticleBody body={article.body} />
             {article.publishedAt ? (
-                <p className="text-sm text-muted text-right">
+                <p className="text-sm text-muted-foreground text-right">
                     - {formatDate(article.publishedAt, { month: 'long' })}
                 </p>
             ) : null}

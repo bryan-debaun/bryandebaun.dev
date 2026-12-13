@@ -11,9 +11,9 @@ export const revalidate = 3600;
 
 // Content is real (no placeholder scaffold anymore), so the page is indexable.
 export const metadata: Metadata = {
-    title: 'Résumé — Bryan DeBaun',
+    title: 'Résumé | Bryan DeBaun',
     description:
-        'Résumé of Bryan DeBaun — Senior Software Engineer. View online; a full PDF with contact details is available to signed-in users on request.',
+        'Résumé of Bryan DeBaun, Senior Software Engineer. View online; a full PDF with contact details is available to signed-in users on request.',
     robots: { index: true, follow: true },
 };
 
@@ -37,7 +37,7 @@ export default async function ResumePage() {
         return (
             <main className="mx-auto max-w-2xl px-4 py-16 text-center">
                 <h1 className="text-2xl font-semibold">Résumé</h1>
-                <p className="mt-4 text-muted">
+                <p className="mt-4 text-muted-foreground">
                     The résumé is temporarily unavailable. Please check back
                     shortly.
                 </p>

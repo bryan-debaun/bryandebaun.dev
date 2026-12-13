@@ -51,11 +51,10 @@ type Dialog<T> =
     | { mode: 'delete'; item: T };
 
 const btnBase =
-    'inline-flex items-center justify-center rounded-md p-2 text-xs text-[var(--color-white)] cursor-pointer transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-fjord-600)]';
+    'inline-flex items-center justify-center rounded-md p-2 text-xs text-white cursor-pointer transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const btnDanger =
     'bg-gradient-to-b from-red-600 to-red-500 hover:from-red-500 hover:to-red-600';
-const btnNeutral =
-    'bg-gradient-to-b from-[var(--color-norwegian-600)] to-[var(--color-norwegian-500)] hover:from-[var(--color-norwegian-500)] hover:to-[var(--color-norwegian-600)]';
+const btnNeutral = 'bg-primary hover:brightness-110';
 
 export default function CatalogTable<T extends CatalogItem, C, U>({
     kind,
@@ -158,7 +157,6 @@ export default function CatalogTable<T extends CatalogItem, C, U>({
             <Table
                 data={catalog.items}
                 columns={columns}
-                className="overflow-x-auto rounded-lg border border-[var(--tw-prose-td-borders)] dark:border-[var(--tw-prose-invert-td-borders)] bg-[var(--background)] shadow-sm ring-1 ring-[var(--tw-prose-td-borders)]"
                 caption={kind.caption}
                 onRowClick={(item) => router.push(kind.href(item))}
                 getRowAriaLabel={(item) =>
@@ -199,7 +197,7 @@ export default function CatalogTable<T extends CatalogItem, C, U>({
                     aria-modal="true"
                     aria-label="Confirm deletion"
                 >
-                    <div className="bg-[var(--background)] rounded-lg shadow-xl w-full max-w-sm mx-4 p-6">
+                    <div className="bg-surface rounded-lg shadow-xl w-full max-w-sm mx-4 p-6">
                         <h2 className="text-lg font-semibold mb-2">
                             Delete {kind.noun}
                         </h2>

@@ -447,7 +447,7 @@ export default function ArticleEditor({ mode, article }: Props) {
                             aria-invalid={Boolean(fieldErrors.slug)}
                             autoComplete="off"
                         />
-                        <p className="mt-1 text-xs text-[var(--color-norwegian-500)] dark:text-[var(--color-norwegian-400)]">
+                        <p className="mt-1 text-xs text-muted-foreground">
                             Lives at <code>/writing/{values.slug || '…'}</code>
                         </p>
                         {fieldErrors.slug ? (
@@ -497,7 +497,7 @@ export default function ArticleEditor({ mode, article }: Props) {
                                 {values.tags.map((tag, i) => (
                                     <span
                                         key={`${tag}-${i}`}
-                                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-[var(--btn-accent)]/15 text-[var(--color-norwegian-700)] dark:text-[var(--tw-prose-invert-body)] border border-[var(--btn-accent)]/30"
+                                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-accent-subtle text-accent border border-accent/30"
                                     >
                                         {tag}
                                         <button
@@ -577,7 +577,7 @@ export default function ArticleEditor({ mode, article }: Props) {
                             context={articleContext(values, false)}
                             textareaRef={bodyRef}
                         />
-                        <p className="mt-1 text-xs text-[var(--color-norwegian-500)] dark:text-[var(--color-norwegian-400)]">
+                        <p className="mt-1 text-xs text-muted-foreground">
                             Upload, drag-and-drop, or paste an image to insert
                             it at the cursor. Select or drop a light + dark pair
                             (e.g. <code>foo.svg</code> and{' '}
@@ -606,7 +606,7 @@ export default function ArticleEditor({ mode, article }: Props) {
                 {/* Right column: live preview via the public ArticleBody */}
                 <div>
                     <p className="block text-sm font-medium mb-1">Preview</p>
-                    <div className="rounded-lg border border-[var(--tw-prose-td-borders)] dark:border-[var(--tw-prose-invert-td-borders)] bg-[var(--background)] p-4 max-h-[40rem] overflow-y-auto">
+                    <div className="rounded-lg border border-border bg-surface p-4 max-h-[40rem] overflow-y-auto">
                         {values.title ? (
                             <h1 className="text-center text-2xl font-semibold mb-4">
                                 {values.title}
@@ -614,7 +614,7 @@ export default function ArticleEditor({ mode, article }: Props) {
                         ) : null}
                         <ArticleBody body={previewBody} />
                     </div>
-                    <p className="mt-1 text-xs text-[var(--color-norwegian-500)] dark:text-[var(--color-norwegian-400)]">
+                    <p className="mt-1 text-xs text-muted-foreground">
                         Rendered with the same component as the public article
                         page.
                     </p>
@@ -627,7 +627,7 @@ export default function ArticleEditor({ mode, article }: Props) {
                 </p>
             ) : null}
 
-            <div className="flex flex-wrap items-center gap-3 border-t border-[var(--tw-prose-td-borders)] pt-4">
+            <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
                 <button
                     type="button"
                     className="btn btn--primary"

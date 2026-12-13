@@ -77,14 +77,14 @@ export default function Select({
                 <RadixSelect.Content
                     position="popper"
                     sideOffset={4}
-                    className="z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-[var(--color-norwegian-300)] bg-[var(--color-norwegian-50)] shadow-lg dark:border-[var(--color-norwegian-600)] dark:bg-[var(--color-bg-dark)]"
+                    className="z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border bg-surface shadow-lg"
                 >
                     <RadixSelect.Viewport className="p-1">
                         {options.map((opt) => (
                             <RadixSelect.Item
                                 key={opt.value || EMPTY_VALUE}
                                 value={toRadix(opt.value)}
-                                className="relative flex cursor-pointer select-none items-center rounded px-2 py-1.5 pr-7 text-sm text-[var(--color-norwegian-700)] outline-none data-[highlighted]:bg-[var(--color-norwegian-100)] data-[state=checked]:font-medium dark:text-[var(--color-norwegian-200)] dark:data-[highlighted]:bg-[rgba(255,255,255,0.08)]"
+                                className="relative flex cursor-pointer select-none items-center rounded px-2 py-1.5 pr-7 text-sm text-foreground outline-none data-[highlighted]:bg-accent-subtle data-[state=checked]:font-medium"
                             >
                                 <RadixSelect.ItemText>
                                     {opt.label}
@@ -93,7 +93,7 @@ export default function Select({
                                     <svg
                                         aria-hidden="true"
                                         viewBox="0 0 16 16"
-                                        className="h-4 w-4 text-[var(--color-fjord-600)]"
+                                        className="h-4 w-4 text-accent"
                                         fill="none"
                                         stroke="currentColor"
                                         strokeWidth="2"

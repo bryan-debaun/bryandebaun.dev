@@ -3,7 +3,7 @@ import { BooksTable } from '@/components/catalog/books';
 import { listBooks } from '@/lib/catalog/server';
 
 export const metadata: Metadata = {
-    title: 'Books — Bryan DeBaun',
+    title: 'Books | Bryan DeBaun',
     description:
         'Books Bryan DeBaun has read, with personal ratings and reviews.',
 };
@@ -27,8 +27,8 @@ export default async function Page() {
             {hasBooks ? (
                 <BooksTable books={books} />
             ) : (
-                <p className="text-sm text-[var(--color-norwegian-700)] dark:text-[var(--color-white)]">
-                    No books to show just yet — check back soon.
+                <p className="text-sm text-muted-foreground">
+                    No books to show just yet. Check back soon.
                 </p>
             )}
         </main>

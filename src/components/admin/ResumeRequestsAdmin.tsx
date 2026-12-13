@@ -23,10 +23,10 @@ function StatusPill({ status }: { status: ResumeDownloadStatus }) {
     const classes =
         status === ResumeDownloadStatus.Approved ||
         status === ResumeDownloadStatus.Fulfilled
-            ? 'bg-gradient-to-b from-[var(--color-norwegian-500)] to-[var(--color-norwegian-400)] text-[var(--color-white)] border border-[rgba(0,0,0,0.06)] shadow-sm'
+            ? 'bg-primary text-primary-foreground border border-transparent shadow-sm'
             : status === ResumeDownloadStatus.Pending
-              ? 'bg-gradient-to-b from-[var(--color-norwegian-200)] to-[var(--color-norwegian-300)] text-[var(--color-norwegian-800)] border border-[rgba(0,0,0,0.03)]'
-              : 'bg-[var(--color-norwegian-50)] text-[var(--color-norwegian-700)] dark:bg-[var(--color-norwegian-100-dark)] dark:text-[var(--color-norwegian-300-dark)]';
+              ? 'bg-accent-subtle text-accent border border-transparent'
+              : 'bg-surface-muted text-muted-foreground';
     return (
         <span
             className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${classes}`}
@@ -37,9 +37,9 @@ function StatusPill({ status }: { status: ResumeDownloadStatus }) {
 }
 
 function formatDate(value: string | null | undefined): string {
-    if (!value) return '—';
+    if (!value) return '–';
     const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString();
+    return Number.isNaN(d.getTime()) ? '–' : d.toLocaleString();
 }
 
 export default function ResumeRequestsAdmin() {
@@ -111,7 +111,7 @@ export default function ResumeRequestsAdmin() {
                     cellClassName: 'text-left',
                 },
                 cell: (info: CellContext<ResumeDownloadRequest, unknown>) =>
-                    info.row.original.reason ?? '—',
+                    info.row.original.reason ?? '–',
             },
             {
                 id: 'createdAt',
@@ -136,8 +136,8 @@ export default function ResumeRequestsAdmin() {
                     const request = info.row.original;
                     if (request.status !== ResumeDownloadStatus.Pending) {
                         return (
-                            <span className="text-xs text-[var(--color-norwegian-500)]">
-                                —
+                            <span className="text-xs text-muted-foreground">
+                                –
                             </span>
                         );
                     }
@@ -145,7 +145,7 @@ export default function ResumeRequestsAdmin() {
                         <span className="inline-flex gap-2">
                             <button
                                 type="button"
-                                className="inline-flex items-center justify-center rounded-md px-2 py-1 text-xs text-[var(--color-white)] cursor-pointer bg-[var(--color-fjord-600)] hover:bg-[var(--color-fjord-700)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-fjord-600)] disabled:opacity-50"
+                                className="inline-flex items-center justify-center rounded-md px-2 py-1 text-xs text-white cursor-pointer bg-primary hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                                 onClick={() => handleApprove(request)}
                                 disabled={pending}
                             >
@@ -153,7 +153,7 @@ export default function ResumeRequestsAdmin() {
                             </button>
                             <button
                                 type="button"
-                                className="inline-flex items-center justify-center rounded-md px-2 py-1 text-xs text-[var(--color-white)] cursor-pointer bg-gradient-to-b from-red-600 to-red-500 hover:from-red-500 hover:to-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-fjord-600)] disabled:opacity-50"
+                                className="inline-flex items-center justify-center rounded-md px-2 py-1 text-xs text-white cursor-pointer bg-gradient-to-b from-red-600 to-red-500 hover:from-red-500 hover:to-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                                 onClick={() => handleDeny(request)}
                                 disabled={pending}
                             >
@@ -183,7 +183,7 @@ export default function ResumeRequestsAdmin() {
                         id="resume-status-filter"
                         value={status}
                         onChange={(e) => setStatus(e.target.value)}
-                        className="rounded-md border border-[var(--tw-prose-td-borders)] bg-[var(--background)] px-3 py-2 text-sm"
+                        className="rounded-md border border-border bg-surface px-3 py-2 text-sm"
                     >
                         {STATUS_FILTERS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -208,7 +208,6 @@ export default function ResumeRequestsAdmin() {
             <Table
                 data={requests}
                 columns={columns}
-                className="overflow-x-auto rounded-lg border border-[var(--tw-prose-td-borders)] dark:border-[var(--tw-prose-invert-td-borders)] bg-[var(--background)] shadow-sm ring-1 ring-[var(--tw-prose-td-borders)]"
                 caption="Résumé download requests"
             />
         </div>

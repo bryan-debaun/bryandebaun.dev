@@ -111,20 +111,16 @@ type Props = {
 
 const segmentClass = (selected: boolean, first: boolean, width: string) =>
     [
-        `${width} text-sm font-medium transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-fjord-600)] focus-visible:z-10`,
-        first
-            ? ''
-            : 'border-l border-[var(--color-norwegian-300)] dark:border-[var(--color-norwegian-600)]',
+        `${width} text-sm font-medium transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:z-10`,
+        first ? '' : 'border-l border-border',
         selected
-            ? 'bg-[var(--btn-accent)] text-white'
-            : 'bg-transparent text-[var(--color-norwegian-700)] dark:text-[var(--tw-prose-invert-body)] hover:bg-[var(--color-norwegian-100)] dark:hover:bg-white/10',
+            ? 'bg-primary text-primary-foreground'
+            : 'bg-transparent text-foreground hover:bg-accent-subtle',
     ].join(' ');
 
-const groupClass =
-    'flex rounded-md overflow-hidden border border-[var(--color-norwegian-300)] dark:border-[var(--color-norwegian-600)]';
+const groupClass = 'flex rounded-md overflow-hidden border border-border';
 
-const hintClass =
-    'mt-1 text-xs text-[var(--color-norwegian-500)] dark:text-[var(--color-norwegian-400)]';
+const hintClass = 'mt-1 text-xs text-muted-foreground';
 
 export default function CatalogForm({
     noun,
@@ -307,7 +303,7 @@ export default function CatalogForm({
                                 <Stars value={rating} />
                                 <button
                                     type="button"
-                                    className="text-xs text-[var(--color-norwegian-500)] dark:text-[var(--color-norwegian-400)] hover:text-red-500 cursor-pointer"
+                                    className="text-xs text-muted-foreground hover:text-red-500 cursor-pointer"
                                     onClick={() => set('rating', null)}
                                     aria-label="Clear rating"
                                 >
@@ -338,7 +334,7 @@ export default function CatalogForm({
                             {tags.map((tag, i) => (
                                 <span
                                     key={`${tag}-${i}`}
-                                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-[var(--btn-accent)]/15 text-[var(--color-norwegian-700)] dark:text-[var(--tw-prose-invert-body)] border border-[var(--btn-accent)]/30"
+                                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-accent-subtle text-accent border border-accent/30"
                                 >
                                     {tag}
                                     <button
@@ -442,7 +438,7 @@ export default function CatalogForm({
             aria-modal="true"
             aria-label={title}
         >
-            <div className="bg-[var(--background)] rounded-lg shadow-xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto">
+            <div className="bg-surface rounded-lg shadow-xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto">
                 <h2 className="text-xl font-semibold mb-4">{title}</h2>
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {fields.map(renderField)}

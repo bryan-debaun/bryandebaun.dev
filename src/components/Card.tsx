@@ -13,7 +13,7 @@ export interface CardProps {
 }
 
 const CARD_CLASS =
-    'group flex h-full min-w-0 flex-col gap-3 rounded-xl border border-[var(--color-norwegian-300)] bg-[var(--background)] p-5 no-underline shadow-sm transition-shadow transition-transform duration-150 ease-out transform-gpu hover:border-[var(--color-fjord-600)] hover:shadow-md motion-safe:hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--color-fjord-600)] dark:border-[var(--color-norwegian-300-dark)] dark:hover:border-[var(--color-fjord-neon)]';
+    'card-glow group flex h-full min-w-0 flex-col gap-3 p-5 no-underline transition duration-150 ease-out transform-gpu motion-safe:hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring focus-visible:ring-offset-background';
 
 /**
  * Generic, presentational card whose entire surface is the link. Used for
@@ -36,25 +36,27 @@ export default function Card({
         <>
             <div className="flex items-center gap-2">
                 {icon}
-                <h3 className="m-0 min-w-0 break-words text-base font-semibold leading-snug text-[var(--color-norwegian-700)] dark:text-[var(--color-white)]">
+                <h3 className="m-0 min-w-0 break-words text-base font-semibold leading-snug text-foreground">
                     {title}
                 </h3>
             </div>
 
             {description ? (
-                <p className="m-0 line-clamp-3 text-sm leading-relaxed text-[var(--color-norwegian-700)] opacity-90 dark:text-[var(--color-norwegian-200)]">
+                <p className="m-0 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
                     {description}
                 </p>
             ) : null}
 
-            {meta ? <div className="text-sm text-muted">{meta}</div> : null}
+            {meta ? (
+                <div className="text-sm text-muted-foreground">{meta}</div>
+            ) : null}
 
             {chips && chips.length > 0 ? (
                 <ul className="mt-auto flex list-none flex-wrap gap-2 p-0">
                     {chips.slice(0, 5).map((chip) => (
                         <li
                             key={chip}
-                            className="max-w-[10rem] truncate rounded-full border border-[var(--color-norwegian-300)] bg-[var(--color-norwegian-100)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-norwegian-700)] dark:border-[var(--color-norwegian-300-dark)] dark:bg-[color-mix(in_srgb,var(--color-fjord-600)_18%,transparent)] dark:text-[var(--color-norwegian-200)]"
+                            className="max-w-[10rem] truncate rounded-full bg-accent-subtle px-2.5 py-0.5 font-mono text-[0.7rem] font-medium text-accent"
                         >
                             {chip}
                         </li>

@@ -42,7 +42,7 @@ export default function DataLoadError({
                     service may be temporarily unavailable.
                 </p>
                 {error.digest ? (
-                    <p className="mt-2 text-xs text-muted">
+                    <p className="mt-2 text-xs text-muted-foreground">
                         Reference: {error.digest}
                     </p>
                 ) : null}

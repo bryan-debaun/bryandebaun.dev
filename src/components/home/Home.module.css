@@ -1,0 +1,77 @@
+/* The home page: the wolf hero and the Now grid (#69). */
+
+/* --- Scroll reveal -------------------------------------------------------
+   Pure CSS: each tile rises into place as it enters the viewport, driven by
+   the scroll position (no JS, no observers). Browsers without scroll-driven
+   animations, and anyone who prefers reduced motion, just see the tiles. */
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .reveal {
+            animation: rise linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 70%;
+        }
+    }
+}
+
+/* --- Now grid tiles ------------------------------------------------------ */
+.label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+}
+
+.stat {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Wolf hero -------------------------------------------------------- */
+/* No `display` here: module CSS is unlayered and would beat the `hidden
+   md:grid` utilities that keep the stage off phones. */
+.wolfStage {
+    position: relative;
+    place-items: center;
+    aspect-ratio: 1;
+}
+
+/* The mark sits in its own pool of cobalt light. */
+.wolfStage::before {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    border-radius: 999px;
+    background: radial-gradient(
+        circle at var(--gx, 50%) var(--gy, 45%),
+        color-mix(in srgb, var(--primary) 38%, transparent) 0%,
+        transparent 65%
+    );
+    filter: blur(24px);
+    transition: background-position 0.2s ease;
+}
+
+.wolfStage > svg {
+    position: relative;
+    width: 62%;
+    height: auto;
+    filter: drop-shadow(0 18px 40px color-mix(in srgb, var(--primary) 35%, transparent));
+}

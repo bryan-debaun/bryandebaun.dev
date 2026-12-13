@@ -1,0 +1,159 @@
+/* The project constellation (#69). The sky is dark in both themes, like a
+   code block: stars read best against night. */
+
+.sky {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--code-foreground);
+    background:
+        radial-gradient(ellipse at 25% 15%, color-mix(in srgb, var(--primary) 28%, transparent), transparent 55%),
+        radial-gradient(ellipse at 85% 90%, color-mix(in srgb, #7f9dff 14%, transparent), transparent 50%),
+        var(--code-background);
+}
+
+/* Background dust: decorative, never interactive. */
+.dust {
+    position: absolute;
+    border-radius: 999px;
+    background: #e9eeff;
+    pointer-events: none;
+}
+
+.link {
+    stroke: color-mix(in srgb, #7f9dff 35%, transparent);
+    stroke-width: 1.5;
+    transition: stroke 0.3s ease;
+}
+
+.flow {
+    stroke: #7f9dff;
+    stroke-width: 1.5;
+    stroke-dasharray: 2 10;
+    stroke-linecap: round;
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
+}
+
+.active .link {
+    stroke: color-mix(in srgb, #7f9dff 60%, transparent);
+}
+
+.active .flow {
+    opacity: 1;
+}
+
+.linkLabel {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--code-background) 80%, transparent);
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: color-mix(in srgb, var(--code-foreground) 65%, transparent);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Each star is a button: a 44px hit area around a glowing point. */
+.star {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    transform: translate(-50%, -22px);
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.point {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+
+.point::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: #e9eeff;
+    box-shadow:
+        0 0 10px 2px #7f9dff,
+        0 0 28px 6px color-mix(in srgb, #7f9dff 45%, transparent);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* The ring that marks the selected star. */
+.point::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid color-mix(in srgb, #7f9dff 70%, transparent);
+    border-radius: 999px;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.star[aria-pressed="true"] .point::before {
+    transform: scale(1.35);
+    box-shadow:
+        0 0 12px 3px #7f9dff,
+        0 0 40px 10px color-mix(in srgb, #7f9dff 55%, transparent);
+}
+
+.star[aria-pressed="true"] .point::after {
+    opacity: 1;
+    transform: none;
+}
+
+.star:focus-visible {
+    outline: none;
+}
+
+.star:focus-visible .point::after {
+    opacity: 1;
+    transform: none;
+    border-color: #e9eeff;
+    border-width: 2px;
+}
+
+.starName {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-shadow: 0 1px 8px var(--code-background);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Data travels from the server to the site. */
+    .flow {
+        animation: flow 1.6s linear infinite;
+    }
+
+    .twinkle {
+        animation: twinkle 3.2s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes flow {
+    to {
+        stroke-dashoffset: -12;
+    }
+}
+
+@keyframes twinkle {
+    to {
+        opacity: 0.15;
+    }
+}

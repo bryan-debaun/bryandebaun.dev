@@ -47,7 +47,7 @@ export default function AdminNav() {
     const pathname = usePathname() ?? '';
     return (
         <nav aria-label="Admin sections" className="mb-6">
-            <ul className="flex w-full items-center gap-1 rounded-full border border-[var(--color-norwegian-300)] bg-[var(--color-norwegian-50)] p-1 dark:border-[var(--color-norwegian-600)] dark:bg-[rgba(255,255,255,0.02)]">
+            <ul className="flex w-full items-center gap-1 rounded-full border border-border bg-surface-muted p-1">
                 {TABS.map((tab) => {
                     const active = tab.isActive(pathname);
                     return (
@@ -55,10 +55,10 @@ export default function AdminNav() {
                             <Link
                                 href={tab.href}
                                 aria-current={active ? 'page' : undefined}
-                                className={`flex w-full items-center justify-center rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-fjord-600)] focus-visible:ring-offset-1 ${
+                                className={`flex w-full items-center justify-center rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
                                     active
-                                        ? 'bg-[var(--color-fjord-600)] text-white shadow-sm'
-                                        : 'text-[var(--color-norwegian-700)] hover:bg-[var(--color-norwegian-100)] dark:text-[var(--color-norwegian-200)] dark:hover:bg-[rgba(255,255,255,0.06)]'
+                                        ? 'bg-primary text-primary-foreground shadow-sm'
+                                        : 'text-muted-foreground hover:bg-accent-subtle hover:text-foreground'
                                 }`}
                             >
                                 {tab.label}

@@ -127,12 +127,14 @@ describe('BooksTable (public)', () => {
         const rated = screen.getByRole('link', {
             name: /open details for the dispossessed/i,
         });
-        expect(within(rated).getByText('9')).toBeTruthy();
+        // "9", plus a "/10" suffix only phones see.
+        expect(within(rated).getByText('9', { exact: false })).toBeTruthy();
         const unrated = screen.getByRole('link', {
             name: /open details for unrated/i,
         });
-        expect(within(unrated).getByText('—')).toBeTruthy();
-        expect(within(unrated).getByText(ItemStatus.COMPLETED)).toBeTruthy();
+        expect(within(unrated).getByText('–')).toBeTruthy();
+        // The status in words: once as the badge, once in the phone-only line.
+        expect(within(unrated).getAllByText('Completed')).toHaveLength(2);
     });
 
     it('opens the detail page when a row is clicked, not twice from a link', () => {

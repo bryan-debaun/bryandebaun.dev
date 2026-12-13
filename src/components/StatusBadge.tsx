@@ -1,23 +1,40 @@
 import { ItemStatus } from '@/lib/types';
 
+const LABELS: Record<string, string> = {
+    [ItemStatus.NOT_STARTED]: 'Not started',
+    [ItemStatus.IN_PROGRESS]: 'In progress',
+    [ItemStatus.COMPLETED]: 'Completed',
+};
+
+/** A catalog status in words: "In progress", not "IN_PROGRESS". */
+export function statusLabel(status?: string): string {
+    if (!status) return 'Unknown';
+    return LABELS[status] ?? status;
+}
+
 export default function StatusBadge({
     status,
 }: {
     status?: ItemStatus | string | undefined;
 }) {
-    const s = status as ItemStatus | undefined;
     const classes =
-        s === ItemStatus.COMPLETED
-            ? 'bg-gradient-to-b from-[var(--color-norwegian-500)] to-[var(--color-norwegian-400)] text-[var(--color-white)] border border-[rgba(0,0,0,0.06)] shadow-sm'
-            : s === ItemStatus.IN_PROGRESS
-              ? 'bg-gradient-to-b from-[var(--color-norwegian-200)] to-[var(--color-norwegian-300)] text-[var(--color-norwegian-800)] border border-[rgba(0,0,0,0.03)]'
-              : 'bg-[var(--color-norwegian-50)] text-[var(--color-norwegian-700)] dark:bg-[var(--color-norwegian-100-dark)] dark:text-[var(--color-norwegian-300-dark)]';
+        status === ItemStatus.COMPLETED
+            ? 'bg-accent-subtle text-accent'
+            : status === ItemStatus.IN_PROGRESS
+              ? 'border border-accent/40 text-accent'
+              : 'bg-surface-muted text-muted-foreground';
 
     return (
         <span
-            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${classes}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${classes}`}
         >
-            {String(status ?? 'UNKNOWN')}
+            {status === ItemStatus.IN_PROGRESS ? (
+                <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-accent shadow-[0_0_6px_var(--accent)]"
+                />
+            ) : null}
+            {statusLabel(status)}
         </span>
     );
 }

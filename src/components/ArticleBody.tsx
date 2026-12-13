@@ -162,7 +162,7 @@ function MarkdownTable({
 export default function ArticleBody({ body }: { body: string }) {
     const content = stripLeadingH1(body ?? '');
     return (
-        <div className="prose prose-norwegian dark:prose-invert max-w-none">
+        <div className="prose max-w-none">
             <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeSanitize]}

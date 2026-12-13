@@ -3,7 +3,7 @@ import type { Author } from '@bryandebaun/mcp-client';
 import { listAuthors } from '@/lib/catalog/server';
 
 export const metadata: Metadata = {
-    title: 'Authors — Bryan DeBaun',
+    title: 'Authors | Bryan DeBaun',
     description:
         'Authors featured in Bryan DeBaun’s reading library and book collection.',
 };
@@ -17,7 +17,7 @@ export default async function Page() {
     const { authors } = await listAuthors();
 
     return (
-        <div className="prose prose-norwegian dark:prose-invert max-w-none">
+        <div className="prose max-w-none">
             <h2>Authors</h2>
             {authors.length === 0 ? (
                 <p>No authors found.</p>

@@ -1,49 +1,49 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { describe, it, expect } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import About from '../page';
 
-describe('About page static checks', () => {
-    it('includes a Why BAD section', () => {
-        const filePath = path.resolve(
-            process.cwd(),
-            'src',
-            'app',
-            'about',
-            'page.tsx',
-        );
-        const src = readFileSync(filePath, 'utf8');
-        expect(src).toContain('Why BAD');
+describe('About page', () => {
+    it('has one page heading and a labelled section for each topic', () => {
+        render(<About />);
+        expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+        const sections = screen
+            .getAllByRole('heading', { level: 2 })
+            .map((h) => h.textContent);
+        expect(sections).toEqual([
+            'Why BAD',
+            'How I work',
+            'Off the clock',
+            'Get in touch',
+        ]);
     });
 
-    it('imports and uses WorkPassions component', () => {
-        const filePath = path.resolve(
-            process.cwd(),
-            'src',
-            'app',
-            'about',
-            'page.tsx',
-        );
-        const src = readFileSync(filePath, 'utf8');
-        expect(src).toContain(
-            "import WorkPassions from '@/components/WorkPassions'",
-        );
-        expect(src).toContain('<WorkPassions');
+    it('lists the working principles in order', () => {
+        render(<About />);
+        const list = screen.getByRole('list');
+        expect(
+            within(list)
+                .getAllByRole('heading', { level: 3 })
+                .map((h) => h.textContent),
+        ).toEqual([
+            'Reliable by design',
+            'Built to change',
+            'Domain- and behavior-driven',
+            'Teach as I go',
+        ]);
     });
 
-    it('still renders NowReading and PhilosophyList', () => {
-        const filePath = path.resolve(
-            process.cwd(),
-            'src',
-            'app',
-            'about',
-            'page.tsx',
-        );
-        const src = readFileSync(filePath, 'utf8');
-        expect(src).toContain(
-            "import NowReading from '@/components/NowReading'",
-        );
-        expect(src).toContain(
-            "import PhilosophyList from '@/components/PhilosophyList'",
-        );
+    it('links to writing, the library, contact and the résumé', () => {
+        render(<About />);
+        for (const [name, href] of [
+            ['write', '/writing'],
+            ['library', '/media'],
+            ['contact form', '/contact'],
+            ['résumé', '/resume'],
+        ]) {
+            expect(screen.getByRole('link', { name })).toHaveProperty(
+                'pathname',
+                href,
+            );
+        }
     });
 });

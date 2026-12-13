@@ -97,14 +97,14 @@ export default function LoginPage() {
                 <div className="mt-2 text-sm">
                     <a
                         href="/forgot-password"
-                        className="text-[var(--color-norwegian-700)] hover:underline"
+                        className="text-accent hover:underline"
                     >
                         Forgot password?
                     </a>
                 </div>
             </form>
             <div
-                className="my-6 flex items-center gap-3 text-sm text-[var(--color-norwegian-700)]"
+                className="my-6 flex items-center gap-3 text-sm text-muted-foreground"
                 aria-hidden="true"
             >
                 <span className="h-px flex-1 bg-current opacity-30" />

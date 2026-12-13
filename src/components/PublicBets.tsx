@@ -28,8 +28,7 @@ type Props = {
 
 function StatusPill({ status }: { status: BetStatus }) {
     const tone: Record<BetStatus, string> = {
-        [BetStatus.PENDING]:
-            'bg-[var(--color-norwegian-100)] text-[var(--color-norwegian-700)] dark:bg-[var(--color-norwegian-100-dark)] dark:text-[var(--color-norwegian-300-dark)]',
+        [BetStatus.PENDING]: 'bg-surface-muted text-muted-foreground',
         [BetStatus.WON]: 'bg-green-100 text-green-800',
         [BetStatus.LOST]: 'bg-red-100 text-red-800',
         [BetStatus.PUSH]: 'bg-amber-100 text-amber-800',
@@ -50,8 +49,8 @@ function SourcePill({ source }: { source: BetSource }) {
         <span
             className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                 isAi
-                    ? 'bg-[var(--color-fjord-500)]/15 text-[var(--color-fjord-600)] dark:text-[var(--color-fjord-500)]'
-                    : 'bg-[var(--color-norwegian-500)]/15 text-[var(--color-norwegian-700)] dark:text-[var(--color-norwegian-300)]'
+                    ? 'bg-accent-subtle text-accent'
+                    : 'bg-chart-2/15 text-chart-2'
             }`}
         >
             {isAi ? 'AI' : 'Intuition'}
@@ -62,17 +61,17 @@ function SourcePill({ source }: { source: BetSource }) {
 /** AI metadata cell: model + an expandable rationale for AI-assisted picks. */
 function AiMetaCell({ bet }: { bet: PublicBet }) {
     if (bet.source !== BetSource.AI_ASSISTED) {
-        return <span className="text-[var(--color-norwegian-400)]">—</span>;
+        return <span className="text-muted-foreground">–</span>;
     }
     return (
         <div className="flex flex-col gap-0.5 text-xs">
             <span className="font-medium">{bet.aiModel ?? 'model ?'}</span>
             {bet.aiRationale ? (
                 <details className="max-w-[16rem]">
-                    <summary className="cursor-pointer text-[var(--color-fjord-600)]">
+                    <summary className="cursor-pointer text-accent">
                         Rationale
                     </summary>
-                    <p className="mt-1 whitespace-normal text-[var(--color-norwegian-700)] dark:text-[var(--color-norwegian-200)]">
+                    <p className="mt-1 whitespace-normal text-muted-foreground">
                         {bet.aiRationale}
                     </p>
                 </details>
@@ -108,19 +107,19 @@ function ScoreboardColumn({
     ];
 
     return (
-        <div className="rounded-lg border border-[var(--tw-prose-td-borders)] bg-[var(--background)] p-4 shadow-sm">
+        <div className="rounded-lg border border-border bg-surface p-4 shadow-sm">
             <p className={`mb-3 text-sm font-semibold ${accent}`}>{label}</p>
-            <dl className="divide-y divide-[var(--tw-prose-td-borders)]">
+            <dl className="divide-y divide-border">
                 {rows.map((row) => (
                     <div
                         key={row.label}
                         className={`flex items-center justify-between py-1.5 ${
                             row.emphasize
-                                ? 'rounded-md bg-[var(--color-norwegian-50)] dark:bg-[var(--color-norwegian-800)] px-2'
+                                ? 'rounded-md bg-surface-muted px-2'
                                 : ''
                         }`}
                     >
-                        <dt className="text-xs uppercase tracking-wide text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)]">
+                        <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                             {row.label}
                         </dt>
                         <dd
@@ -145,16 +144,16 @@ function Scoreboard({ analytics }: { analytics: PublicBetAnalytics }) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <ScoreboardColumn
                     label="Intuition"
-                    accent="text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-400)]"
+                    accent="text-chart-2"
                     metrics={analytics.bySource.INTUITION}
                 />
                 <ScoreboardColumn
                     label="AI-assisted"
-                    accent="text-[var(--color-fjord-600)] dark:text-[var(--color-fjord-500)]"
+                    accent="text-chart-1"
                     metrics={analytics.bySource.AI_ASSISTED}
                 />
             </div>
-            <p className="mt-3 text-xs text-[var(--color-norwegian-500)]">
+            <p className="mt-3 text-xs text-muted-foreground">
                 {analytics.overall.count} picks · {analytics.overall.pending}{' '}
                 pending · {analytics.overall.settled} settled
             </p>
@@ -268,9 +267,9 @@ export default function PublicBets({ bets, analytics }: Props) {
 
     return (
         <section>
-            <p className="mb-6 text-sm text-[var(--color-norwegian-700)] dark:text-[var(--color-white)]">
-                An experiment pitting my gut picks against AI-assisted ones —
-                stakes hidden; here&rsquo;s the public scoreboard.
+            <p className="mb-6 text-sm text-muted-foreground">
+                An experiment pitting my gut picks against AI-assisted ones,
+                with stakes hidden. Here&rsquo;s the public scoreboard.
             </p>
 
             {analytics ? <Scoreboard analytics={analytics} /> : null}
@@ -279,12 +278,13 @@ export default function PublicBets({ bets, analytics }: Props) {
                 <Table
                     data={bets}
                     columns={columns}
-                    className="overflow-x-auto rounded-lg border border-[var(--tw-prose-td-borders)] dark:border-[var(--tw-prose-invert-td-borders)] bg-[var(--background)] shadow-sm ring-1 ring-[var(--tw-prose-td-borders)]"
                     caption="Public bet picks"
+                    // Same pointer as the catalog tables, for a consistent feel.
+                    rowClassName="cursor-pointer"
                 />
             ) : (
-                <p className="text-sm text-[var(--color-norwegian-700)] dark:text-[var(--color-white)]">
-                    No picks to show just yet — check back soon.
+                <p className="text-sm text-muted-foreground">
+                    No picks to show just yet. Check back soon.
                 </p>
             )}
         </section>

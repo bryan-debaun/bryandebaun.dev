@@ -13,8 +13,8 @@ describe('formatDate', () => {
     });
 
     it('returns dash for falsy or invalid values', () => {
-        expect(formatDate('')).toBe('—');
-        expect(formatDate(undefined)).toBe('—');
-        expect(formatDate('not a date')).toBe('—');
+        expect(formatDate('')).toBe('–');
+        expect(formatDate(undefined)).toBe('–');
+        expect(formatDate('not a date')).toBe('–');
     });
 });

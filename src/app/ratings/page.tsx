@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { listBooks } from '@/lib/catalog/server';
 
 export const metadata: Metadata = {
-    title: 'My Ratings — Bryan DeBaun',
+    title: 'My Ratings | Bryan DeBaun',
     description:
         'Bryan DeBaun’s personal book ratings and short reviews from his reading library.',
 };
@@ -18,7 +18,7 @@ export default async function Page() {
     const booksWithRatings = books.filter((b) => typeof b.rating === 'number');
 
     return (
-        <div className="prose prose-norwegian dark:prose-invert max-w-none">
+        <div className="prose max-w-none">
             <h2>My Ratings</h2>
             {booksWithRatings.length === 0 ? (
                 <p>No ratings found.</p>
@@ -26,7 +26,7 @@ export default async function Page() {
                 <ul>
                     {booksWithRatings.map((b) => (
                         <li key={b.id}>
-                            {b.title} — {b.rating}
+                            {b.title}: {b.rating}
                             {b.review ? (
                                 <p className="ml-4 text-sm">{b.review}</p>
                             ) : null}

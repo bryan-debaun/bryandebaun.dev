@@ -22,8 +22,9 @@ export function isSlugConflictError(e: unknown): boolean {
  *
  * Takes `revalidatePath` as a parameter so this stays free of the
  * `next/cache` import (which can only run inside the server runtime), making it
- * trivially unit-testable. Always revalidates the index plus the article's
- * slug page(s); when a slug changes on update, both the old and new slugs are
+ * trivially unit-testable. Always revalidates the home page (its Now grid
+ * features the latest article) and the writing index, plus the article's slug
+ * page(s); when a slug changes on update, both the old and new slugs are
  * revalidated.
  */
 export function revalidateArticlePaths(
@@ -31,6 +32,7 @@ export function revalidateArticlePaths(
     slug: string,
     previousSlug?: string,
 ): void {
+    revalidatePath('/');
     revalidatePath('/writing');
     revalidatePath(`/writing/${slug}`);
     if (previousSlug && previousSlug !== slug) {

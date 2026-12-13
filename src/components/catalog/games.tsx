@@ -7,7 +7,14 @@ import type {
 } from '@bryandebaun/mcp-client';
 import CatalogTable, { type CatalogKind } from './CatalogTable';
 import { toRequestBody, type FieldSpec } from './CatalogForm';
-import { ratingColumn, statusColumn, textColumn, titleColumn } from './columns';
+import {
+    ratingColumn,
+    statusColumn,
+    statusDetail,
+    textColumn,
+    titleColumn,
+    wideOnly,
+} from './columns';
 import { catalogClient } from '@/lib/catalog/client';
 
 type GameUpdate = Omit<UpdateVideoGameRequest, 'id'>;
@@ -46,8 +53,11 @@ export const gameKind: CatalogKind<
     href,
     label: (g) => g.title,
     columns: [
-        titleColumn<VideoGame>('title', 'Title', href),
-        textColumn<VideoGame>('platform', 'Platform'),
+        titleColumn<VideoGame>('title', 'Title', href, (g) => [
+            g.platform,
+            statusDetail(g),
+        ]),
+        textColumn<VideoGame>('platform', 'Platform', wideOnly),
         ratingColumn<VideoGame>(),
         statusColumn<VideoGame>(),
     ],

@@ -167,10 +167,10 @@ export default function SuggestControl({
                     id={panelId}
                     role="group"
                     aria-label={`Writing assistant for ${label}`}
-                    className="mt-2 space-y-2 rounded border border-[var(--btn-accent)]/30 p-3 text-sm"
+                    className="mt-2 space-y-2 rounded border border-accent/30 p-3 text-sm"
                 >
                     {textareaRef ? (
-                        <p className="text-xs text-[var(--color-norwegian-500)] dark:text-[var(--color-norwegian-400)]">
+                        <p className="text-xs text-muted-foreground">
                             Select a passage first to work on just that part.
                         </p>
                     ) : null}
@@ -247,7 +247,7 @@ export default function SuggestControl({
                             </p>
                             <div
                                 data-testid="suggestion"
-                                className="mt-1 max-h-96 overflow-auto whitespace-pre-wrap rounded bg-[var(--btn-accent)]/5 p-2"
+                                className="mt-1 max-h-96 overflow-auto whitespace-pre-wrap rounded bg-accent-subtle/60 p-2"
                             >
                                 {suggestion}
                             </div>

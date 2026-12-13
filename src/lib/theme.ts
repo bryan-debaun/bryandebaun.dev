@@ -4,7 +4,10 @@
  * The precedence MUST stay identical between:
  *  - the blocking inline script in `src/app/layout.tsx` (runs before paint to
  *    avoid a flash of the wrong theme / FOUC), and
- *  - the runtime toggle in `src/components/DarkModeToggle.tsx`.
+ *  - this module's {@link resolveIsDark}, the tested statement of it.
+ *
+ * At runtime nothing re-derives the theme: the toggle (`useTheme` in
+ * `src/lib/use-theme.ts`) reads the class the script set on `<html>`.
  *
  * Precedence (highest first):
  *  1. localStorage `theme` === 'dark' | 'light' (explicit user choice)

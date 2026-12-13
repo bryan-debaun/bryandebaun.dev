@@ -99,7 +99,7 @@ export default function ContactForm() {
             setStatus('error');
         } catch {
             setFormError(
-                'Network error — please try again, or use the email link below.',
+                'Network error. Please try again, or use the email link below.',
             );
             setStatus('error');
         }
@@ -107,18 +107,15 @@ export default function ContactForm() {
 
     if (status === 'success') {
         return (
-            <div
-                className="rounded-md border border-[var(--color-norwegian-300)] p-4"
-                role="status"
-            >
+            <div className="rounded-md border border-border p-4" role="status">
                 <p className="font-semibold">
-                    Thanks — I&apos;ll get back to you.
+                    Thanks, I&apos;ll get back to you.
                 </p>
                 <p className="mt-2 text-sm">
                     Your message is on its way. Prefer email? Reach me at{' '}
                     <a
                         href={`mailto:${CONTACT_EMAIL}`}
-                        className="text-[var(--color-norwegian-700)] hover:underline"
+                        className="text-accent hover:underline"
                     >
                         {CONTACT_EMAIL}
                     </a>

@@ -11,23 +11,27 @@ import type {
 } from '@bryandebaun/mcp-client';
 import CatalogTable, { type CatalogKind } from './CatalogTable';
 import { initialValues, toRequestBody, type FieldSpec } from './CatalogForm';
-import { linkClass, ratingColumn, statusColumn, titleColumn } from './columns';
+import {
+    linkClass,
+    ratingColumn,
+    statusColumn,
+    statusDetail,
+    titleColumn,
+    wideOnly,
+} from './columns';
 import { catalogClient } from '@/lib/catalog/client';
 
 const href = (b: BookWithAuthors) => `/books/${b.id}`;
 
 const authorsColumn: ColumnDef<BookWithAuthors, unknown> = {
     id: 'authors',
-    header: 'Author(s)',
-    meta: {
-        headerClassName: 'w-1/3',
-        cellClassName: 'truncate max-w-[20rem] text-left md:text-center',
-    },
+    header: 'Author',
+    meta: wideOnly,
     cell: (info) => {
         const authors = info.row.original.authors;
         if (!authors?.length) return 'Unknown';
         return (
-            <div className="truncate max-w-[20rem] text-left md:text-center">
+            <div className="max-w-[20rem] truncate">
                 {authors.map((a, i) => (
                     <span key={a.id}>
                         {i > 0 ? ', ' : null}
@@ -100,7 +104,10 @@ export const bookKind: CatalogKind<
     href,
     label: (b) => b.title,
     columns: [
-        titleColumn<BookWithAuthors>('title', 'Title', href),
+        titleColumn<BookWithAuthors>('title', 'Title', href, (b) => [
+            b.authors?.map((a) => a.name).join(', '),
+            statusDetail(b),
+        ]),
         authorsColumn,
         ratingColumn<BookWithAuthors>(),
         statusColumn<BookWithAuthors>(),

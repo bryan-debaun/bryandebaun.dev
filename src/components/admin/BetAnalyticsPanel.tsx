@@ -45,9 +45,7 @@ function ComparisonRow({
     return (
         <div
             className={`grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-2 ${
-                emphasize
-                    ? 'rounded-md bg-[var(--color-norwegian-50)] dark:bg-[var(--color-norwegian-800)] px-3'
-                    : ''
+                emphasize ? 'rounded-md bg-surface-muted px-3' : ''
             }`}
         >
             {/* INTUITION side (right-aligned, bar grows leftward) */}
@@ -57,9 +55,9 @@ function ComparisonRow({
                 >
                     {format(intuition)}
                 </span>
-                <div className="hidden sm:block h-2 w-24 overflow-hidden rounded-full bg-[var(--color-norwegian-100)] dark:bg-[var(--color-norwegian-700)]">
+                <div className="hidden sm:block h-2 w-24 overflow-hidden rounded-full bg-surface-muted">
                     <div
-                        className="ml-auto h-full rounded-full bg-[var(--color-norwegian-500)]"
+                        className="ml-auto h-full rounded-full bg-chart-2"
                         style={{ width: `${intuitionWidth}%` }}
                     />
                 </div>
@@ -67,7 +65,7 @@ function ComparisonRow({
 
             {/* Metric label */}
             <div
-                className={`text-center text-xs uppercase tracking-wide text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)] ${
+                className={`text-center text-xs uppercase tracking-wide text-muted-foreground ${
                     emphasize ? 'font-semibold' : ''
                 }`}
             >
@@ -76,9 +74,9 @@ function ComparisonRow({
 
             {/* AI_ASSISTED side (left-aligned, bar grows rightward) */}
             <div className="flex items-center gap-2">
-                <div className="hidden sm:block h-2 w-24 overflow-hidden rounded-full bg-[var(--color-norwegian-100)] dark:bg-[var(--color-norwegian-700)]">
+                <div className="hidden sm:block h-2 w-24 overflow-hidden rounded-full bg-surface-muted">
                     <div
-                        className="h-full rounded-full bg-[var(--color-fjord-500)]"
+                        className="h-full rounded-full bg-chart-1"
                         style={{ width: `${aiWidth}%` }}
                     />
                 </div>
@@ -94,8 +92,8 @@ function ComparisonRow({
 
 function OverallStat({ label, value }: { label: string; value: string }) {
     return (
-        <div className="flex flex-col items-center rounded-md border border-[var(--tw-prose-td-borders)] bg-[var(--background)] px-3 py-2">
-            <span className="text-xs uppercase tracking-wide text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)]">
+        <div className="flex flex-col items-center rounded-md border border-border bg-surface px-3 py-2">
+            <span className="text-xs uppercase tracking-wide text-muted-foreground">
                 {label}
             </span>
             <span className="text-sm font-semibold tabular-nums">{value}</span>
@@ -118,7 +116,7 @@ export default function BetAnalyticsPanel({
 
     if (isLoading || !analytics) {
         return (
-            <p className="mb-4 text-sm text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)]">
+            <p className="mb-4 text-sm text-muted-foreground">
                 {isLoading ? 'Loading analytics…' : 'No analytics yet.'}
             </p>
         );
@@ -129,18 +127,14 @@ export default function BetAnalyticsPanel({
     const overall: BetMetrics = analytics.overall;
 
     return (
-        <div className="mb-8 rounded-lg border border-[var(--tw-prose-td-borders)] bg-[var(--background)] p-4 shadow-sm">
+        <div className="mb-8 rounded-lg border border-border bg-surface p-4 shadow-sm">
             <div className="mb-3 grid grid-cols-[1fr_auto_1fr] gap-3 text-center text-sm font-semibold">
-                <span className="text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-400)]">
-                    Intuition
-                </span>
-                <span className="text-[var(--color-norwegian-500)]">vs</span>
-                <span className="text-[var(--color-fjord-600)] dark:text-[var(--color-fjord-500)]">
-                    AI-assisted
-                </span>
+                <span className="text-chart-2">Intuition</span>
+                <span className="text-muted-foreground">vs</span>
+                <span className="text-chart-1">AI-assisted</span>
             </div>
 
-            <div className="divide-y divide-[var(--tw-prose-td-borders)]">
+            <div className="divide-y divide-border">
                 {/* CLV leads — the core experiment readout. */}
                 <ComparisonRow
                     label="CLV (avg)"
@@ -192,8 +186,8 @@ export default function BetAnalyticsPanel({
             </div>
 
             {/* Overall row */}
-            <div className="mt-4 border-t border-[var(--tw-prose-td-borders)] pt-4">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-norwegian-600)] dark:text-[var(--color-norwegian-300)]">
+            <div className="mt-4 border-t border-border pt-4">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Overall
                 </p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
@@ -217,7 +211,7 @@ export default function BetAnalyticsPanel({
                     <OverallStat label="Record" value={formatRecord(overall)} />
                     <OverallStat label="Count" value={String(overall.count)} />
                 </div>
-                <p className="mt-2 text-xs text-[var(--color-norwegian-500)]">
+                <p className="mt-2 text-xs text-muted-foreground">
                     Staked {formatCurrency(overall.staked)} · {overall.pending}{' '}
                     pending · {overall.settled} settled
                 </p>

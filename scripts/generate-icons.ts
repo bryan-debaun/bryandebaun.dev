@@ -1,74 +1,132 @@
 #!/usr/bin/env node
+/**
+ * Brand icon pipeline (#69). Everything the site ships of the wolf mark comes
+ * from one master, `brand/wolf.svg`, so the set is reproducible rather than
+ * hand-exported. Edit the master, then run `pnpm icons:generate` and commit
+ * the results.
+ *
+ * Outputs:
+ * - src/components/brand/wolf-paths.ts: the path data, for the inline mark;
+ * - src/app/icon.svg: the tab favicon, bare mark, light/dark aware;
+ * - src/app/favicon.ico: 16/32/48 fallback for browsers without SVG favicons;
+ * - src/app/apple-icon.png: 180px, opaque (iOS paints transparency black);
+ * - public/icons/icon-{192,512}.png: manifest icons, purpose "any";
+ * - public/icons/icon-maskable-512.png: manifest icon, purpose "maskable",
+ *   with the mark inside the 80% safe zone.
+ *
+ * The master holds two paths: `silhouette` (the outline) and `details` (the
+ * ear, eye and Ω). The details are cut out of the silhouette and filled with
+ * the brand cobalt: the two-tone treatment chosen in #69.
+ */
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import pngToIco from 'png-to-ico';
 import sharp from 'sharp';
-import path from 'path';
-import fs from 'fs';
 
-// Simple CLI parsing (supports --src value or --src=value)
-const argv = process.argv.slice(2);
+const ROOT = process.cwd();
+const MASTER = path.join(ROOT, 'brand/wolf.svg');
 
-function getArg(name: string, def?: string) {
-    const idx = argv.findIndex((a) => a === `--${name}` || a.startsWith(`--${name}=`));
-    if (idx === -1) return def;
-    const val = argv[idx].includes('=') ? argv[idx].split('=')[1] : argv[idx + 1];
-    return val || def;
+// Afterglow cobalt tokens (src/app/globals.css).
+const LIGHT = { ink: '#0b1026', detail: '#1f45d6', ground: '#f9faff' };
+const DARK = { ink: '#e9eeff', detail: '#7f9dff' };
+
+function attr(svg: string, id: string, name: string): string {
+    const tag = svg.match(new RegExp(`<path[^>]*id="${id}"[^>]*>`))?.[0];
+    const value = tag?.match(new RegExp(`\\s${name}="([^"]+)"`))?.[1];
+    if (!value) throw new Error(`brand/wolf.svg: no ${name} on #${id}`);
+    return value;
 }
 
-function hasFlag(name: string) {
-    return argv.includes(`--${name}`);
-}
+async function main() {
+    const master = await readFile(MASTER, 'utf8');
+    const viewBox = master.match(/viewBox="([^"]+)"/)?.[1];
+    if (!viewBox) throw new Error('brand/wolf.svg: no viewBox');
+    const [, , VW, VH] = viewBox.split(/\s+/).map(Number);
+    const SILHOUETTE = attr(master, 'silhouette', 'd');
+    const DETAILS = attr(master, 'details', 'd');
 
-if (argv.includes('--help') || argv.includes('-h')) {
-    console.log(`Usage: tsx scripts/generate-icons.ts [--src <path>] [--out <dir>] [--sizes <csv>] [--ico]
+    /** The mark's two paths: silhouette with the details knocked out, then the details. */
+    const mark = (ink: string, detail: string) =>
+        `<path fill="${ink}" fill-rule="evenodd" d="${SILHOUETTE} ${DETAILS}"/>` +
+        `<path fill="${detail}" d="${DETAILS}"/>`;
 
-Options:
-  --src     Source SVG/PNG (default: public/icons/wolf.svg)
-  --out     Output directory (default: public/icons)
-  --sizes   Comma separated list of sizes (default: 16,32,48,96,180,192,512)
-  --ico     (optional) Generate an .ico file (not implemented in this script)
-`);
-    process.exit(0);
-}
-
-const srcArg = getArg('src', 'public/icons/wolf.svg')!;
-const outArg = getArg('out', 'public/icons')!;
-const sizesArg = getArg('sizes', '16,32,48,96,180,192,512')!;
-const makeIco = hasFlag('ico');
-
-const src = path.resolve(process.cwd(), srcArg);
-const outDir = path.resolve(process.cwd(), outArg);
-const sizes = Array.from(new Set(sizesArg.split(',').map(s => parseInt(s, 10)).filter(Boolean))).sort((a, b) => a - b);
-
-if (!fs.existsSync(src)) {
-    console.error('Source not found:', src);
-    process.exit(1);
-}
-
-if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
-
-const nameOverride = getArg('name', undefined);
-const base = nameOverride || path.basename(src, path.extname(src));
-
-export async function generate() {
-    console.log('Generating icons for', src, '-> base name:', base);
-    await Promise.all(sizes.map(async (s) => {
-        const outPath = path.join(outDir, `${base}-${s}x${s}.png`);
-        await sharp(src, { density: 300 })
-            .resize(s, s, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-            .png({ compressionLevel: 9 })
-            .toFile(outPath);
-        console.log('Created', outPath);
-    }));
-
-    if (makeIco) {
-        console.warn('.ico generation requested but not implemented. You can use existing ico tools or add png-to-ico as needed.');
+    /** The mark centred in a square of side `size`, `inset` of its height. */
+    function placed(size: number, inset: number, ink: string, detail: string) {
+        const s = (size * inset) / VH;
+        const x = (size - VW * s) / 2;
+        const y = (size - VH * s) / 2;
+        return `<g transform="translate(${x.toFixed(3)} ${y.toFixed(3)}) scale(${s.toFixed(5)})">${mark(ink, detail)}</g>`;
     }
 
-    console.log('Done.');
+    /** An opaque square tile, optionally rounded, with the mark on it. */
+    function tile(size: number, inset: number, radius = 0) {
+        return (
+            `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
+            `<rect width="${size}" height="${size}" rx="${size * radius}" fill="${LIGHT.ground}"/>` +
+            placed(size, inset, LIGHT.ink, LIGHT.detail) +
+            `</svg>`
+        );
+    }
+
+    /** The bare mark on transparency, square canvas. */
+    function bare(size: number) {
+        return (
+            `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
+            placed(size, 1, LIGHT.ink, LIGHT.detail) +
+            `</svg>`
+        );
+    }
+
+    const png = (svg: string) =>
+        sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
+
+    async function write(rel: string, data: string | Buffer) {
+        const file = path.join(ROOT, rel);
+        await mkdir(path.dirname(file), { recursive: true });
+        await writeFile(file, data);
+        const kb = (Buffer.byteLength(data) / 1024).toFixed(1);
+        console.log(`  ${rel.padEnd(40)} ${kb} KB`);
+    }
+
+    console.log('icons:generate, from brand/wolf.svg');
+
+    // Inline mark for components.
+    await write(
+        'src/components/brand/wolf-paths.ts',
+        `// Generated by scripts/generate-icons.ts from brand/wolf.svg. Do not edit.\n\n` +
+            `export const WOLF_VIEWBOX = '${viewBox}';\n\n` +
+            `export const WOLF_SILHOUETTE =\n    '${SILHOUETTE}';\n\n` +
+            `export const WOLF_DETAILS =\n    '${DETAILS}';\n`,
+    );
+
+    // Tab favicon: bare mark, recoloured for dark browser chrome.
+    const pad = (VH - VW) / 2;
+    await write(
+        'src/app/icon.svg',
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} 0 ${VH} ${VH}">` +
+            `<style>.i{fill:${LIGHT.ink}}.d{fill:${LIGHT.detail}}` +
+            `@media (prefers-color-scheme:dark){.i{fill:${DARK.ink}}.d{fill:${DARK.detail}}}</style>` +
+            `<path class="i" fill-rule="evenodd" d="${SILHOUETTE} ${DETAILS}"/>` +
+            `<path class="d" d="${DETAILS}"/></svg>\n`,
+    );
+
+    await write(
+        'src/app/favicon.ico',
+        await pngToIco(await Promise.all([16, 32, 48].map((s) => png(bare(s))))),
+    );
+
+    // iOS rounds the corners itself, so the tile is full-bleed.
+    await write('src/app/apple-icon.png', await png(tile(180, 0.64)));
+
+    await write('public/icons/icon-192.png', await png(tile(192, 0.62, 0.22)));
+    await write('public/icons/icon-512.png', await png(tile(512, 0.62, 0.22)));
+    // Maskable: full-bleed, mark within the central 80% circle.
+    await write('public/icons/icon-maskable-512.png', await png(tile(512, 0.56)));
+
+    console.log('done.');
 }
 
-if (process.argv[1] && (process.argv[1].endsWith('generate-icons.ts') || process.argv[1].endsWith('generate-icons.js'))) {
-    generate().catch((err) => {
-        console.error(err);
-        process.exit(1);
-    });
-}
+main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+});

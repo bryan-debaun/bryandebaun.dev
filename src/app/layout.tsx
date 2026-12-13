@@ -1,73 +1,39 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Orbitron } from 'next/font/google';
-import Image from 'next/image';
+import { Geist, Geist_Mono } from 'next/font/google';
+import WolfMark from '../components/brand/WolfMark';
 import Header from '../components/Header';
 import Providers from '../components/Providers';
 import { themeInitScript } from '../lib/theme';
 import './globals.css';
 
-// Inter for body/UI and Orbitron for display/headings
-const inter = Inter({
-    variable: '--font-inter',
+// Geist for everything, Geist Mono for code and metadata (#69). The variables
+// feed Tailwind's --font-sans / --font-mono in globals.css.
+const geist = Geist({
+    variable: '--font-geist',
     subsets: ['latin'],
     display: 'swap',
 });
-const orbitron = Orbitron({
-    variable: '--font-orbitron',
+const geistMono = Geist_Mono({
+    variable: '--font-geist-mono',
     subsets: ['latin'],
-    weight: ['400', '700'],
     display: 'swap',
 });
 
 export const metadata: Metadata = {
-    title: 'Bryan DeBaun — Software Engineer',
+    title: 'Bryan DeBaun | Software Engineer',
     description: 'Personal portfolio and blog of Bryan DeBaun',
     metadataBase: new URL('https://bryandebaun.dev'),
-    icons: {
-        // Prefer the high-fidelity SVG favicon on modern browsers, then PNG/ICO
-        // fallbacks. Migrated here from the former (Pages-Router) src/app/head.tsx.
-        icon: [
-            {
-                url: '/icons/wolf-light.svg',
-                type: 'image/svg+xml',
-            },
-            { url: '/icons/wolf-32x32.png', sizes: '32x32', type: 'image/png' },
-            { url: '/icons/wolf-16x16.png', sizes: '16x16', type: 'image/png' },
-            { url: '/icons/wolf-96x96.png', sizes: '96x96', type: 'image/png' },
-            {
-                url: '/icons/wolf-192x192.png',
-                sizes: '192x192',
-                type: 'image/png',
-            },
-            { url: '/icons/wolf-light.ico' },
-        ],
-        apple: '/icons/wolf-180x180.png',
-        // Safari pinned-tab mask icon (migrated from src/app/head.tsx)
-        other: [
-            {
-                rel: 'mask-icon',
-                url: '/icons/wolf-light.svg',
-                color: '#00706d',
-            },
-        ],
-    },
-    manifest: '/icons/site.webmanifest',
+    // Icons and the web manifest come from the file conventions in this
+    // folder (icon.svg, favicon.ico, apple-icon.png, manifest.ts), all
+    // generated from brand/wolf.svg; the social card from opengraph-image.tsx.
     openGraph: {
-        title: 'Bryan DeBaun — Software Engineer',
+        title: 'Bryan DeBaun | Software Engineer',
         description: 'Personal portfolio for Bryan DeBaun',
-        images: [
-            {
-                url: '/icons/wolf-512x512.png',
-                width: 512,
-                height: 512,
-            },
-        ],
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'Bryan DeBaun — Software Engineer',
+        title: 'Bryan DeBaun | Software Engineer',
         description: 'Personal portfolio for Bryan DeBaun',
-        images: ['/icons/wolf-512x512.png'],
     },
 };
 
@@ -75,8 +41,8 @@ export const metadata: Metadata = {
 // Migrated from the former src/app/head.tsx <meta name="theme-color"> tags.
 export const viewport: Viewport = {
     themeColor: [
-        { media: '(prefers-color-scheme: light)', color: '#00b9b3' },
-        { media: '(prefers-color-scheme: dark)', color: '#19b3ac' },
+        { media: '(prefers-color-scheme: light)', color: '#f9faff' },
+        { media: '(prefers-color-scheme: dark)', color: '#04081a' },
     ],
 };
 
@@ -91,18 +57,18 @@ export default function RootLayout({
                 {/* Blocking, pre-paint theme script — sets the `dark`/`light`
                     class on <html> before first paint to avoid a flash of the
                     wrong theme (FOUC). Its precedence mirrors `resolveIsDark`
-                    in src/lib/theme.ts, which DarkModeToggle also uses. */}
+                    in src/lib/theme.ts; the toggle reads the class it sets. */}
                 <script
                     // biome-ignore lint/security/noDangerouslySetInnerHtml: required to run a synchronous, render-blocking theme script before hydration
                     dangerouslySetInnerHTML={{ __html: themeInitScript }}
                 />
             </head>
             <body
-                className={`${inter.variable} ${orbitron.variable} antialiased min-h-screen`}
+                className={`${geist.variable} ${geistMono.variable} min-h-screen`}
             >
                 <Providers>
                     <Header />
-                    <main className="mx-auto max-w-5xl px-6 pt-[var(--header-height)] pb-10">
+                    <main className="mx-auto max-w-5xl px-6 pt-10 pb-16">
                         {children}
                     </main>
                 </Providers>
@@ -115,14 +81,7 @@ export default function RootLayout({
                                     Bryan DeBaun
                                 </span>
                             </span>
-                            <Image
-                                src="/icons/wolf.svg"
-                                alt=""
-                                className="site-logo inline-block ml-0"
-                                width={24}
-                                height={24}
-                                priority
-                            />
+                            <WolfMark className="h-5 w-auto" />
                         </div>
                     </div>
                 </footer>

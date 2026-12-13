@@ -196,7 +196,7 @@ export default function PasskeyManager() {
             <h2 className="text-xl font-semibold mb-2">Passkeys</h2>
             <p className="mb-4 text-sm">
                 Passkeys let you sign in with your device&apos;s biometrics or
-                screen lock. They are an additional sign-in method — your
+                screen lock. They are an additional sign-in method; your
                 password and magic-link still work.
             </p>
             <div className="mb-4">
@@ -229,7 +229,7 @@ export default function PasskeyManager() {
                         <li
                             key={passkey.id}
                             data-testid={`passkey-item-${passkey.id}`}
-                            className="flex flex-wrap items-center justify-between gap-3 rounded border border-[var(--color-norwegian-200)] p-3"
+                            className="flex flex-wrap items-center justify-between gap-3 rounded border border-border p-3"
                         >
                             {editingId === passkey.id ? (
                                 <div className="flex flex-1 flex-wrap items-center gap-2">
