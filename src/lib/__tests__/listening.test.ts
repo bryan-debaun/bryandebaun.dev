@@ -17,6 +17,7 @@ describe('fetchListening', () => {
         expect(await fetchListening()).toEqual({
             nowPlaying: null,
             recent: [],
+            liked: [],
         });
     });
 

@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
-const api = { nowPlaying: vi.fn() };
+const api = { nowPlaying: vi.fn(), liked: vi.fn() };
 const request = vi.fn();
 vi.mock('@/lib/mcp', () => ({ createApi: () => ({ api, request }) }));
 
-import { getNowPlaying, getRecentTracks, STALE_AFTER_MS } from '../now-playing';
+import {
+    getLikedTracks,
+    getNowPlaying,
+    getRecentTracks,
+    STALE_AFTER_MS,
+} from '../now-playing';
 
 const NOW = Date.parse('2026-12-13T12:00:00Z');
 const at = (msAgo: number) => new Date(NOW - msAgo).toISOString();
@@ -136,5 +141,70 @@ describe('getRecentTracks', () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});
         request.mockResolvedValue({ data: '<html></html>' });
         await expect(getRecentTracks()).resolves.toEqual([]);
+    });
+});
+
+describe('getLikedTracks', () => {
+    const saved = (name: string, addedAt = '2026-12-10T09:00:00Z') => ({
+        added_at: addedAt,
+        track: {
+            id: name,
+            name,
+            artists: [{ name: 'A' }, { name: 'B' }],
+            album: { name: 'LP' },
+            duration_ms: 1,
+            popularity: 50,
+        },
+    });
+
+    it('asks for five and keeps only title, artists, album and when it was liked', async () => {
+        api.liked.mockResolvedValue({
+            data: { items: [saved('One')], total: 1, limit: 5, offset: 0 },
+        });
+        await expect(getLikedTracks()).resolves.toEqual([
+            {
+                title: 'One',
+                artists: ['A', 'B'],
+                album: 'LP',
+                likedAt: '2026-12-10T09:00:00Z',
+            },
+        ]);
+        expect(api.liked).toHaveBeenCalledWith({ limit: 5 });
+    });
+
+    it('drops malformed items and caps the list at the limit', async () => {
+        api.liked.mockResolvedValue({
+            data: {
+                items: [
+                    saved('Bad date', 'last week'),
+                    { added_at: '2026-12-10T09:00:00Z', track: null },
+                    {
+                        ...saved('No album'),
+                        track: { name: 'No album', artists: [] },
+                    },
+                    ...['1', '2', '3', '4', '5'].map((n) => saved(n)),
+                ],
+            },
+        });
+        const tracks = await getLikedTracks();
+        expect(tracks.map((t) => t.title)).toEqual([
+            'No album',
+            '1',
+            '2',
+            '3',
+            '4',
+        ]);
+        expect(tracks[0].album).toBeNull();
+    });
+
+    it('answers [] (and logs) when the read fails', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        api.liked.mockRejectedValue(
+            Object.assign(new Error('Bad Gateway'), {
+                response: { status: 502 },
+            }),
+        );
+        await expect(getLikedTracks()).resolves.toEqual([]);
+        expect(warn).toHaveBeenCalled();
     });
 });

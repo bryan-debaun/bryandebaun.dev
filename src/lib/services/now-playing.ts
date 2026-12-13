@@ -7,8 +7,9 @@ import { toUpstreamError, UpstreamError } from '@/lib/upstream-error';
 
 /**
  * What the site shows of Bryan's Spotify playback (#186): the current track,
- * or the last few when nothing is playing. Device, volume and anything older
- * never leave the server.
+ * or the last few when nothing is playing, or failing those the songs he
+ * liked most recently. Device, volume and anything older never leave the
+ * server.
  */
 export type NowPlaying = {
     title: string;
@@ -19,6 +20,11 @@ export type NowPlaying = {
 export type RecentTrack = NowPlaying & {
     /** ISO time the track was played. */
     playedAt: string;
+};
+
+export type LikedTrack = NowPlaying & {
+    /** ISO time the track was saved to Liked Songs. */
+    likedAt: string;
 };
 
 /** How many recent listens to show when nothing is playing. */
@@ -114,3 +120,56 @@ export async function getRecentTracks(
         return [];
     }
 }
+
+/**
+ * The songs most recently saved to Liked Songs, newest first, or `[]` when
+ * they can't be read. The last fallback, for when Spotify has no listening
+ * history to give (it often returns none), so best effort like
+ * {@link getRecentTracks}. Only title, artists, album and when it was liked
+ * are kept.
+ */
+export async function getLikedTracks(
+    limit: number = RECENT_LIMIT,
+): Promise<LikedTrack[]> {
+    try {
+        const page = unwrapApiResponse<{ items?: unknown }>(
+            await createApi().api.liked({ limit }),
+        );
+        const items = page?.items;
+        if (!Array.isArray(items)) throw new Error('unexpected response shape');
+        return items
+            .filter(isLikedItem)
+            .slice(0, limit)
+            .map(({ added_at, track }) => ({
+                title: track.name,
+                artists: track.artists.map((a) => a.name),
+                album: track.album?.name ?? null,
+                likedAt: added_at,
+            }));
+    } catch (e) {
+        logger.warn('liked tracks unavailable', toUpstreamError('liked', e));
+        return [];
+    }
+}
+
+type LikedItem = {
+    added_at: string;
+    track: {
+        name: string;
+        artists: { name: string }[];
+        album?: { name?: string } | null;
+    };
+};
+
+const isLikedItem = (v: unknown): v is LikedItem => {
+    const i = v as LikedItem;
+    return (
+        typeof i === 'object' &&
+        i !== null &&
+        typeof i.added_at === 'string' &&
+        !Number.isNaN(Date.parse(i.added_at)) &&
+        typeof i.track?.name === 'string' &&
+        Array.isArray(i.track.artists) &&
+        i.track.artists.every((a) => typeof a?.name === 'string')
+    );
+};

@@ -5,8 +5,9 @@ import { fetchListening, timeAgo } from '@/lib/listening';
 import s from './Home.module.css';
 
 /**
- * Spotify, as a Now-grid tile (#186). Renders nothing until there is a track
- * to show (still loading, Spotify unconfigured or down), and its row reflows.
+ * Spotify, as a Now-grid tile (#186): what's playing, else the last listen,
+ * else the latest liked song. Renders nothing until there is a track to show
+ * (still loading, Spotify unconfigured or down), and its row reflows.
  */
 export default function ListeningTile({ className = '' }) {
     const { data, dataUpdatedAt } = useQuery({
@@ -17,13 +18,27 @@ export default function ListeningTile({ className = '' }) {
     });
     const live = data?.nowPlaying ?? null;
     const last = data?.recent[0] ?? null;
-    const track = live ?? last;
+    const liked = data?.liked[0] ?? null;
+    const track = live ?? last ?? liked;
     if (!track) return null;
+
+    const label = live
+        ? 'Listening now'
+        : last
+          ? 'Last listened'
+          : 'Latest favorite';
+    const when = live
+        ? null
+        : last
+          ? timeAgo(last.playedAt, dataUpdatedAt)
+          : liked
+            ? `liked ${timeAgo(liked.likedAt, dataUpdatedAt)}`
+            : null;
 
     return (
         <div className={`card-glow ${s.reveal} flex flex-col p-5 ${className}`}>
             <span className={s.label}>
-                {live ? 'Listening now' : 'Last listened'}
+                {label}
                 {live ? (
                     <span
                         className="now-playing-eq text-accent"
@@ -39,9 +54,7 @@ export default function ListeningTile({ className = '' }) {
                 <p className="font-semibold leading-snug">{track.title}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                     {track.artists.join(', ')}
-                    {!live && last ? (
-                        <> · {timeAgo(last.playedAt, dataUpdatedAt)}</>
-                    ) : null}
+                    {when ? <> · {when}</> : null}
                 </p>
             </div>
         </div>
