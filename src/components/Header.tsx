@@ -7,6 +7,7 @@ import DarkModeToggle from './DarkModeToggle';
 import SectionNav from './SectionNav';
 import WolfMark from './brand/WolfMark';
 import { AuthContext } from '@/lib/auth';
+import { loginHref, registerHref } from '@/lib/return-to';
 
 const NAV = [
     { href: '/about', label: 'About' },
@@ -26,6 +27,8 @@ function AuthStatus() {
     const [busy, setBusy] = useState(false);
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const router = useRouter();
+    // Signing in from a page comes back to it (#196).
+    const pathname = usePathname();
 
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -67,10 +70,10 @@ function AuthStatus() {
     if (!isAuthenticated) {
         return (
             <div className="auth-status flex items-center gap-1">
-                <Link href="/login" className="site-nav-link">
+                <Link href={loginHref(pathname)} className="site-nav-link">
                     Sign in
                 </Link>
-                <Link href="/register" className="site-register">
+                <Link href={registerHref(pathname)} className="site-register">
                     Register
                 </Link>
             </div>

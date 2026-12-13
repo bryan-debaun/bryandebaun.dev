@@ -5,11 +5,14 @@ import {
     waitFor,
     cleanup,
 } from '@testing-library/react';
-import RegisterPage from '@/app/register/page';
-import LoginPage from '@/app/login/page';
+import RegisterPage from '@/app/register/RegisterForm';
+import LoginPage from '@/app/login/LoginForm';
+import LoginRoute from '@/app/login/page';
+import RegisterRoute from '@/app/register/page';
 import ForgotPasswordPage from '@/app/forgot-password/page';
 import { describe, it, expect, vi } from 'vitest';
 import { AuthContext } from '@/lib/auth';
+import type React from 'react';
 
 const pushMock = vi.fn();
 // Mock Next app router hook used in pages
@@ -156,5 +159,82 @@ describe('Auth pages', () => {
         await waitFor(() => expect(mockRefresh).toHaveBeenCalled());
         await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/'));
         fetchSpy.mockRestore();
+    });
+
+    describe('coming back after signing in (#196)', () => {
+        async function signIn(ui: React.ReactElement) {
+            pushMock.mockClear();
+            const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({}),
+            } as any);
+            render(
+                <AuthContext.Provider
+                    value={{
+                        user: null,
+                        refresh: async () => {},
+                        logout: async () => {},
+                        isAuthenticated: false,
+                    }}
+                >
+                    {ui}
+                </AuthContext.Provider>,
+            );
+            fireEvent.change(screen.getByTestId('login-email'), {
+                target: { value: 'me@example.com' },
+            });
+            fireEvent.change(screen.getByTestId('login-password'), {
+                target: { value: 'password123' },
+            });
+            fireEvent.click(screen.getByTestId('login-submit'));
+            await waitFor(() => expect(pushMock).toHaveBeenCalled());
+            fetchSpy.mockRestore();
+            return pushMock.mock.calls[0][0];
+        }
+
+        it('returns to the page named in ?next=', async () => {
+            const ui = await LoginRoute({
+                searchParams: Promise.resolve({ next: '/media?tab=games' }),
+            });
+            expect(await signIn(ui)).toBe('/media?tab=games');
+        });
+
+        it('goes home instead of to another site', async () => {
+            const ui = await LoginRoute({
+                searchParams: Promise.resolve({ next: '//evil.example/x' }),
+            });
+            expect(await signIn(ui)).toBe('/');
+        });
+
+        it('goes home when there is no ?next=', async () => {
+            expect(await signIn(await LoginRoute())).toBe('/');
+        });
+
+        it('register sends on to sign-in, still carrying ?next=', async () => {
+            pushMock.mockClear();
+            const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({}),
+            } as any);
+            render(
+                await RegisterRoute({
+                    searchParams: Promise.resolve({ next: '/resume' }),
+                }),
+            );
+            fireEvent.change(screen.getByTestId('register-email'), {
+                target: { value: 'test@example.com' },
+            });
+            fireEvent.change(screen.getByTestId('register-password'), {
+                target: { value: 'password123' },
+            });
+            fireEvent.change(screen.getByTestId('register-confirm'), {
+                target: { value: 'password123' },
+            });
+            fireEvent.click(screen.getByTestId('register-submit'));
+            await waitFor(() =>
+                expect(pushMock).toHaveBeenCalledWith('/login?next=%2Fresume'),
+            );
+            fetchSpy.mockRestore();
+        });
     });
 });

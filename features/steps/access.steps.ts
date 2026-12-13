@@ -71,6 +71,18 @@ Then('they are redirected to {word}', async ({ exchange }, target: string) => {
     expect(new URL(location, response?.url()).pathname).toBe(target);
 });
 
+Then(
+    'they are redirected to {word} to come back to {word}',
+    async ({ exchange }, target: string, origin: string) => {
+        const response = exchange.response;
+        expect(response, 'a request was sent').toBeDefined();
+        expect([302, 303, 307, 308], 'a redirect status').toContain(response?.status());
+        const location = new URL(response?.headers().location ?? '', response?.url());
+        expect(location.pathname).toBe(target);
+        expect(location.searchParams.get('next')).toBe(origin);
+    },
+);
+
 Then('the caller is reported as an admin', async ({ exchange }) => {
     const body = await exchange.response?.json();
     expect(body?.user?.isAdmin).toBe(true);

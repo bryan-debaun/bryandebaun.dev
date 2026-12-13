@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export default async function AdminUsersPage() {
     // SECURITY: app_metadata-based guard (same secure logic as the API
     // `requireAdmin`). Redirects unauthenticated → /login, non-admin → /.
-    await requireAdminPage();
+    await requireAdminPage('/admin/users');
 
     return (
         <main className="p-6">

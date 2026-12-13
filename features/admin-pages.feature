@@ -1,7 +1,8 @@
 Feature: Admin pages render only for admins
   Every page under /admin calls requireAdminPage before it loads anything: an
-  anonymous visitor is redirected to /login and a signed-in non-admin to the
-  home page. The full résumé is different on purpose: it answers 404, not a
+  anonymous visitor is redirected to /login, carrying the page as ?next= so
+  signing in comes straight back to it (#196), and a signed-in non-admin to
+  the home page. The full résumé is different on purpose: it answers 404, not a
   redirect, so its existence isn't advertised (it also admits a one-off
   x-resume-token header, which these scenarios never send).
 
@@ -10,7 +11,7 @@ Feature: Admin pages render only for admins
 
   Scenario Outline: An anonymous visitor is sent to the login page
     When an anonymous caller opens <page>
-    Then they are redirected to /login
+    Then they are redirected to /login to come back to <page>
 
     Examples:
       | page                                   |

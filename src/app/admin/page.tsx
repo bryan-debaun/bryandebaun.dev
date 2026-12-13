@@ -1,5 +1,6 @@
 import AdminNav from '@/components/admin/AdminNav';
 import Tabs from '@/components/Tabs';
+import { firstParam } from '@/lib/return-to';
 import { BooksTable } from '@/components/catalog/books';
 import { CreatorsTable } from '@/components/catalog/creators';
 import { GamesTable } from '@/components/catalog/games';
@@ -15,11 +16,16 @@ import {
 export const dynamic = 'force-dynamic';
 
 /** The library admin: every catalog kind, one tab each (#170). */
-export default async function AdminPage() {
+export default async function AdminPage({
+    searchParams,
+}: {
+    searchParams?: Promise<{ tab?: string | string[] }>;
+} = {}) {
     // SECURITY: app_metadata-based guard inside requireAdminPage(). Redirects
     // non-admins. The role is NEVER read from the user-editable metadata bag,
     // which would be a privilege-escalation bug.
-    await requireAdminPage();
+    await requireAdminPage('/admin');
+    const tab = firstParam((await searchParams)?.tab);
 
     const [{ books }, { movies }, { videoGames }, { creators }] =
         await Promise.all([
@@ -35,6 +41,8 @@ export default async function AdminPage() {
             <AdminNav />
             <section aria-label="Library">
                 <Tabs
+                    selectedId={tab}
+                    param="tab"
                     tabs={[
                         {
                             id: 'books',

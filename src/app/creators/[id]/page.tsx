@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { mediaTrail } from '@/components/Breadcrumbs';
 import CatalogDetail from '@/components/catalog/CatalogDetail';
 import { getContentCreator } from '@/lib/catalog/server';
 import { parseId } from '@/lib/catalog/ids';
@@ -20,7 +21,7 @@ export default async function CreatorPage({
     return (
         <CatalogDetail
             title={creator.name}
-            backHref="/media"
+            trail={mediaTrail('creators', 'Creators')}
             description={creator.description}
             details={[
                 {

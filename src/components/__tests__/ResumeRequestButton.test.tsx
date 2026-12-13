@@ -40,7 +40,7 @@ describe('ResumeRequestButton', () => {
     it('shows a sign-in link when signed out', () => {
         renderWithAuth(false);
         const link = screen.getByRole('link', { name: /sign in to request/i });
-        expect(link).toHaveAttribute('href', '/login');
+        expect(link).toHaveAttribute('href', '/login?next=%2Fresume');
     });
 
     it('submits a request and shows a success message when signed in', async () => {

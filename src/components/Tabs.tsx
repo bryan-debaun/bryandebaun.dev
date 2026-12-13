@@ -10,19 +10,44 @@ type Tab = { id: string; label: string; panel: React.ReactNode };
  * it doesn't fit, rather than widening the page. Arrow keys, Home and End
  * move between tabs and select them (automatic activation: every panel is
  * already rendered, so switching is instant).
+ *
+ * With `param`, the selected tab lives in the URL (`?tab=movies`) so a reload,
+ * a shared link or coming Back to the page shows the same tab (#196). The
+ * first tab is the default and leaves the URL clean. Switching replaces the
+ * history entry rather than adding one: a tab is a view of the page, not a
+ * place, so Back still leaves the page.
  */
 export default function Tabs({
     tabs,
     defaultIndex = 0,
+    selectedId,
+    param,
 }: {
     tabs: Tab[];
     defaultIndex?: number;
+    /** The tab to start on, e.g. from the page's search params. */
+    selectedId?: string;
+    /** The search param that records the selected tab. */
+    param?: string;
 }) {
-    const [selected, setSelected] = React.useState(defaultIndex);
+    const start = tabs.findIndex((t) => t.id === selectedId);
+    const [selected, setSelected] = React.useState(
+        start === -1 ? defaultIndex : start,
+    );
     const btnRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
-    function select(idx: number) {
+    function choose(idx: number) {
         setSelected(idx);
+        if (!param) return;
+        const url = new URL(window.location.href);
+        if (idx === 0) url.searchParams.delete(param);
+        else url.searchParams.set(param, tabs[idx].id);
+        // Next's router picks up native history calls (useSearchParams stays in sync).
+        window.history.replaceState(null, '', url);
+    }
+
+    function select(idx: number) {
+        choose(idx);
         btnRefs.current[idx]?.focus();
     }
 
@@ -73,7 +98,7 @@ export default function Tabs({
                                     ? 'text-foreground after:opacity-100'
                                     : 'text-muted-foreground after:opacity-0 hover:text-foreground'
                             }`}
-                            onClick={() => setSelected(i)}
+                            onClick={() => choose(i)}
                             onKeyDown={(e) => onKeyDown(e, i)}
                         >
                             {t.label}

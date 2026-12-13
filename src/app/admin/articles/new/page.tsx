@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export default async function NewArticlePage() {
     // SECURITY: server-side admin guard — non-admins are redirected before any
     // editor UI is sent to the browser.
-    await requireAdminPage();
+    await requireAdminPage('/admin/articles/new');
 
     return (
         <main className="p-6">

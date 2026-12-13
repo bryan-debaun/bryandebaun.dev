@@ -103,14 +103,30 @@ describe('requireAdmin', () => {
 describe('requireAdminPage', () => {
     beforeEach(() => vi.clearAllMocks());
 
-    it('redirects to /login when no user is authenticated', async () => {
+    it('redirects to /login, coming back to the admin home, when no user is authenticated', async () => {
         (createClient as ReturnType<typeof vi.fn>).mockResolvedValue({
             auth: {
                 getUser: vi.fn().mockResolvedValue({ data: { user: null } }),
             },
         });
 
-        await expect(requireAdminPage()).rejects.toThrow('REDIRECT:/login');
+        await expect(requireAdminPage()).rejects.toThrow(
+            'REDIRECT:/login?next=%2Fadmin',
+        );
+    });
+
+    it('comes back to the guarded page after signing in (#196)', async () => {
+        (createClient as ReturnType<typeof vi.fn>).mockResolvedValue({
+            auth: {
+                getUser: vi.fn().mockResolvedValue({ data: { user: null } }),
+            },
+        });
+
+        await expect(
+            requireAdminPage('/admin/articles/hello/edit'),
+        ).rejects.toThrow(
+            'REDIRECT:/login?next=%2Fadmin%2Farticles%2Fhello%2Fedit',
+        );
     });
 
     it('redirects to / when the user is not an admin', async () => {
