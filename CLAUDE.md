@@ -1,0 +1,121 @@
+@AGENTS.md
+
+# CLAUDE.md
+
+Guidance for Claude Code in **bryandebaun.dev**: Bryan's personal site and
+library UI. Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, pnpm,
+deployed on Vercel. The `@AGENTS.md` import above is written by `next dev`: it
+says to read the bundled Next docs before relying on memory, because Next 16
+changed APIs.
+
+## Commands
+
+```bash
+pnpm dev                 # next dev (Turbopack)
+pnpm build               # scripts/build.ts: dev-deps check, then next build --turbopack
+pnpm exec tsc --noEmit   # typecheck (the build typechecks too)
+pnpm lint                # ESLint, the only linter
+pnpm format              # Biome, formatter only, src/ only
+pnpm format:check        # what CI runs
+pnpm test                # Vitest unit tests (jsdom)
+pnpm visual:test         # Playwright visual + a11y (tests/visual)
+pnpm test:integration    # Playwright integration + BDD; needs `pnpm build` first
+pnpm test:bdd            # the BDD project alone
+pnpm content:checks      # remark, cspell, link check, icon checks
+pnpm env:pull            # .env.local from Doppler (docs/secrets-doppler.md)
+```
+
+One test file: `pnpm exec vitest run path/to/file.test.ts`.
+
+## Where the data comes from
+
+Nothing about the library lives in this repo. Books, authors, movies, games,
+creators, articles, bets and the résumé all come from the **MCP server**
+(`bad-mcp.onrender.com`, the `mcp-server` repo) through
+`@bryandebaun/mcp-client`, the client that repo publishes to npm.
+
+- `createApi(userToken?)` in `src/lib/mcp.ts` is the only way to make a client.
+  Without a token it sends `MCP_API_KEY` (public reads). With a Supabase JWT it
+  sends the JWT and moves the key to `X-Mcp-Api-Key` (admin writes).
+- The client package is pinned exactly. Server API changes arrive as a
+  Dependabot bump of it; never hand-edit or vendor it. A stale untracked
+  `packages/mcp-client/` folder may exist locally: it is not used.
+- Browser code never calls the MCP server. Client components call this app's
+  routes: `/api/mcp/*` for public reads, `/api/admin/*` for writes.
+
+### The catalog layer (`src/lib/catalog`, `src/components/catalog`)
+
+Books, authors, movies, games and creators share one layer (#163, #170):
+
+| File | Role |
+| --- | --- |
+| `lib/catalog/server.ts` | Server reads (`listBooks`, `getMovie`, ...). `server-only`. Lists throw on failure or a malformed body; single reads return `null` on 404. |
+| `lib/catalog/routes.ts` | Route handler factories: `adminRoutes()` (guard, body/id checks, error mapping) and `publicListRoute` / `publicItemRoute`. |
+| `lib/catalog/client.ts` | Browser fetches to the routes above, for any kind. |
+| `lib/catalog/useCatalog.ts` | TanStack Query hook. Deletes are optimistic; create and update wait, then refetch. |
+| `components/catalog/CatalogTable.tsx`, `CatalogForm.tsx`, `CatalogDetail.tsx` | The generic table, create/edit dialog and detail layout. |
+| `components/catalog/{books,movies,games,creators}.tsx` | One `CatalogKind` config per kind: columns, form fields, request mapping. |
+
+Route files are one line each, `export const POST = bookRoutes.POST`. Keep
+that form: the BDD coverage test finds methods by matching
+`export const|function <METHOD>` in each route file.
+
+**Adding a kind:** reads in `server.ts`; an `adminRoutes()` entry in
+`routes.ts`; route files under `api/mcp/<kind>` and `api/admin/<kind>`; a kind
+file in `components/catalog`; a detail page and `error.tsx`; a tab on
+`/media` and `/admin`; and rows in `features/admin-guard.feature`.
+
+### Everything else
+
+Articles, bets, the résumé, résumé requests and users predate the catalog
+layer and use three folders: `src/lib/services` (server reads),
+`src/lib/repositories` (browser fetches to `/api/admin/*`) and
+`src/lib/hooks` (TanStack Query). Follow that shape when changing them; move
+one onto a factory only as its own change.
+
+### Failures are not empty lists (#164)
+
+- Server reads throw an `UpstreamError` (`src/lib/upstream-error.ts`), and each
+  data route has an `error.tsx` that renders `DataLoadError`. Never catch a
+  failure and render "nothing here yet".
+- Route handlers answer through `upstreamErrorResponse()`
+  (`src/lib/api-error.ts`): the upstream 4xx/5xx status, else 502, with an
+  `{ error }` body.
+- Prerendered pages wrap reads in `withBuildFallback()`
+  (`src/lib/build-phase.ts`), so a build without MCP access still succeeds.
+  Only use it on routes that revalidate.
+
+### Auth
+
+Supabase Auth. Admin routes call `requireAdmin()` and admin pages call
+`requireAdminPage()` (`src/lib/auth-guard.ts`), first thing. The admin role
+is read from `app_metadata`, never from the user-editable `user_metadata`.
+
+## Tests
+
+| Layer | Where | Notes |
+| --- | --- | --- |
+| Unit | `src/**/__tests__`, Vitest + Testing Library | Mock `@/lib/mcp` (`createApi`) and `server-only`, not the network. |
+| Visual + a11y | `tests/visual`, `scripts/a11y` | Baselines cover `/`, `/about` and `/philosophy`. The pages audited for a11y are listed in `scripts/a11y/pages.ts`. |
+| Integration | `tests/integration` | Runs against a production build and **writes to the live MCP server**, cleaning up after itself. Skips when the `E2E_*` secrets are absent. |
+| BDD | `features/*.feature`, playwright-bdd | Compiled into the integration config as the `bdd` project. `src/app/__tests__/bdd-coverage.test.ts` fails if an admin route or page has no row in the guard features. |
+
+`src/app/writing/__tests__/page.test.tsx` can time out under full-suite load
+and pass alone.
+
+## Lint and format
+
+ESLint (`eslint-config-next`, including the React Compiler hook rules) is the
+linter. Biome only formats, and only `src/`. The bulk reformat is listed in
+`.git-blame-ignore-revs`. Casting through `unknown` is a lint error
+(`no-restricted-syntax`) outside tests and scripts: narrow the value instead.
+
+TypeScript stays on 5.x until typescript-eslint and Next support TS 7 (#165).
+
+## CI
+
+Only `build` (`ci.yml`: build with its typecheck, unit tests, lint, format
+check) is required. The a11y/visual, Lighthouse, content and integration workflows are
+path-filtered, and a new push cancels a PR's superseded runs (integration
+queues instead). Dependabot runs get their own secrets: `MCP_API_KEY` must also
+exist under the repo's **Dependabot** secrets.

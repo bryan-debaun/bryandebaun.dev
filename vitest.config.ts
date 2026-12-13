@@ -17,6 +17,8 @@ export default defineConfig({
         exclude: [
             '**/node_modules/**',
             '**/dist/**',
+            // Agent worktrees are full copies of the repo.
+            '.claude/**',
             'tests/visual/**',
             'tests/integration/**',
             // The BDD features and their generated Playwright specs (#197).
