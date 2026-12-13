@@ -15,6 +15,7 @@ Feature: The admin API rejects everyone who is not an admin
 
     Examples:
       | method | path                                 |
+      | POST   | /api/admin/ai/bet                    |
       | POST   | /api/admin/ai/suggest                |
       | GET    | /api/admin/articles                  |
       | POST   | /api/admin/articles                  |
@@ -55,6 +56,7 @@ Feature: The admin API rejects everyone who is not an admin
 
     Examples:
       | method | path                                 |
+      | POST   | /api/admin/ai/bet                    |
       | POST   | /api/admin/ai/suggest                |
       | GET    | /api/admin/articles                  |
       | POST   | /api/admin/articles                  |

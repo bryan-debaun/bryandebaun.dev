@@ -11,8 +11,12 @@ import { logger } from '@/lib/logger';
  * - Anything else (a bad request is our bug, a network failure is theirs) → 502.
  *
  * The SDK already retries the retryable statuses, so these are final.
+ * `assistant` names the mode in the messages the admin sees.
  */
-export function aiErrorResponse(err: unknown): NextResponse {
+export function aiErrorResponse(
+    err: unknown,
+    assistant = 'writing assistant',
+): NextResponse {
     if (
         err instanceof Anthropic.CredentialsError ||
         err instanceof Anthropic.AuthenticationError
@@ -20,26 +24,26 @@ export function aiErrorResponse(err: unknown): NextResponse {
         logger.error('ai: not configured', err);
         return NextResponse.json(
             {
-                error: 'The writing assistant is not configured (ANTHROPIC_API_KEY).',
+                error: `The ${assistant} is not configured (ANTHROPIC_API_KEY).`,
             },
             { status: 503 },
         );
     }
     if (err instanceof Anthropic.RateLimitError) {
         return NextResponse.json(
-            { error: 'The writing assistant is busy. Try again in a minute.' },
+            { error: `The ${assistant} is busy. Try again in a minute.` },
             { status: 429 },
         );
     }
     if (err instanceof Anthropic.OverloadedError) {
         return NextResponse.json(
-            { error: 'The writing assistant is busy. Try again in a minute.' },
+            { error: `The ${assistant} is busy. Try again in a minute.` },
             { status: 503 },
         );
     }
     logger.error('ai: request failed', err);
     return NextResponse.json(
-        { error: 'The writing assistant is unavailable right now.' },
+        { error: `The ${assistant} is unavailable right now.` },
         { status: 502 },
     );
 }

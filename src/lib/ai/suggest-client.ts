@@ -1,4 +1,5 @@
 import { parseAiStreamEvent } from './events';
+import { errorMessageOf, ndjsonLines } from './ndjson';
 import type { SuggestRequest } from './prose';
 
 /** A suggestion that could not be produced; `message` is shown to the admin. */
@@ -27,41 +28,18 @@ export async function streamSuggestion(
     });
 
     if (!res.ok || !res.body) {
-        let message = `The assistant answered ${res.status}.`;
-        try {
-            const data: { error?: unknown } = await res.json();
-            if (typeof data.error === 'string') message = data.error;
-        } catch {
-            /* keep the status message */
-        }
-        throw new SuggestionError(message);
+        throw new SuggestionError(await errorMessageOf(res));
     }
 
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-
-    for (;;) {
-        const { done, value } = await reader.read();
-        buffer += decoder.decode(value, { stream: !done });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() ?? '';
-        if (done && buffer) lines.push(buffer);
-
-        for (const line of lines) {
-            if (!line.trim()) continue;
-            const event = parseAiStreamEvent(line);
-            if (!event) continue;
-            if (event.type === 'text') onText(event.text);
-            else if (event.type === 'error')
-                throw new SuggestionError(event.message);
-            else if (event.stopReason === 'refusal')
-                throw new SuggestionError(
-                    'The assistant declined this request.',
-                );
-            else return { stopReason: event.stopReason };
-        }
-        if (done) break;
+    for await (const line of ndjsonLines(res.body)) {
+        const event = parseAiStreamEvent(line);
+        if (!event) continue;
+        if (event.type === 'text') onText(event.text);
+        else if (event.type === 'error')
+            throw new SuggestionError(event.message);
+        else if (event.stopReason === 'refusal')
+            throw new SuggestionError('The assistant declined this request.');
+        else return { stopReason: event.stopReason };
     }
     throw new SuggestionError('The assistant stopped partway. Try again.');
 }

@@ -11,7 +11,9 @@ import {
 } from '@bryandebaun/mcp-client';
 import Table from '@/components/Table';
 import Select from '@/components/Select';
+import BetAssistant from '@/components/admin/BetAssistant';
 import BetForm from '@/components/admin/BetForm';
+import type { BetDraft } from '@/lib/ai/bet-proposal';
 import BetAnalyticsPanel from '@/components/admin/BetAnalyticsPanel';
 import { useAdminBets } from '@/lib/hooks/useAdminBets';
 import {
@@ -105,6 +107,9 @@ export default function BetsAdmin(_props: Props) {
     const [filters, setFilters] = useState<BetFilters>({});
     const [formOpen, setFormOpen] = useState(false);
     const [editing, setEditing] = useState<Bet | null>(null);
+    /** A bet assistant proposal being reviewed in the form (#104). */
+    const [draft, setDraft] = useState<BetDraft | null>(null);
+    const [assistantOpen, setAssistantOpen] = useState(false);
     const [actionError, setActionError] = useState<string | null>(null);
 
     const {
@@ -134,8 +139,11 @@ export default function BetsAdmin(_props: Props) {
         } else {
             await createMutation.mutateAsync(data);
         }
+        // A saved proposal is done with: close the assistant too.
+        if (draft) setAssistantOpen(false);
         setFormOpen(false);
         setEditing(null);
+        setDraft(null);
     };
 
     const handleSettle = (bet: Bet, status: SettleBetRequest['status']) => {
@@ -450,12 +458,21 @@ export default function BetsAdmin(_props: Props) {
                         onChange={(e) => setFilter('to', e.target.value)}
                     />
                 </div>
-                <div className="ml-auto flex items-end">
+                <div className="ml-auto flex items-end gap-2">
+                    <button
+                        type="button"
+                        className="btn btn--outline"
+                        aria-expanded={assistantOpen}
+                        onClick={() => setAssistantOpen((open) => !open)}
+                    >
+                        Ask the assistant
+                    </button>
                     <button
                         type="button"
                         className="btn btn--primary"
                         onClick={() => {
                             setEditing(null);
+                            setDraft(null);
                             setFormOpen(true);
                         }}
                     >
@@ -468,6 +485,17 @@ export default function BetsAdmin(_props: Props) {
                 <p role="alert" className="mb-4 text-sm text-red-600">
                     {actionError}
                 </p>
+            ) : null}
+
+            {assistantOpen ? (
+                <BetAssistant
+                    onUseDraft={(d) => {
+                        setEditing(null);
+                        setDraft(d);
+                        setFormOpen(true);
+                    }}
+                    onClose={() => setAssistantOpen(false)}
+                />
             ) : null}
 
             {/* Intuition-vs-AI analytics leads the page. */}
@@ -499,11 +527,12 @@ export default function BetsAdmin(_props: Props) {
             {formOpen ? (
                 <BetForm
                     mode={editing ? 'edit' : 'create'}
-                    initialValues={editing ?? undefined}
+                    initialValues={editing ?? draft ?? undefined}
                     onSubmit={handleCreate}
                     onCancel={() => {
                         setFormOpen(false);
                         setEditing(null);
+                        setDraft(null);
                     }}
                 />
             ) : null}
