@@ -110,9 +110,21 @@ foundation: one Anthropic client (`ANTHROPIC_API_KEY`, or an `ant auth login`
 profile locally), a streamed answer as NDJSON (`events.ts`), and API failures
 mapped to 503/429/502. A mode is a prompt builder on top: prose suggestions are
 `prose.ts` (request + validation, shared with the browser) and
-`prose-prompt.ts`. The bet assistant (#104) will be the second mode. Send only
-the field being edited, never private data such as the résumé's
-`privateContact`.
+`prose-prompt.ts`. Send only the field being edited, never private data such
+as the résumé's `privateContact`.
+
+The bet assistant (#104, `POST /api/admin/ai/bet`, "Ask the assistant" on
+`/admin/bets`) is the second mode and the only one with tools. `bet-agent.ts`
+runs a manual tool loop: `bet-tools.ts` offers the MCP server's read-only odds
+routes (mcp-server#259) as strict Claude tools, called server-side with the
+gateway key, so no credential goes to Anthropic. The final answer is
+structured output (`bet-proposal.ts`, validated on both ends), because Opus 5.5
+can't be forced to call a tool. Guardrails: 8 tool rounds, then a soft token
+budget or a 240 s deadline, after which the next request sends `tool_choice:
+none` to make the model answer; 400k tokens processed is a hard stop. The
+proposal only prefills `BetForm` as an AI-assisted bet: nothing is saved
+without the admin submitting it. EV is computed from the estimated
+probability and the price, not taken from the model.
 
 ## Tests
 

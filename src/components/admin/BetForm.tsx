@@ -28,7 +28,8 @@ interface LegInput {
 
 type Props = {
     mode: 'create' | 'edit';
-    initialValues?: Bet;
+    /** A bet to edit, or a draft (e.g. the bet assistant's) to start from. */
+    initialValues?: Partial<Bet>;
     onSubmit: (data: CreateBetRequest) => Promise<void>;
     onCancel: () => void;
 };
