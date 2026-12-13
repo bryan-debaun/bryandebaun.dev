@@ -18,6 +18,14 @@ export type FieldSpec =
           label: string;
           required?: boolean;
       }
+    | {
+          /** One of a fixed set of values the server accepts. */
+          type: 'choice';
+          name: string;
+          label: string;
+          options: readonly string[];
+          required?: boolean;
+      }
     | { type: 'status' }
     | { type: 'rating' }
     | {
@@ -185,6 +193,49 @@ export default function CatalogForm({
     }
 
     function renderField(f: FieldSpec, index: number) {
+        if (f.type === 'choice') {
+            return (
+                <div key={f.name}>
+                    <p className="block text-sm font-medium mb-1">
+                        {f.label}
+                        {f.required ? (
+                            <>
+                                {' '}
+                                <span
+                                    className="text-red-500"
+                                    aria-hidden="true"
+                                >
+                                    *
+                                </span>
+                            </>
+                        ) : null}
+                    </p>
+                    <div
+                        className={groupClass}
+                        role="radiogroup"
+                        aria-label={`${noun} ${f.label.toLowerCase()}`}
+                    >
+                        {f.options.map((o, i) => (
+                            <button
+                                key={o}
+                                type="button"
+                                role="radio"
+                                aria-checked={values[f.name] === o}
+                                onClick={() => set(f.name, o)}
+                                className={segmentClass(
+                                    values[f.name] === o,
+                                    i === 0,
+                                    'flex-1 px-3 py-2',
+                                )}
+                            >
+                                {o}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
         if (f.type === 'status') {
             return (
                 <div key="status">

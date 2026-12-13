@@ -1,4 +1,3 @@
-import Stars from '@/components/Stars';
 import StatusBadge from '@/components/StatusBadge';
 import BackButton from '@/components/BackButton';
 import Link from 'next/link';
@@ -6,6 +5,7 @@ import { formatDate } from '@/lib/dates';
 import BookEnrich from '@/components/BookEnrich';
 import { notFound } from 'next/navigation';
 import { getBook } from '@/lib/catalog/server';
+import { RatingSection } from '@/components/catalog/CatalogDetail';
 
 export default async function BookPage({
     params,
@@ -151,37 +151,7 @@ export default async function BookPage({
                 </>
             )}
 
-            <section>
-                <h2 className="text-lg font-medium">My Rating</h2>
-                <div className="mt-2 text-center">
-                    {typeof book.rating === 'number' ? (
-                        <div className="p-3 rounded border border-[var(--tw-prose-td-borders)] text-center">
-                            <div className="flex flex-col sm:flex-row items-center sm:justify-center sm:gap-3">
-                                <div className="flex items-center gap-3">
-                                    <Stars value={book.rating} />
-                                    <div className="text-sm">
-                                        {book.rating} / 10
-                                    </div>
-                                </div>
-                                {book.ratedAt && (
-                                    <div className="text-xs text-gray-500 mt-2 sm:mt-0">
-                                        {formatDate(book.ratedAt)}
-                                    </div>
-                                )}
-                            </div>
-                            {book.review ? (
-                                <div className="mt-2 text-sm text-center">
-                                    {book.review}
-                                </div>
-                            ) : null}
-                        </div>
-                    ) : (
-                        <div className="text-sm text-gray-500">
-                            No rating yet
-                        </div>
-                    )}
-                </div>
-            </section>
+            <RatingSection item={book} />
         </main>
     );
 }

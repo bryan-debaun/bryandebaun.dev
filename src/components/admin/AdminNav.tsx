@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 /**
  * Admin section navigation rendered as a pill/tab bar at the top of each admin
- * page, so an admin can move between Books, Articles, Bets, and Users. The pill
+ * page, so an admin can move between the Library, Articles, Bets, and Users. The pill
  * matching the current route is highlighted (`aria-current="page"`).
  */
 const TABS: ReadonlyArray<{
@@ -13,7 +13,7 @@ const TABS: ReadonlyArray<{
     label: string;
     isActive: (pathname: string) => boolean;
 }> = [
-    { href: '/admin', label: 'Books', isActive: (p) => p === '/admin' },
+    { href: '/admin', label: 'Library', isActive: (p) => p === '/admin' },
     {
         href: '/admin/articles',
         label: 'Articles',
