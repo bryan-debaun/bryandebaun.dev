@@ -49,6 +49,7 @@
     }
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@bryandebaun/mcp-client": "1.4.0",
     "@radix-ui/react-select": "^2.4.3",
     "@supabase/ssr": "^0.12.7",

@@ -310,3 +310,22 @@ export function emptyProfileRow(): ProfileRow {
 export function emptyStringRow(): StringRow {
     return { id: makeId(), value: '' };
 }
+
+/**
+ * Highlights as one text block for the writing assistant, one per line, and
+ * back. Bullet characters the model adds anyway are dropped.
+ */
+export function highlightsToText(rows: StringRow[]): string {
+    return rows
+        .map((r) => r.value.trim())
+        .filter(Boolean)
+        .join('\n');
+}
+
+export function textToHighlights(text: string): StringRow[] {
+    return text
+        .split('\n')
+        .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())
+        .filter(Boolean)
+        .map((value) => ({ ...emptyStringRow(), value }));
+}

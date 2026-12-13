@@ -91,6 +91,18 @@ Supabase Auth. Admin routes call `requireAdmin()` and admin pages call
 `requireAdminPage()` (`src/lib/auth-guard.ts`), first thing. The admin role
 is read from `app_metadata`, never from the user-editable `user_metadata`.
 
+### Admin AI (`src/lib/ai`)
+
+The admin "Suggest" buttons (#188) call Claude through `POST /api/admin/ai/suggest`.
+`client.ts`, `stream.ts` and `errors.ts` are the shared, `server-only`
+foundation: one Anthropic client (`ANTHROPIC_API_KEY`, or an `ant auth login`
+profile locally), a streamed answer as NDJSON (`events.ts`), and API failures
+mapped to 503/429/502. A mode is a prompt builder on top: prose suggestions are
+`prose.ts` (request + validation, shared with the browser) and
+`prose-prompt.ts`. The bet assistant (#104) will be the second mode. Send only
+the field being edited, never private data such as the résumé's
+`privateContact`.
+
 ## Tests
 
 | Layer | Where | Notes |
