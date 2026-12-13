@@ -37,7 +37,13 @@ export default function NowGrid({ data }: { data: HomeData }) {
     const libraryTotal = library.books + library.movies + library.games;
 
     return (
-        <section aria-labelledby="now-heading" className="pb-8 md:pb-16">
+        // data-visual-ignore: the grid is live data, so the visual baseline for
+        // `/` covers the hero and chrome only (tests/visual hides it).
+        <section
+            aria-labelledby="now-heading"
+            className="pb-8 md:pb-16"
+            data-visual-ignore
+        >
             <h2 id="now-heading" className="sr-only">
                 What I&apos;m up to
             </h2>
