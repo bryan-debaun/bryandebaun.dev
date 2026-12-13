@@ -1,18 +1,21 @@
 import { NextResponse } from 'next/server';
 import { upstreamErrorResponse } from '@/lib/api-error';
-import { getNowPlaying } from '@/lib/services/now-playing';
+import { getNowPlaying, getRecentTracks } from '@/lib/services/now-playing';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * What's playing on Spotify, for the browser to poll (#186). The edge cache
- * absorbs the polling: every visitor sees the same answer, so one MCP read
- * per 15s serves them all.
+ * What's playing on Spotify, or what played last, for the browser to poll
+ * (#186). The edge cache absorbs the polling: every visitor sees the same
+ * answer, so one MCP read per 15s serves them all. History is only asked for
+ * when nothing is playing.
  */
 export async function GET() {
     try {
+        const nowPlaying = await getNowPlaying();
+        const recent = nowPlaying ? [] : await getRecentTracks();
         return NextResponse.json(
-            { nowPlaying: await getNowPlaying() },
+            { nowPlaying, recent },
             {
                 headers: {
                     'Cache-Control':

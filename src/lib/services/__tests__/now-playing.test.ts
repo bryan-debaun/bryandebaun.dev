@@ -2,9 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 const api = { nowPlaying: vi.fn() };
-vi.mock('@/lib/mcp', () => ({ createApi: () => ({ api }) }));
+const request = vi.fn();
+vi.mock('@/lib/mcp', () => ({ createApi: () => ({ api, request }) }));
 
-import { getNowPlaying, STALE_AFTER_MS } from '../now-playing';
+import { getNowPlaying, getRecentTracks, STALE_AFTER_MS } from '../now-playing';
 
 const NOW = Date.parse('2026-12-13T12:00:00Z');
 const at = (msAgo: number) => new Date(NOW - msAgo).toISOString();
@@ -29,6 +30,7 @@ const state = (over: Record<string, unknown> = {}) => ({
 
 afterEach(() => {
     vi.resetAllMocks();
+    vi.restoreAllMocks();
 });
 
 describe('getNowPlaying', () => {
@@ -66,5 +68,73 @@ describe('getNowPlaying', () => {
         await expect(getNowPlaying(NOW)).rejects.toMatchObject({
             name: 'UpstreamError',
         });
+    });
+});
+
+describe('getRecentTracks', () => {
+    const item = (title: string, playedAt = '2026-12-13T11:00:00Z') => ({
+        title,
+        artists: ['A'],
+        album: 'B',
+        playedAt,
+        context: { uri: 'spotify:playlist:secret' },
+    });
+
+    it('asks the server for five and keeps only the public fields', async () => {
+        request.mockResolvedValue({
+            data: { items: [item('One'), item('Two')] },
+        });
+        await expect(getRecentTracks()).resolves.toEqual([
+            {
+                title: 'One',
+                artists: ['A'],
+                album: 'B',
+                playedAt: '2026-12-13T11:00:00Z',
+            },
+            {
+                title: 'Two',
+                artists: ['A'],
+                album: 'B',
+                playedAt: '2026-12-13T11:00:00Z',
+            },
+        ]);
+        expect(request).toHaveBeenCalledWith(
+            expect.objectContaining({
+                path: '/api/spotify/recent',
+                query: { limit: 5 },
+                secure: true,
+            }),
+        );
+    });
+
+    it('drops malformed items and caps the list at the limit', async () => {
+        request.mockResolvedValue({
+            data: {
+                items: [
+                    item('Bad date', 'yesterday'),
+                    { title: 'No artists' },
+                    ...['1', '2', '3', '4', '5', '6'].map((n) => item(n)),
+                ],
+            },
+        });
+        const tracks = await getRecentTracks();
+        expect(tracks.map((t) => t.title)).toEqual(['1', '2', '3', '4', '5']);
+    });
+
+    it('answers [] (and logs) when the server cannot serve history yet', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        request.mockRejectedValue(
+            Object.assign(new Error('Not Found'), {
+                response: { status: 404 },
+            }),
+        );
+        await expect(getRecentTracks()).resolves.toEqual([]);
+        expect(warn).toHaveBeenCalled();
+    });
+
+    it('answers [] for a response of the wrong shape', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        request.mockResolvedValue({ data: '<html></html>' });
+        await expect(getRecentTracks()).resolves.toEqual([]);
     });
 });
