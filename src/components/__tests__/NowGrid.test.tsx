@@ -108,4 +108,26 @@ describe('NowGrid', () => {
             screen.getByText(/Boards of Canada · 12 minutes ago/),
         ).toBeTruthy();
     });
+
+    it('falls back to the latest liked song when there is no history', async () => {
+        renderGrid(empty, {
+            nowPlaying: null,
+            recent: [],
+            liked: [
+                {
+                    title: 'Dayvan Cowboy',
+                    artists: ['Boards of Canada'],
+                    album: null,
+                    likedAt: new Date(
+                        Date.now() - 3 * 24 * 3_600_000,
+                    ).toISOString(),
+                },
+            ],
+        });
+        expect(await screen.findByText('Dayvan Cowboy')).toBeTruthy();
+        expect(screen.getByText('Latest favorite')).toBeTruthy();
+        expect(
+            screen.getByText(/Boards of Canada · liked 3 days ago/),
+        ).toBeTruthy();
+    });
 });

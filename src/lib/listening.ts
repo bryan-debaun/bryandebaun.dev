@@ -1,4 +1,8 @@
-import type { NowPlaying, RecentTrack } from '@/lib/services/now-playing';
+import type {
+    LikedTrack,
+    NowPlaying,
+    RecentTrack,
+} from '@/lib/services/now-playing';
 
 /**
  * Client-side helpers for Bryan's Spotify listening (#186), read from the
@@ -8,6 +12,7 @@ import type { NowPlaying, RecentTrack } from '@/lib/services/now-playing';
 export type Listening = {
     nowPlaying: NowPlaying | null;
     recent: RecentTrack[];
+    liked: LikedTrack[];
 };
 
 export async function fetchListening(): Promise<Listening> {
@@ -17,6 +22,7 @@ export async function fetchListening(): Promise<Listening> {
     return {
         nowPlaying: body.nowPlaying ?? null,
         recent: Array.isArray(body.recent) ? body.recent : [],
+        liked: Array.isArray(body.liked) ? body.liked : [],
     };
 }
 
