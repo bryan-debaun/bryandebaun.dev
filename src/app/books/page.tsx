@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import BooksTable from '@/components/BooksTable';
+import { BooksTable } from '@/components/catalog/books';
 import { listBooks } from '@/lib/catalog/server';
 
 export const metadata: Metadata = {

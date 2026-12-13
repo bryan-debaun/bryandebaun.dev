@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import BooksTable from '@/components/BooksTable';
+import { BooksTable } from '@/components/catalog/books';
 import { listBooks } from '@/lib/catalog/server';
 import PublicBets from '@/components/PublicBets';
 import Tabs from '@/components/Tabs';
