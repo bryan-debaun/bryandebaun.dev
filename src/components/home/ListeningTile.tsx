@@ -51,7 +51,27 @@ export default function ListeningTile({ className = '' }) {
                 ) : null}
             </span>
             <div className="mt-3">
-                <p className="font-semibold leading-snug">{track.title}</p>
+                <p className="font-semibold leading-snug">
+                    {track.url ? (
+                        <a
+                            href={track.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="transition-colors hover:text-accent"
+                        >
+                            {track.title}
+                            <span
+                                aria-hidden="true"
+                                className="ml-1 text-xs text-muted-foreground"
+                            >
+                                ↗
+                            </span>
+                            <span className="sr-only"> (opens in Spotify)</span>
+                        </a>
+                    ) : (
+                        track.title
+                    )}
+                </p>
                 <p className="mt-1 text-sm text-muted-foreground">
                     {track.artists.join(', ')}
                     {when ? <> · {when}</> : null}

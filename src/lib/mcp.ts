@@ -1,5 +1,6 @@
 import { createMcpClient } from '@bryandebaun/mcp-client';
 import { logger } from '@/lib/logger';
+import { retryTransientReads } from '@/lib/mcp-retry';
 
 /**
  * Create an MCP API client for this site.
@@ -34,7 +35,7 @@ export function createApi(userToken?: string) {
         headers['X-Debug-MCP'] = process.env.DEBUG_MCP === '1' ? '1' : 'dev';
     }
 
-    return createMcpClient({
+    const client = createMcpClient({
         baseURL,
         apiKey,
         userToken,
@@ -43,4 +44,7 @@ export function createApi(userToken?: string) {
         userAgent: process.env.MCP_USER_AGENT || 'bryandebaun.dev',
         headers,
     });
+    // A dropped connection or gateway error on a read gets one more try.
+    retryTransientReads(client.instance);
+    return client;
 }
