@@ -109,6 +109,26 @@ describe('NowGrid', () => {
         ).toBeTruthy();
     });
 
+    it('links the track to Spotify in a new tab', async () => {
+        renderGrid(empty, {
+            nowPlaying: {
+                title: 'Teardrop',
+                artists: ['Massive Attack'],
+                album: 'Mezzanine',
+                url: 'https://open.spotify.com/track/67Hna13dNDkZvBpTXRIaOJ',
+            },
+            recent: [],
+        });
+        const link = await screen.findByRole('link', {
+            name: /Teardrop.*opens in Spotify/,
+        });
+        expect(link.getAttribute('href')).toBe(
+            'https://open.spotify.com/track/67Hna13dNDkZvBpTXRIaOJ',
+        );
+        expect(link.getAttribute('target')).toBe('_blank');
+        expect(link.getAttribute('rel')).toContain('noopener');
+    });
+
     it('falls back to the latest liked song when there is no history', async () => {
         renderGrid(empty, {
             nowPlaying: null,
@@ -125,6 +145,10 @@ describe('NowGrid', () => {
             ],
         });
         expect(await screen.findByText('Dayvan Cowboy')).toBeTruthy();
+        // No url: the title is plain text, not a link.
+        expect(
+            screen.queryByRole('link', { name: /Dayvan Cowboy/ }),
+        ).toBeNull();
         expect(screen.getByText('Latest favorite')).toBeTruthy();
         expect(
             screen.getByText(/Boards of Canada · liked 3 days ago/),

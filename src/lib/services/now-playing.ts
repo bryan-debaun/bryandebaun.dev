@@ -15,7 +15,19 @@ export type NowPlaying = {
     title: string;
     artists: string[];
     album: string | null;
+    /** The track on open.spotify.com, or `null` when it has no Spotify id (a local file). */
+    url: string | null;
 };
+
+/**
+ * A Spotify track's public page, from its id. Spotify ids are base62, so
+ * anything else is refused rather than put into a link.
+ */
+export function spotifyTrackUrl(id: unknown): string | null {
+    return typeof id === 'string' && /^[A-Za-z0-9]{1,64}$/.test(id)
+        ? `https://open.spotify.com/track/${id}`
+        : null;
+}
 
 export type RecentTrack = NowPlaying & {
     /** ISO time the track was played. */
@@ -68,12 +80,14 @@ export async function getNowPlaying(
     if (!state.is_playing || !state.track || !(age <= STALE_AFTER_MS)) {
         return null;
     }
-    const { title, artists, album } = state.track;
-    return { title, artists, album: album ?? null };
+    const { id, title, artists, album } = state.track;
+    return { title, artists, album: album ?? null, url: spotifyTrackUrl(id) };
 }
 
-const isRecentTrack = (v: unknown): v is RecentTrack => {
-    const t = v as RecentTrack;
+type RecentItem = Omit<RecentTrack, 'url'> & { id?: unknown };
+
+const isRecentTrack = (v: unknown): v is RecentItem => {
+    const t = v as RecentItem;
     return (
         typeof t === 'object' &&
         t !== null &&
@@ -109,10 +123,11 @@ export async function getRecentTracks(
         return items
             .filter(isRecentTrack)
             .slice(0, limit)
-            .map(({ title, artists, album, playedAt }) => ({
+            .map(({ id, title, artists, album, playedAt }) => ({
                 title,
                 artists,
                 album: album ?? null,
+                url: spotifyTrackUrl(id),
                 playedAt,
             }));
     } catch (e) {
@@ -144,6 +159,7 @@ export async function getLikedTracks(
                 title: track.name,
                 artists: track.artists.map((a) => a.name),
                 album: track.album?.name ?? null,
+                url: spotifyTrackUrl(track.id),
                 likedAt: added_at,
             }));
     } catch (e) {
@@ -155,6 +171,7 @@ export async function getLikedTracks(
 type LikedItem = {
     added_at: string;
     track: {
+        id?: unknown;
         name: string;
         artists: { name: string }[];
         album?: { name?: string } | null;

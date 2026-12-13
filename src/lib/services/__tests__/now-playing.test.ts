@@ -9,6 +9,7 @@ import {
     getLikedTracks,
     getNowPlaying,
     getRecentTracks,
+    spotifyTrackUrl,
     STALE_AFTER_MS,
 } from '../now-playing';
 
@@ -45,6 +46,7 @@ describe('getNowPlaying', () => {
             title: 'Teardrop',
             artists: ['Massive Attack'],
             album: 'Mezzanine',
+            url: 'https://open.spotify.com/track/t1',
         });
     });
 
@@ -87,19 +89,22 @@ describe('getRecentTracks', () => {
 
     it('asks the server for five and keeps only the public fields', async () => {
         request.mockResolvedValue({
-            data: { items: [item('One'), item('Two')] },
+            // A server before mcp-server#262 sends no id: no link, still shown.
+            data: { items: [{ ...item('One'), id: 'abc123' }, item('Two')] },
         });
         await expect(getRecentTracks()).resolves.toEqual([
             {
                 title: 'One',
                 artists: ['A'],
                 album: 'B',
+                url: 'https://open.spotify.com/track/abc123',
                 playedAt: '2026-12-13T11:00:00Z',
             },
             {
                 title: 'Two',
                 artists: ['A'],
                 album: 'B',
+                url: null,
                 playedAt: '2026-12-13T11:00:00Z',
             },
         ]);
@@ -166,6 +171,7 @@ describe('getLikedTracks', () => {
                 title: 'One',
                 artists: ['A', 'B'],
                 album: 'LP',
+                url: 'https://open.spotify.com/track/One',
                 likedAt: '2026-12-10T09:00:00Z',
             },
         ]);
@@ -206,5 +212,25 @@ describe('getLikedTracks', () => {
         );
         await expect(getLikedTracks()).resolves.toEqual([]);
         expect(warn).toHaveBeenCalled();
+    });
+});
+
+describe('spotifyTrackUrl', () => {
+    it('links a Spotify id', () => {
+        expect(spotifyTrackUrl('67Hna13dNDkZvBpTXRIaOJ')).toBe(
+            'https://open.spotify.com/track/67Hna13dNDkZvBpTXRIaOJ',
+        );
+    });
+
+    it.each([
+        null,
+        undefined,
+        '',
+        '../../evil',
+        'abc?x=1',
+        'javascript:alert(1)',
+        42,
+    ])('refuses %j', (id) => {
+        expect(spotifyTrackUrl(id)).toBeNull();
     });
 });
