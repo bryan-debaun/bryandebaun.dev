@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import BackButton from '@/components/BackButton';
+import Breadcrumbs, { type Crumb } from '@/components/Breadcrumbs';
 import Stars from '@/components/Stars';
 import StatusBadge from '@/components/StatusBadge';
 import { formatDate } from '@/lib/dates';
@@ -54,8 +54,8 @@ export function RatingSection({ item }: { item: Rated }) {
 
 type Props = {
     title: string;
-    /** Where Back goes when there is no history, e.g. `/media`. */
-    backHref: string;
+    /** The way back up, e.g. {@link mediaTrail}. */
+    trail: Crumb[];
     status?: string;
     description?: string;
     details: { label: string; value: ReactNode }[];
@@ -65,7 +65,7 @@ type Props = {
 
 export default function CatalogDetail({
     title,
-    backHref,
+    trail,
     status,
     description,
     details,
@@ -73,17 +73,8 @@ export default function CatalogDetail({
 }: Props) {
     return (
         <main className="p-6">
-            <div className="mb-4 grid grid-cols-1 md:grid-cols-3 items-center gap-4">
-                <div className="flex items-center">
-                    <BackButton fallbackHref={backHref} />
-                </div>
-                <div className="text-center">
-                    <h1 className="text-2xl font-semibold">{title}</h1>
-                </div>
-                <div className="flex justify-end">
-                    {/* reserved for page actions */}
-                </div>
-            </div>
+            <Breadcrumbs trail={trail} current={title} />
+            <h1 className="mb-4 text-center text-2xl font-semibold">{title}</h1>
 
             {status ? (
                 <div className="mb-4 flex items-center justify-center gap-3">

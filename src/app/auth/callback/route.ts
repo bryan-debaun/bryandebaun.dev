@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
+import { safeReturnTo } from '@/lib/return-to';
 
 /**
  * Auth callback handler for Supabase authentication flows
@@ -8,7 +9,9 @@ import { NextResponse } from 'next/server';
 export async function GET(request: Request) {
     const { searchParams, origin } = new URL(request.url);
     const code = searchParams.get('code');
-    const next = searchParams.get('next') ?? '/';
+    // Only a path on this site: an unchecked `next=//evil.example` would make
+    // this route an open redirect (#196).
+    const next = safeReturnTo(searchParams.get('next'));
     const error_description = searchParams.get('error_description');
 
     // If there's an error from Supabase, redirect to login with error

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import BackButton from '@/components/BackButton';
+import Breadcrumbs, { mediaTrail } from '@/components/Breadcrumbs';
 import { getAuthor } from '@/lib/catalog/server';
 
 export default async function AuthorPage({
@@ -18,19 +18,13 @@ export default async function AuthorPage({
 
     return (
         <main className="p-6">
-            <div className="mb-4 grid grid-cols-1 md:grid-cols-3 items-center gap-4">
-                <div className="flex items-center">
-                    <BackButton fallbackHref="/authors" />
-                </div>
-
-                <div className="text-center">
-                    <h1 className="text-2xl font-semibold">{author.name}</h1>
-                </div>
-
-                <div className="flex justify-end">
-                    {/* reserved for page actions */}
-                </div>
-            </div>
+            <Breadcrumbs
+                trail={mediaTrail('books', 'Books')}
+                current={author.name}
+            />
+            <h1 className="mb-4 text-center text-2xl font-semibold">
+                {author.name}
+            </h1>
 
             <div className="mb-4 text-sm text-muted-foreground">
                 {author.bio ?? 'No bio available'}

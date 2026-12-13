@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { loginHref } from '@/lib/return-to';
 
 /**
  * Read the RBAC role from a Supabase user's `app_metadata`.
@@ -80,19 +81,20 @@ export async function isCurrentUserAdmin(): Promise<boolean> {
  *     // ...render admin UI
  *   }
  *
- * Redirects unauthenticated callers to `/login` and authenticated-but-non-admin
+ * Redirects unauthenticated callers to `/login`, coming back to `returnTo` (the
+ * page being guarded) once they sign in (#196), and authenticated-but-non-admin
  * callers to `/`. Both throw Next's redirect signal, so code after the call only
  * runs for an authenticated admin. Returns the authenticated admin user so the
  * page can use it without re-fetching.
  */
-export async function requireAdminPage() {
+export async function requireAdminPage(returnTo = '/admin') {
     const supabase = await createClient();
     const {
         data: { user },
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect('/login');
+        redirect(loginHref(returnTo));
     }
 
     const role = roleFromAppMetadata(

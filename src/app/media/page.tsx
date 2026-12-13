@@ -14,6 +14,7 @@ import {
 import PublicBets from '@/components/PublicBets';
 import TabLoadError from '@/components/TabLoadError';
 import Tabs from '@/components/Tabs';
+import { firstParam } from '@/lib/return-to';
 import { logger } from '@/lib/logger';
 import {
     getPublicBetAnalytics,
@@ -61,7 +62,12 @@ function panel<T>(
     return loaded.value.length ? render(loaded.value) : <Empty what={what} />;
 }
 
-export default async function Page() {
+export default async function Page({
+    searchParams,
+}: {
+    searchParams?: Promise<{ tab?: string | string[] }>;
+} = {}) {
+    const tab = firstParam((await searchParams)?.tab);
     const [books, movies, games, creators, bets, betAnalytics] =
         await Promise.all([
             load(
@@ -145,7 +151,7 @@ export default async function Page() {
                 </p>
             </header>
 
-            <Tabs tabs={tabs} />
+            <Tabs tabs={tabs} selectedId={tab} param="tab" />
         </div>
     );
 }

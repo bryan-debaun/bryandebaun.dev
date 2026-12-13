@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { mediaTrail } from '@/components/Breadcrumbs';
 import CatalogDetail from '@/components/catalog/CatalogDetail';
 import { getVideoGame } from '@/lib/catalog/server';
 import { parseId } from '@/lib/catalog/ids';
@@ -17,7 +18,7 @@ export default async function GamePage({
     return (
         <CatalogDetail
             title={game.title}
-            backHref="/media"
+            trail={mediaTrail('games', 'Games')}
             status={game.status}
             description={game.description}
             details={[

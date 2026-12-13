@@ -1,8 +1,8 @@
 import { render, screen, cleanup } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { AuthContext, type AuthContextType } from '@/lib/auth';
-import LoginPage from '@/app/login/page';
-import RegisterPage from '@/app/register/page';
+import LoginPage from '@/app/login/LoginForm';
+import RegisterPage from '@/app/register/RegisterForm';
 
 // The passkey/social buttons construct a Supabase client; stub it so the pages
 // render without touching the network.

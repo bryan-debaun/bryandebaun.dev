@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import WolfMark from '../components/brand/WolfMark';
 import Header from '../components/Header';
+import NavigationTracker from '../components/NavigationTracker';
 import Providers from '../components/Providers';
 import { themeInitScript } from '../lib/theme';
 import './globals.css';
@@ -67,6 +68,7 @@ export default function RootLayout({
                 className={`${geist.variable} ${geistMono.variable} min-h-screen`}
             >
                 <Providers>
+                    <NavigationTracker />
                     <Header />
                     <main className="mx-auto max-w-5xl px-6 pt-10 pb-16">
                         {children}

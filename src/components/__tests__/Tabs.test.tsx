@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import Tabs from '../Tabs';
+import { afterEach } from 'vitest';
 
 const tabs = [
     { id: 'a', label: 'A', panel: <div>Panel A</div> },
@@ -53,5 +54,41 @@ describe('Tabs component', () => {
         expect(screen.getByRole('tablist').className).toContain(
             'overflow-x-auto',
         );
+    });
+
+    describe('with the selection in the URL (#196)', () => {
+        afterEach(() => window.history.replaceState(null, '', '/'));
+
+        it('starts on the tab the URL names', () => {
+            render(<Tabs tabs={tabs} selectedId="c" param="tab" />);
+            expect(tab('C')).toHaveAttribute('aria-selected', 'true');
+        });
+
+        it('starts on the default for a tab it does not have', () => {
+            render(<Tabs tabs={tabs} selectedId="zzz" param="tab" />);
+            expect(tab('A')).toHaveAttribute('aria-selected', 'true');
+        });
+
+        it('records the selection without adding history', () => {
+            window.history.replaceState(null, '', '/media?sort=title');
+            const before = window.history.length;
+            render(<Tabs tabs={tabs} param="tab" />);
+
+            fireEvent.click(tab('B'));
+            expect(window.location.search).toBe('?sort=title&tab=b');
+            fireEvent.keyDown(tab('B'), { key: 'End' });
+            expect(window.location.search).toBe('?sort=title&tab=c');
+            // The first tab is the default: it leaves the URL clean.
+            fireEvent.click(tab('A'));
+            expect(window.location.search).toBe('?sort=title');
+            expect(window.history.length).toBe(before);
+        });
+
+        it('leaves the URL alone without a param', () => {
+            window.history.replaceState(null, '', '/somewhere');
+            render(<Tabs tabs={tabs} />);
+            fireEvent.click(tab('B'));
+            expect(window.location.search).toBe('');
+        });
     });
 });

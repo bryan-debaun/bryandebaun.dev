@@ -14,9 +14,9 @@ export default async function EditArticlePage({
 }) {
     // SECURITY: server-side admin guard before loading the (possibly draft)
     // article — non-admins are redirected and never see draft content.
-    await requireAdminPage();
-
     const { slug } = await params;
+    await requireAdminPage(`/admin/articles/${encodeURIComponent(slug)}/edit`);
+
     const article = await getAdminArticleBySlug(slug);
     if (!article) {
         notFound();

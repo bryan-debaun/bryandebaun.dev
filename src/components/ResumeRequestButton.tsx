@@ -2,6 +2,7 @@
 
 import { useContext, useId, useState } from 'react';
 import { AuthContext } from '@/lib/auth';
+import { loginHref } from '@/lib/return-to';
 import {
     createResumeRequest,
     ResumeRequestError,
@@ -37,7 +38,7 @@ export default function ResumeRequestButton() {
     if (!isAuthenticated) {
         return (
             <div className="resume-actions flex flex-col items-center gap-1 !mt-4">
-                <a href="/login" className="btn btn--primary">
+                <a href={loginHref('/resume')} className="btn btn--primary">
                     Sign in to request the full résumé (PDF)
                 </a>
                 <span className="text-sm text-muted-foreground">
