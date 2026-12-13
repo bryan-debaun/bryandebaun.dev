@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { unstable_rethrow } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { BooksTable } from '@/components/catalog/books';
 import { CreatorsTable } from '@/components/catalog/creators';
 import { GamesTable } from '@/components/catalog/games';
@@ -10,7 +12,9 @@ import {
     listVideoGames,
 } from '@/lib/catalog/server';
 import PublicBets from '@/components/PublicBets';
+import TabLoadError from '@/components/TabLoadError';
 import Tabs from '@/components/Tabs';
+import { logger } from '@/lib/logger';
 import {
     getPublicBetAnalytics,
     listPublicBets,
@@ -32,64 +36,102 @@ function Empty({ what }: { what: string }) {
     );
 }
 
+type Loaded<T> = { ok: true; value: T } | { ok: false; error: unknown };
+
+/** Load one tab's data; a failure is kept, so only that tab shows it. */
+async function load<T>(source: string, p: Promise<T>): Promise<Loaded<T>> {
+    try {
+        return { ok: true, value: await p };
+    } catch (error) {
+        unstable_rethrow(error);
+        logger.warn(`media: ${source} unavailable; showing its tab's error`, {
+            error: error instanceof Error ? error.message : String(error),
+        });
+        return { ok: false, error };
+    }
+}
+
+/** A tab's panel: its error, its empty state, or the list itself. */
+function panel<T>(
+    loaded: Loaded<T[]>,
+    what: string,
+    render: (items: T[]) => ReactNode,
+): ReactNode {
+    if (!loaded.ok) return <TabLoadError what={what} />;
+    return loaded.value.length ? render(loaded.value) : <Empty what={what} />;
+}
+
 export default async function Page() {
-    const [
-        { books },
-        { movies },
-        { videoGames },
-        { creators },
-        bets,
-        betAnalytics,
-    ] = await Promise.all([
-        listBooks(),
-        listMovies(),
-        listVideoGames(),
-        listContentCreators(),
-        listPublicBets(),
-        getPublicBetAnalytics(),
-    ]);
+    const [books, movies, games, creators, bets, betAnalytics] =
+        await Promise.all([
+            load(
+                'books',
+                listBooks().then((r) => r.books),
+            ),
+            load(
+                'movies',
+                listMovies().then((r) => r.movies),
+            ),
+            load(
+                'games',
+                listVideoGames().then((r) => r.videoGames),
+            ),
+            load(
+                'creators',
+                listContentCreators().then((r) => r.creators),
+            ),
+            load('bets', listPublicBets()),
+            load('bet analytics', getPublicBetAnalytics()),
+        ]);
+
+    // Every source failed: the data service is down, not one list. The route's
+    // error boundary says so better than five tabs of the same message.
+    const failures = [books, movies, games, creators, bets].filter(
+        (l): l is { ok: false; error: unknown } => !l.ok,
+    );
+    if (failures.length === 5) throw failures[0].error;
 
     const tabs = [
         {
             id: 'books',
             label: 'Books',
-            panel: books.length ? (
-                <BooksTable books={books} />
-            ) : (
-                <Empty what="books" />
-            ),
+            panel: panel(books, 'books', (items) => (
+                <BooksTable books={items} />
+            )),
         },
         {
             id: 'movies',
             label: 'Movies',
-            panel: movies.length ? (
-                <MoviesTable movies={movies} />
-            ) : (
-                <Empty what="movies" />
-            ),
+            panel: panel(movies, 'movies', (items) => (
+                <MoviesTable movies={items} />
+            )),
         },
         {
             id: 'games',
             label: 'Games',
-            panel: videoGames.length ? (
-                <GamesTable games={videoGames} />
-            ) : (
-                <Empty what="games" />
-            ),
+            panel: panel(games, 'games', (items) => (
+                <GamesTable games={items} />
+            )),
         },
         {
             id: 'creators',
             label: 'Creators',
-            panel: creators.length ? (
-                <CreatorsTable creators={creators} />
-            ) : (
-                <Empty what="creators" />
-            ),
+            panel: panel(creators, 'creators', (items) => (
+                <CreatorsTable creators={items} />
+            )),
         },
         {
             id: 'bets',
             label: 'Bets',
-            panel: <PublicBets bets={bets} analytics={betAnalytics} />,
+            // The scoreboard is extra: without it the bets still show.
+            panel: bets.ok ? (
+                <PublicBets
+                    bets={bets.value}
+                    analytics={betAnalytics.ok ? betAnalytics.value : null}
+                />
+            ) : (
+                <TabLoadError what="bets" />
+            ),
         },
     ];
 
