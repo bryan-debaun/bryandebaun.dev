@@ -1,5 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { NextRequest } from 'next/server';
+
+vi.mock('server-only', () => ({}));
 
 // Default: admin allowed. Individual tests override with mockResolvedValueOnce.
 vi.mock('@/lib/auth-guard', () => ({
@@ -62,17 +64,9 @@ const forbidden = new Response(JSON.stringify({ error: 'Forbidden' }), {
     status: 403,
 });
 
-const ORIGINAL_ENV = { ...process.env };
-
 beforeEach(() => {
     vi.clearAllMocks();
     requireAdminMock.mockResolvedValue(null);
-    // Ensure the MCP "configured" guard passes by default.
-    process.env.MCP_API_KEY = 'test-key';
-});
-
-afterEach(() => {
-    process.env = { ...ORIGINAL_ENV };
 });
 
 describe('GET /api/admin/bets', () => {
@@ -92,13 +86,29 @@ describe('GET /api/admin/bets', () => {
         expect((res as Response).status).toBe(403);
     });
 
-    it('returns 503 when MCP is unconfigured', async () => {
-        delete process.env.MCP_API_KEY;
-        delete process.env.MCP_BASE_URL;
+    it('drops a negative or non-numeric limit/offset', async () => {
+        listBets.mockResolvedValue({ data: { bets: [] } });
         const route = await import('../route');
-        const req = new Request('http://localhost/api/admin/bets');
-        const res = await route.GET(req as unknown as NextRequest);
-        expect((res as Response).status).toBe(503);
+        const req = new Request(
+            'http://localhost/api/admin/bets?limit=-5&offset=abc',
+        );
+        await route.GET(req as unknown as NextRequest);
+        expect(listBets).toHaveBeenCalledWith(
+            expect.objectContaining({ limit: undefined, offset: undefined }),
+        );
+    });
+
+    it('rejects a body that is not a JSON object with 400', async () => {
+        const route = await import('../route');
+        for (const body of ['not json', '[1,2]', 'null']) {
+            const req = new Request('http://localhost/api/admin/bets', {
+                method: 'POST',
+                body,
+            });
+            const res = await route.POST(req as unknown as NextRequest);
+            expect((res as Response).status).toBe(400);
+        }
+        expect(createBet).not.toHaveBeenCalled();
     });
 
     it('lists bets and forwards supported filters', async () => {
@@ -219,13 +229,12 @@ describe('GET /api/admin/bets/analytics', () => {
         expect((res as Response).status).toBe(403);
     });
 
-    it('returns 503 when MCP unconfigured', async () => {
-        delete process.env.MCP_API_KEY;
-        delete process.env.MCP_BASE_URL;
+    it('returns 502 when the upstream call throws', async () => {
+        getAnalytics.mockRejectedValue(new Error('down'));
         const route = await import('../analytics/route');
         const req = new Request('http://localhost/api/admin/bets/analytics');
         const res = await route.GET(req as unknown as NextRequest);
-        expect((res as Response).status).toBe(503);
+        expect((res as Response).status).toBe(502);
     });
 });
 
@@ -263,6 +272,39 @@ describe('POST /api/admin/bets/[id]/settle', () => {
 });
 
 describe('PUT/DELETE /api/admin/bets/[id]', () => {
+    it('rejects an invalid id with 400 before calling upstream', async () => {
+        const route = await import('../[id]/route');
+        const settle = await import('../[id]/settle/route');
+        const put = new Request('http://localhost/api/admin/bets/abc', {
+            method: 'PUT',
+            body: JSON.stringify({ sport: 'NBA' }),
+        });
+        const del = new Request('http://localhost/api/admin/bets/0', {
+            method: 'DELETE',
+        });
+        const post = new Request('http://localhost/api/admin/bets/1.5/settle', {
+            method: 'POST',
+            body: JSON.stringify({ status: 'WON' }),
+        });
+        const results = [
+            await route.PUT(put as unknown as NextRequest, {
+                params: { id: 'abc' },
+            }),
+            await route.DELETE(del as unknown as NextRequest, {
+                params: { id: '0' },
+            }),
+            await settle.POST(post as unknown as NextRequest, {
+                params: { id: '1.5' },
+            }),
+        ];
+        expect(results.map((r) => (r as Response).status)).toEqual([
+            400, 400, 400,
+        ]);
+        expect(updateBet).not.toHaveBeenCalled();
+        expect(deleteBet).not.toHaveBeenCalled();
+        expect(settleBet).not.toHaveBeenCalled();
+    });
+
     it('updates a bet', async () => {
         updateBet.mockResolvedValue({ data: { id: 1, sport: 'NBA' } });
         const route = await import('../[id]/route');

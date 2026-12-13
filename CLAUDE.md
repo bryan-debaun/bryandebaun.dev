@@ -68,10 +68,21 @@ file in `components/catalog`; a detail page and `error.tsx`; a tab on
 ### Everything else
 
 Articles, bets, the résumé, résumé requests and users predate the catalog
-layer and use three folders: `src/lib/services` (server reads),
-`src/lib/repositories` (browser fetches to `/api/admin/*`) and
-`src/lib/hooks` (TanStack Query). Follow that shape when changing them; move
-one onto a factory only as its own change.
+layer. Each still has one path per direction (#163):
+
+- **Server:** a `server-only` module in `src/lib/services` is the only code
+  that calls the MCP client for that resource. Pages call it directly; the
+  `/api/admin/*` route handlers call it after `requireAdmin()` and stay thin
+  (guard, parse, call, map errors).
+- **Browser:** `src/lib/repositories` fetches the `/api/admin/*` routes, and
+  `src/lib/hooks` wraps those in TanStack Query.
+
+`adminApi()` and `readJsonObject()` (`src/lib/admin-api.ts`) are the shared
+pieces: a client acting as the signed-in admin (their JWT plus the gateway
+key), and a body parser that answers `null` for anything that isn't a JSON
+object (the route then answers 400). The catalog, articles and bets use
+them; the résumé and résumé-request services take the user's token as an
+argument instead, which is the same path written differently.
 
 ### Failures are not empty lists (#164)
 

@@ -1,19 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import type { UpdateArticleRequest } from '@bryandebaun/mcp-client';
-import { requireAdmin } from '@/lib/auth-guard';
-import { unwrapApiResponse } from '@/lib/api-response';
-import { createClient } from '@/lib/supabase/server';
+import { readJsonObject } from '@/lib/admin-api';
 import {
     isSlugConflictError,
     revalidateArticlePaths,
 } from '@/lib/admin-articles';
-
-import { createApi as _createApi } from '@/lib/mcp';
 import { upstreamErrorResponse } from '@/lib/api-error';
-export function createApi(token?: string) {
-    return _createApi(token);
-}
+import { requireAdmin } from '@/lib/auth-guard';
+import { deleteArticle, updateArticle } from '@/lib/services/admin-articles';
 
 type RouteContext = {
     params: { slug: string } | Promise<{ slug: string }>;
@@ -22,28 +17,26 @@ type RouteContext = {
 /**
  * PUT /api/admin/articles/[slug]
  *
- * Updates an article (title/body/summary/tags, `status` transitions such as
- * publish/unpublish, `publishedAt`, and `newSlug` renames). On success the
- * public writing paths are revalidated — both the old and the new slug when
- * a rename occurs — so publish/unpublish is reflected immediately.
+ * Updates an article: title, body, summary and tags, `status` changes
+ * (publish/unpublish), `publishedAt`, and `newSlug` renames. On success the
+ * public writing paths are revalidated, for both the old and new slug on a
+ * rename, so publishing shows up immediately.
  */
 export async function PUT(req: NextRequest, context: RouteContext) {
     const guard = await requireAdmin();
     if (guard) return guard;
 
-    const supabase = await createClient();
-    const {
-        data: { session },
-    } = await supabase.auth.getSession();
-    const params = await context.params;
-    const slug = params.slug;
-    const api = createApi(session?.access_token);
-
-    const payload = (await req.json()) as UpdateArticleRequest;
+    const { slug } = await context.params;
+    const payload = await readJsonObject<UpdateArticleRequest>(req);
+    if (!payload) {
+        return NextResponse.json(
+            { fieldErrors: { form: 'Invalid JSON body.' } },
+            { status: 400 },
+        );
+    }
 
     try {
-        const res = await api.api.updateArticle(slug, payload);
-        const updated = unwrapApiResponse(res);
+        const updated = await updateArticle(slug, payload);
         revalidateArticlePaths(revalidatePath, payload.newSlug ?? slug, slug);
         return NextResponse.json(updated);
     } catch (e) {
@@ -60,23 +53,16 @@ export async function PUT(req: NextRequest, context: RouteContext) {
 /**
  * DELETE /api/admin/articles/[slug]
  *
- * Deletes an article and revalidates the public writing paths so the
- * removed article disappears from the index and 404s on its slug page.
+ * Deletes an article and revalidates the public writing paths, so it leaves
+ * the index and its page 404s.
  */
 export async function DELETE(_req: NextRequest, context: RouteContext) {
     const guard = await requireAdmin();
     if (guard) return guard;
 
-    const supabase = await createClient();
-    const {
-        data: { session },
-    } = await supabase.auth.getSession();
-    const params = await context.params;
-    const slug = params.slug;
-    const api = createApi(session?.access_token);
-
+    const { slug } = await context.params;
     try {
-        await api.api.deleteArticle(slug);
+        await deleteArticle(slug);
         revalidateArticlePaths(revalidatePath, slug);
         return new NextResponse(null, { status: 204 });
     } catch (e) {

@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { NextRequest } from 'next/server';
 
+vi.mock('server-only', () => ({}));
+
 vi.mock('@/lib/auth-guard', () => ({
     requireAdmin: vi.fn().mockResolvedValue(null),
 }));

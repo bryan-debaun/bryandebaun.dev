@@ -276,3 +276,12 @@ export function comparisonBarWidth(
     if (max === 0) return 0;
     return Math.min(100, (Math.abs(v) / max) * 100);
 }
+
+/** Coerce a raw query value into a known enum member, or `undefined`. */
+export function asEnum<T extends Record<string, string>>(
+    enumObj: T,
+    value: string | null,
+): T[keyof T] | undefined {
+    if (!value) return undefined;
+    return Object.values(enumObj).find((v): v is T[keyof T] => v === value);
+}
