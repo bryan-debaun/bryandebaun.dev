@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import NowPlaying from '@/components/NowPlaying';
 import NowReading from '@/components/NowReading';
 import PhilosophyList from '@/components/PhilosophyList';
 import WorkPassions from '@/components/WorkPassions';
@@ -37,6 +38,8 @@ export default function About() {
             <WorkPassions />
 
             <NowReading />
+
+            <NowPlaying />
 
             <PhilosophyList />
 
