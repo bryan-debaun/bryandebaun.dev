@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UpstreamError } from '@/lib/upstream-error';
 
+vi.mock('server-only', () => ({}));
+const listAlbums = vi.fn();
+vi.mock('@/lib/catalog/server', () => ({ listAlbums: () => listAlbums() }));
+
 const getNowPlaying = vi.fn();
 const getRecentTracks = vi.fn();
 const getLikedTracks = vi.fn();
@@ -11,8 +15,10 @@ vi.mock('@/lib/services/now-playing', () => ({
 }));
 
 import { GET } from '../route';
+import { clearAlbumLinks } from '@/lib/services/album-links';
 
 afterEach(() => {
+    clearAlbumLinks();
     vi.resetAllMocks();
     vi.restoreAllMocks();
 });
@@ -24,7 +30,7 @@ describe('GET /api/now-playing', () => {
         const res = await GET();
         expect(res.status).toBe(200);
         expect(await res.json()).toEqual({
-            nowPlaying: track,
+            nowPlaying: { ...track, albumHref: null },
             recent: [],
             liked: [],
         });
@@ -47,7 +53,7 @@ describe('GET /api/now-playing', () => {
         getRecentTracks.mockResolvedValue(recent);
         expect(await (await GET()).json()).toEqual({
             nowPlaying: null,
-            recent,
+            recent: [{ ...recent[0], albumHref: null }],
             liked: [],
         });
         expect(getLikedTracks).not.toHaveBeenCalled();
@@ -68,7 +74,64 @@ describe('GET /api/now-playing', () => {
         expect(await (await GET()).json()).toEqual({
             nowPlaying: null,
             recent: [],
-            liked,
+            liked: [{ ...liked[0], albumHref: null }],
+        });
+    });
+
+    // #219: a track whose album is in the library links to its page.
+    const KID_A = '6GjwtEZcfenmOf6l18N7T7';
+    const playing = (albumId: string | null) => ({
+        title: 'Idioteque',
+        artists: ['Radiohead'],
+        album: 'Kid A',
+        url: null,
+        albumId,
+    });
+
+    it('links the album when the library has it, and never sends its Spotify id', async () => {
+        getNowPlaying.mockResolvedValue(playing(KID_A));
+        listAlbums.mockResolvedValue({
+            albums: [
+                { id: 7, title: 'Kid A', spotifyId: KID_A },
+                { id: 8, title: 'Amnesiac' },
+            ],
+        });
+        const body = await (await GET()).json();
+        expect(body.nowPlaying.albumHref).toBe('/albums/7');
+        expect(body.nowPlaying).not.toHaveProperty('albumId');
+    });
+
+    it('leaves an album the library lacks unlinked', async () => {
+        getNowPlaying.mockResolvedValue(playing('1DFixLWuPkv3KT3TnV35m3'));
+        listAlbums.mockResolvedValue({
+            albums: [{ id: 7, title: 'Kid A', spotifyId: KID_A }],
+        });
+        expect((await (await GET()).json()).nowPlaying.albumHref).toBeNull();
+    });
+
+    it('reads the library only for a track with an album id, then keeps it a while', async () => {
+        getNowPlaying.mockResolvedValue(playing(null));
+        await GET();
+        expect(listAlbums).not.toHaveBeenCalled();
+
+        getNowPlaying.mockResolvedValue(playing(KID_A));
+        listAlbums.mockResolvedValue({
+            albums: [{ id: 7, title: 'Kid A', spotifyId: KID_A }],
+        });
+        await GET();
+        await GET();
+        expect(listAlbums).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the track unlinked when the library cannot be read', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        getNowPlaying.mockResolvedValue(playing(KID_A));
+        listAlbums.mockRejectedValue(new Error('socket hang up'));
+        const res = await GET();
+        expect(res.status).toBe(200);
+        expect((await res.json()).nowPlaying).toMatchObject({
+            title: 'Idioteque',
+            albumHref: null,
         });
     });
 

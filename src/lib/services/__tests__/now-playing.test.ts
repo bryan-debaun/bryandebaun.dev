@@ -9,6 +9,7 @@ import {
     getLikedTracks,
     getNowPlaying,
     getRecentTracks,
+    spotifyAlbumId,
     spotifyTrackUrl,
     STALE_AFTER_MS,
 } from '../now-playing';
@@ -27,6 +28,7 @@ const state = (over: Record<string, unknown> = {}) => ({
             title: 'Teardrop',
             artists: ['Massive Attack'],
             album: 'Mezzanine',
+            albumId: '1DFixLWuPkv3KT3TnV35m3',
             duration_ms: 330_000,
         },
         device: { name: "Bryan's laptop", volume_percent: 40 },
@@ -47,6 +49,7 @@ describe('getNowPlaying', () => {
             artists: ['Massive Attack'],
             album: 'Mezzanine',
             url: 'https://open.spotify.com/track/t1',
+            albumId: '1DFixLWuPkv3KT3TnV35m3',
         });
     });
 
@@ -90,7 +93,16 @@ describe('getRecentTracks', () => {
     it('asks the server for five and keeps only the public fields', async () => {
         request.mockResolvedValue({
             // A server before mcp-server#262 sends no id: no link, still shown.
-            data: { items: [{ ...item('One'), id: 'abc123' }, item('Two')] },
+            data: {
+                items: [
+                    {
+                        ...item('One'),
+                        id: 'abc123',
+                        albumId: '1DFixLWuPkv3KT3TnV35m3',
+                    },
+                    item('Two'),
+                ],
+            },
         });
         await expect(getRecentTracks()).resolves.toEqual([
             {
@@ -98,6 +110,7 @@ describe('getRecentTracks', () => {
                 artists: ['A'],
                 album: 'B',
                 url: 'https://open.spotify.com/track/abc123',
+                albumId: '1DFixLWuPkv3KT3TnV35m3',
                 playedAt: '2026-12-13T11:00:00Z',
             },
             {
@@ -105,6 +118,7 @@ describe('getRecentTracks', () => {
                 artists: ['A'],
                 album: 'B',
                 url: null,
+                albumId: null,
                 playedAt: '2026-12-13T11:00:00Z',
             },
         ]);
@@ -156,7 +170,7 @@ describe('getLikedTracks', () => {
             id: name,
             name,
             artists: [{ name: 'A' }, { name: 'B' }],
-            album: { name: 'LP' },
+            album: { id: '1DFixLWuPkv3KT3TnV35m3', name: 'LP' },
             duration_ms: 1,
             popularity: 50,
         },
@@ -172,6 +186,7 @@ describe('getLikedTracks', () => {
                 artists: ['A', 'B'],
                 album: 'LP',
                 url: 'https://open.spotify.com/track/One',
+                albumId: '1DFixLWuPkv3KT3TnV35m3',
                 likedAt: '2026-12-10T09:00:00Z',
             },
         ]);
@@ -232,5 +247,24 @@ describe('spotifyTrackUrl', () => {
         42,
     ])('refuses %j', (id) => {
         expect(spotifyTrackUrl(id)).toBeNull();
+    });
+});
+
+describe('spotifyAlbumId (#219)', () => {
+    it('keeps an id exactly as Spotify sends it', () => {
+        expect(spotifyAlbumId('1DFixLWuPkv3KT3TnV35m3')).toBe(
+            '1DFixLWuPkv3KT3TnV35m3',
+        );
+    });
+
+    it.each([
+        null,
+        undefined,
+        '',
+        'short',
+        'spotify:album:1DFixLWuPkv3KT3TnV35m3',
+        42,
+    ])('drops %j', (id) => {
+        expect(spotifyAlbumId(id)).toBeNull();
     });
 });
