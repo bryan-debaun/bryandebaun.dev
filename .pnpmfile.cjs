@@ -11,10 +11,12 @@
 // range as an optional peer but loads no TypeScript itself, so it just drops it.
 const CLASSIC_TYPESCRIPT = 'npm:typescript@6.0.3';
 
+// pnpm also passes manifests without a name (e.g. when running a script).
 const needsClassicApi = (name) =>
-    name === 'typescript-eslint' ||
+    typeof name === 'string' &&
+    (name === 'typescript-eslint' ||
     name.startsWith('@typescript-eslint/') ||
-    name === 'ts-api-utils';
+        name === 'ts-api-utils');
 
 function readPackage(pkg) {
     if (pkg.name === 'eslint-config-next' && pkg.peerDependencies?.typescript) {
