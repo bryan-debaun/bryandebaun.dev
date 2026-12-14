@@ -70,7 +70,11 @@ const adminRoutes = filesNamed('src/app/api/admin', 'route.ts').flatMap(
 );
 
 const adminPages = filesNamed('src/app/admin', 'page.tsx').map((file) => {
-    const dir = path.posix.dirname(file).replace(/^src\/app/, '');
+    // Route groups like `(dashboard)` organise files without adding to the URL.
+    const dir = path.posix
+        .dirname(file)
+        .replace(/^src\/app/, '')
+        .replace(/\/\([^/]+\)/g, '');
     return { url: dir, pattern: routePattern(dir) };
 });
 
