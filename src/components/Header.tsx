@@ -15,6 +15,7 @@ const NAV = [
     { href: '/projects', label: 'Projects' },
     { href: '/media', label: 'Media' },
     { href: '/writing', label: 'Writing' },
+    { href: '/spotlight', label: 'Spotlight' },
 ];
 
 /** A section is current on its own page and on anything beneath it. */
