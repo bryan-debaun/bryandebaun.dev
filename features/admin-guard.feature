@@ -21,6 +21,15 @@ Feature: The admin API rejects everyone who is not an admin
       | POST   | /api/admin/articles                  |
       | DELETE | /api/admin/articles/e2e-guard-check  |
       | PUT    | /api/admin/articles/e2e-guard-check  |
+      | POST   | /api/admin/albums                    |
+      | DELETE | /api/admin/albums/1                  |
+      | PATCH  | /api/admin/albums/1                  |
+      | GET    | /api/admin/albums/lookup             |
+      | GET    | /api/admin/albums/suggest            |
+      | POST   | /api/admin/artists                   |
+      | DELETE | /api/admin/artists/1                 |
+      | PATCH  | /api/admin/artists/1                 |
+      | POST   | /api/admin/artists/1/reviews         |
       | POST   | /api/admin/authors                   |
       | GET    | /api/admin/bets                      |
       | POST   | /api/admin/bets                      |
@@ -72,6 +81,15 @@ Feature: The admin API rejects everyone who is not an admin
       | POST   | /api/admin/articles                  |
       | DELETE | /api/admin/articles/e2e-guard-check  |
       | PUT    | /api/admin/articles/e2e-guard-check  |
+      | POST   | /api/admin/albums                    |
+      | DELETE | /api/admin/albums/1                  |
+      | PATCH  | /api/admin/albums/1                  |
+      | GET    | /api/admin/albums/lookup             |
+      | GET    | /api/admin/albums/suggest            |
+      | POST   | /api/admin/artists                   |
+      | DELETE | /api/admin/artists/1                 |
+      | PATCH  | /api/admin/artists/1                 |
+      | POST   | /api/admin/artists/1/reviews         |
       | POST   | /api/admin/authors                   |
       | GET    | /api/admin/bets                      |
       | POST   | /api/admin/bets                      |

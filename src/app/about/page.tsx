@@ -110,8 +110,8 @@ export default function About() {
                     <Link href="/media" className={link}>
                         library
                     </Link>{' '}
-                    of the books, movies and games I get through, with short
-                    notes on each.
+                    of the books, movies, games and albums I get through, with
+                    short notes on each.
                 </p>
             </Row>
 

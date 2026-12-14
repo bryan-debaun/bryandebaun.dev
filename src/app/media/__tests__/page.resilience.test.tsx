@@ -11,6 +11,7 @@ const catalog = vi.hoisted(() => ({
     listBooks: vi.fn(),
     listMovies: vi.fn(),
     listVideoGames: vi.fn(),
+    listAlbums: vi.fn(),
     listContentCreators: vi.fn(),
     listSeries: vi.fn(),
 }));
@@ -31,6 +32,7 @@ beforeEach(() => {
     catalog.listBooks.mockResolvedValue({ books: [] });
     catalog.listMovies.mockResolvedValue({ movies: [] });
     catalog.listVideoGames.mockResolvedValue({ videoGames: [] });
+    catalog.listAlbums.mockResolvedValue({ albums: [] });
     catalog.listContentCreators.mockResolvedValue({ creators: [] });
     catalog.listSeries.mockResolvedValue({ series: [] });
     bets.listPublicBets.mockResolvedValue([]);
@@ -55,6 +57,16 @@ describe('Media page when a source fails', () => {
         expect(screen.getAllByRole('alert')).toHaveLength(1);
     });
 
+    it('keeps the other tabs when only the music fails (#205)', async () => {
+        catalog.listAlbums.mockImplementation(down);
+        render(await Page({ searchParams: Promise.resolve({ tab: 'music' }) }));
+        expect(
+            screen.getByText(/The music couldn.t be loaded just now/),
+        ).toBeTruthy();
+        expect(screen.getAllByRole('alert')).toHaveLength(1);
+        expect(screen.getByRole('tab', { name: 'Books' })).toBeTruthy();
+    });
+
     it('still shows the bets when only the scoreboard fails', async () => {
         bets.getPublicBetAnalytics.mockImplementation(down);
         render(await Page());
@@ -66,6 +78,7 @@ describe('Media page when a source fails', () => {
             catalog.listBooks,
             catalog.listMovies,
             catalog.listVideoGames,
+            catalog.listAlbums,
             catalog.listContentCreators,
             bets.listPublicBets,
         ]) {

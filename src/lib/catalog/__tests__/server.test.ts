@@ -16,10 +16,16 @@ const api = {
     getContentCreator: vi.fn(),
     listSeries: vi.fn(),
     getSeries: vi.fn(),
+    listAlbums: vi.fn(),
+    getAlbum: vi.fn(),
+    listArtists: vi.fn(),
+    getArtist: vi.fn(),
 };
 vi.mock('@/lib/mcp', () => ({ createApi: () => ({ api }) }));
 
 import {
+    getAlbum,
+    getArtist,
     getAuthor,
     getBook,
     getContentCreator,
@@ -29,6 +35,8 @@ import {
     LIST_PAGE,
     listSeries,
     seriesContext,
+    listAlbums,
+    listArtists,
     listAuthors,
     listBooks,
     listContentCreators,
@@ -140,6 +148,20 @@ describe.each([
         listFn: api.listContentCreators,
         getFn: api.getContentCreator,
     },
+    {
+        list: listAlbums,
+        get: getAlbum,
+        key: 'albums',
+        listFn: api.listAlbums,
+        getFn: api.getAlbum,
+    },
+    {
+        list: listArtists,
+        get: getArtist,
+        key: 'artists',
+        listFn: api.listArtists,
+        getFn: api.getArtist,
+    },
 ])('$key reads', ({ list, get, key, listFn, getFn }) => {
     it('returns the list response as sent', async () => {
         const body = { [key]: [{ id: 1 }], total: 1 };
@@ -157,6 +179,20 @@ describe.each([
         await expect(get(1)).resolves.toBeNull();
         getFn.mockRejectedValueOnce(upstream(500));
         await expect(get(1)).rejects.toMatchObject({ status: 500 });
+    });
+});
+
+describe('albums by artist (#205)', () => {
+    it('passes the artist filter with the page', async () => {
+        api.listAlbums.mockResolvedValue({
+            data: { albums: [{ id: 1 }], total: 1, count: 1 },
+        });
+        await listAlbums({ artistId: 4 });
+        expect(api.listAlbums).toHaveBeenCalledWith({
+            artistId: 4,
+            limit: LIST_PAGE,
+            offset: 0,
+        });
     });
 });
 

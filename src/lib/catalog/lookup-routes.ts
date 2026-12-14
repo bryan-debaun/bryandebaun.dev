@@ -108,3 +108,10 @@ export const gameLookups = lookupRoutes({
     suggest: (api, q) => api.api.suggestVideoGames({ q }),
     lookup: (api, igdbId) => api.api.lookupVideoGames({ igdbId }),
 });
+
+export const albumLookups = lookupRoutes({
+    noun: 'albums',
+    idParam: 'musicbrainzId',
+    suggest: (api, q) => api.api.suggestAlbums({ q }),
+    lookup: (api, musicbrainzId) => api.api.lookupAlbums({ musicbrainzId }),
+});
