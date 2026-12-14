@@ -144,6 +144,18 @@ describe('SeriesAdmin', () => {
         expect(within(card('Mistborn')).getByText('2 books')).toBeTruthy();
     });
 
+    it('renders valid HTML (no block inside a paragraph)', () => {
+        const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+        renderAdmin();
+        const nesting = errors.mock.calls.filter((args) =>
+            /cannot (be a descendant of|contain a nested)/.test(
+                String(args[0]),
+            ),
+        );
+        errors.mockRestore();
+        expect(nesting).toEqual([]);
+    });
+
     it("won't delete a series that still has entries", () => {
         series = [...series, aSeries({ id: 2, title: 'Empty' })];
         renderAdmin();

@@ -298,12 +298,12 @@ function SeriesCard({
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <h3 className="font-medium">{series.title}</h3>
-                    <p className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+                    <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
                         {count}
                         {series.rating != null ? (
                             <Stars value={series.rating} />
                         ) : null}
-                    </p>
+                    </div>
                 </div>
                 <div className="flex shrink-0 gap-2">
                     <button
