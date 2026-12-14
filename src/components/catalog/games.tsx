@@ -37,6 +37,7 @@ const fields: FieldSpec[] = [
     { type: 'date', name: 'releasedAt', label: 'Released' },
     { type: 'text', name: 'igdbId', label: 'IGDB ID' },
     { type: 'rating' },
+    { type: 'series' },
 ];
 
 export const gameKind: CatalogKind<
@@ -47,6 +48,7 @@ export const gameKind: CatalogKind<
     key: 'games',
     noun: 'Game',
     caption: 'Games list',
+    seriesKind: 'videogame',
     client: catalogClient<VideoGame, CreateVideoGameRequest, GameUpdate>({
         path: 'games',
         listKey: 'videoGames',

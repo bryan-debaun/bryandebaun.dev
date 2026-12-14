@@ -235,6 +235,9 @@ describe('BooksTable (admin)', () => {
                     title: 'The Dispossessed',
                     status: ItemStatus.NOT_STARTED,
                     rating: null,
+                    // Not in a series: an edit says so, as it does the rating.
+                    seriesId: null,
+                    seriesPosition: null,
                     authorIds: [42],
                 },
             },

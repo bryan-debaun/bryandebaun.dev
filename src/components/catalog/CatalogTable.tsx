@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { Series } from '@bryandebaun/mcp-client';
 import Table from '@/components/Table';
@@ -29,6 +30,7 @@ import {
     type Sort,
     type SortKey,
 } from '@/lib/catalog/library';
+import { seriesClient } from '@/lib/catalog/series';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import { useListParams } from '@/lib/catalog/useListParams';
 
@@ -43,6 +45,8 @@ export type CatalogKind<T extends LibraryEntry, C, U> = {
     noun: string;
     /** Screen-reader caption for the table. */
     caption: string;
+    /** The kind of series its entries go in; omit for kinds without series. */
+    seriesKind?: Series['kind'];
     client: CatalogClient<T, C, U>;
     href: (item: T) => string;
     /** The item's name, for labels: its title, or a creator's name. */
@@ -119,6 +123,32 @@ const btnDanger =
     'bg-gradient-to-b from-red-600 to-red-500 hover:from-red-500 hover:to-red-600';
 const btnNeutral = 'bg-primary hover:brightness-110';
 
+/** Series titles by id, for the admin's Series column. */
+const SeriesTitles = createContext<Map<number, string>>(new Map());
+
+function SeriesPlace({ item }: { item: LibraryEntry }) {
+    const titles = useContext(SeriesTitles);
+    const title = item.seriesId == null ? undefined : titles.get(item.seriesId);
+    if (!title) return '–';
+    return item.seriesPosition == null
+        ? title
+        : `${title} #${item.seriesPosition}`;
+}
+
+/** The admin's Series column: which series an entry is in, and where. */
+const seriesColumn = <T extends LibraryEntry>(): ColumnDef<
+    LibraryRow<T>,
+    unknown
+> => ({
+    id: 'series',
+    header: 'Series',
+    meta: { cellClassName: 'text-muted-foreground' },
+    cell: (info) => {
+        const row = info.row.original;
+        return row.type === 'entry' ? <SeriesPlace item={row.item} /> : null;
+    },
+});
+
 /** Which series are expanded, for the series rows' title cells. */
 const SeriesView = createContext<{
     isOpen: (seriesId: number) => boolean;
@@ -182,6 +212,24 @@ export default function CatalogTable<T extends LibraryEntry, C, U>({
     const noun = kind.noun.toLowerCase();
     const nouns = { one: noun, many: kind.key };
     const top = useRef<HTMLDivElement>(null);
+
+    // The admin's series stay live: one made on the Series tab is offered
+    // here without a reload. The public list uses the series it was given.
+    const liveSeries = useQuery({
+        queryKey: ['catalog', 'series'],
+        queryFn: () => seriesClient.list(),
+        initialData: isAdmin ? series : undefined,
+        staleTime: 60_000,
+        enabled: isAdmin && kind.seriesKind !== undefined,
+    });
+    const kindSeries = useMemo(
+        () => (liveSeries.data ?? []).filter((s) => s.kind === kind.seriesKind),
+        [liveSeries.data, kind.seriesKind],
+    );
+    const seriesTitles = useMemo(
+        () => new Map(kindSeries.map((s) => [s.id, s.title])),
+        [kindSeries],
+    );
 
     const keys = sortKeys(kind as CatalogKind<T, unknown, unknown>);
     const view = useListParams(keys);
@@ -277,7 +325,9 @@ export default function CatalogTable<T extends LibraryEntry, C, U>({
                 );
             },
         };
-        return [...columns, actions];
+        return kind.seriesKind
+            ? [...columns, seriesColumn<T>(), actions]
+            : [...columns, actions];
     }, [isAdmin, columns, kind, noun]);
 
     const close = () => setDialog({ mode: 'closed' });
@@ -302,87 +352,93 @@ export default function CatalogTable<T extends LibraryEntry, C, U>({
                 </p>
             ) : null}
 
-            <SeriesView.Provider
-                value={{
-                    isOpen: view.isOpen,
-                    toggle: view.toggleOpen,
-                    nouns,
-                }}
-            >
-                <div ref={top} className="scroll-mt-24">
-                    {rows.length > 1 ? (
-                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-sm text-muted-foreground">
-                                {catalog.items.length}{' '}
-                                {catalog.items.length === 1
-                                    ? nouns.one
-                                    : nouns.many}
-                            </p>
-                            <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                                Sort
-                                <select
-                                    className="rounded-md border border-border bg-surface py-1.5 pl-2.5 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                    value={formatSort(view.sort)}
-                                    onChange={(e) =>
-                                        view.setSort(
-                                            parseSort(
-                                                e.target.value,
-                                                keys,
-                                            ) as Sort,
-                                        )
-                                    }
-                                >
-                                    {sortOptions(
-                                        kind as CatalogKind<
-                                            T,
-                                            unknown,
-                                            unknown
-                                        >,
-                                    ).map((o) => (
-                                        <option key={o.value} value={o.value}>
-                                            {o.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-                        </div>
-                    ) : null}
+            <SeriesTitles.Provider value={seriesTitles}>
+                <SeriesView.Provider
+                    value={{
+                        isOpen: view.isOpen,
+                        toggle: view.toggleOpen,
+                        nouns,
+                    }}
+                >
+                    <div ref={top} className="scroll-mt-24">
+                        {rows.length > 1 ? (
+                            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-sm text-muted-foreground">
+                                    {catalog.items.length}{' '}
+                                    {catalog.items.length === 1
+                                        ? nouns.one
+                                        : nouns.many}
+                                </p>
+                                <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                                    Sort
+                                    <select
+                                        className="rounded-md border border-border bg-surface py-1.5 pl-2.5 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        value={formatSort(view.sort)}
+                                        onChange={(e) =>
+                                            view.setSort(
+                                                parseSort(
+                                                    e.target.value,
+                                                    keys,
+                                                ) as Sort,
+                                            )
+                                        }
+                                    >
+                                        {sortOptions(
+                                            kind as CatalogKind<
+                                                T,
+                                                unknown,
+                                                unknown
+                                            >,
+                                        ).map((o) => (
+                                            <option
+                                                key={o.value}
+                                                value={o.value}
+                                            >
+                                                {o.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                            </div>
+                        ) : null}
 
-                    <Table
-                        data={visible}
-                        columns={withActions}
-                        caption={
-                            pages > 1
-                                ? `${kind.caption}, page ${page} of ${pages}`
-                                : kind.caption
-                        }
-                        isRowLink={(row) => row.type === 'entry'}
-                        onRowClick={(row) => {
-                            if (row.type === 'entry')
-                                router.push(kind.href(row.item));
-                        }}
-                        getRowAriaLabel={(row) =>
-                            row.type === 'entry'
-                                ? `Open details for ${kind.label(row.item)}`
-                                : `${row.series.title} series`
-                        }
-                    />
+                        <Table
+                            data={visible}
+                            columns={withActions}
+                            caption={
+                                pages > 1
+                                    ? `${kind.caption}, page ${page} of ${pages}`
+                                    : kind.caption
+                            }
+                            isRowLink={(row) => row.type === 'entry'}
+                            onRowClick={(row) => {
+                                if (row.type === 'entry')
+                                    router.push(kind.href(row.item));
+                            }}
+                            getRowAriaLabel={(row) =>
+                                row.type === 'entry'
+                                    ? `Open details for ${kind.label(row.item)}`
+                                    : `${row.series.title} series`
+                            }
+                        />
 
-                    <Pager
-                        page={page}
-                        pages={pages}
-                        label={`Pages of ${nouns.many}`}
-                        href={view.pageHref}
-                        onGo={goToPage}
-                    />
-                </div>
-            </SeriesView.Provider>
+                        <Pager
+                            page={page}
+                            pages={pages}
+                            label={`Pages of ${nouns.many}`}
+                            href={view.pageHref}
+                            onGo={goToPage}
+                        />
+                    </div>
+                </SeriesView.Provider>
+            </SeriesTitles.Provider>
 
             {dialog.mode === 'create' || dialog.mode === 'edit' ? (
                 <CatalogForm
                     noun={kind.noun}
                     fields={kind.fields}
                     mode={dialog.mode}
+                    series={kindSeries}
                     initial={
                         dialog.mode === 'edit'
                             ? (kind.toValues?.(dialog.item) ??

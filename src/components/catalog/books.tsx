@@ -68,6 +68,7 @@ const fields: FieldSpec[] = [
     { type: 'text', name: 'isbn', label: 'ISBN' },
     { type: 'date', name: 'publishedAt', label: 'Published Date' },
     { type: 'rating' },
+    { type: 'series' },
     {
         type: 'tags',
         name: 'authors',
@@ -108,6 +109,7 @@ export const bookKind: CatalogKind<
     key: 'books',
     noun: 'Book',
     caption: 'Books list',
+    seriesKind: 'book',
     client: catalogClient<
         BookWithAuthors,
         CreateBookRequest,

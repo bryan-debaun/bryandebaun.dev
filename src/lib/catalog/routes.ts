@@ -1,15 +1,18 @@
 import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
 import type {
+    AddReviewRequest,
     CreateAuthorRequest,
     CreateBookRequest,
     CreateContentCreatorRequest,
     CreateMovieRequest,
+    CreateSeriesRequest,
     CreateVideoGameRequest,
     UpdateAuthorRequest,
     UpdateBookRequest,
     UpdateContentCreatorRequest,
     UpdateMovieRequest,
+    UpdateSeriesRequest,
     UpdateVideoGameRequest,
 } from '@bryandebaun/mcp-client';
 import { requireAdmin } from '@/lib/auth-guard';
@@ -197,3 +200,35 @@ export const contentCreatorRoutes = adminRoutes<
         api.api.updateContentCreator(id, { ...body, id }),
     remove: (api, id) => api.api.deleteContentCreator(id),
 });
+
+export const seriesRoutes = adminRoutes<
+    CreateSeriesRequest,
+    UpdateSeriesRequest
+>({
+    noun: 'series',
+    create: (api, body) => api.api.createSeries(body),
+    update: (api, id, body) => api.api.updateSeries(id, body),
+    remove: (api, id) => api.api.deleteSeries(id),
+});
+
+/**
+ * A series' rating and review (#195). Each one is a new review, so the
+ * series keeps its history; the newest is what the series shows.
+ */
+export async function addSeriesReview(
+    req: NextRequest,
+    context: IdContext,
+): Promise<Response> {
+    const guard = await requireAdmin();
+    if (guard) return guard;
+    const id = await readId(context);
+    if (id === null) return badRequest('Invalid id');
+    const body = await readJsonObject<AddReviewRequest>(req);
+    if (!body) return badRequest('Expected a JSON object');
+    try {
+        const res = await (await adminApi()).api.addSeriesReview(id, body);
+        return NextResponse.json(unwrapApiResponse(res), { status: 201 });
+    } catch (e) {
+        return upstreamErrorResponse(e, 'Failed to review series');
+    }
+}
