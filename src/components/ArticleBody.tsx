@@ -1,7 +1,17 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { type ExtraProps } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
+import { Callout, LibraryCard } from '@/components/ArticleBlocks';
+import {
+    CALLOUTS,
+    LIBRARY_PATHS,
+    type LibraryEntries,
+    type LibraryKind,
+    articleRemarkPlugins,
+    articleSanitizeSchema,
+    libraryKey,
+} from '@/lib/article-directives';
 
 /**
  * Remove a single leading top-level `# H1` from the Markdown body.
@@ -151,6 +161,63 @@ function MarkdownTable({
     );
 }
 
+const isCallout = (v: unknown): v is (typeof CALLOUTS)[number] =>
+    typeof v === 'string' && (CALLOUTS as readonly string[]).includes(v);
+
+const isLibraryKind = (v: unknown): v is LibraryKind =>
+    typeof v === 'string' && Object.hasOwn(LIBRARY_PATHS, v);
+
+/** The `data-*` attributes react-markdown passes through. */
+const dataOf = (props: object, name: string): unknown =>
+    (props as Record<string, unknown>)[`data-${name}`];
+
+/** `<aside>` only ever comes from a callout directive (#203). */
+function MarkdownAside({
+    node: _node,
+    children,
+    ...props
+}: ComponentPropsWithoutRef<'aside'> & ExtraProps) {
+    const kind = dataOf(props, 'callout');
+    if (!isCallout(kind)) return <aside>{children}</aside>;
+    const title = dataOf(props, 'title');
+    return (
+        <Callout
+            kind={kind}
+            title={typeof title === 'string' ? title : undefined}
+        >
+            {children}
+        </Callout>
+    );
+}
+
+/**
+ * A `<div>` carrying `data-library` is a library card (#203); any other div
+ * renders as itself. `library` undefined means the editor's preview.
+ */
+function markdownDiv(library: LibraryEntries | undefined) {
+    return function MarkdownDiv({
+        node: _node,
+        ...props
+    }: ComponentPropsWithoutRef<'div'> & ExtraProps) {
+        const kind = dataOf(props, 'library');
+        const id = Number(dataOf(props, 'id'));
+        if (isLibraryKind(kind) && Number.isInteger(id) && id > 0) {
+            const reference = { kind, id };
+            return (
+                <LibraryCard
+                    reference={reference}
+                    entry={
+                        library === undefined
+                            ? undefined
+                            : (library[libraryKey(reference)] ?? null)
+                    }
+                />
+            );
+        }
+        return <div {...props} />;
+    };
+}
+
 /**
  * Render a DB-sourced Markdown article body as React.
  *
@@ -158,18 +225,31 @@ function MarkdownTable({
  * with `rehype-sanitize` (no `dangerouslySetInnerHTML`, no `new Function`).
  * GitHub-flavored Markdown is enabled via `remark-gfm`. External links open in
  * a new tab with `rel="noopener noreferrer"`.
+ *
+ * Directives (#203, `src/lib/article-directives.ts`) render as a fixed set of
+ * components: callouts, and library cards whose entries the page looks up
+ * first and passes as `library`. Without `library` (the editor's preview) a
+ * card is a placeholder.
  */
-export default function ArticleBody({ body }: { body: string }) {
+export default function ArticleBody({
+    body,
+    library,
+}: {
+    body: string;
+    library?: LibraryEntries;
+}) {
     const content = stripLeadingH1(body ?? '');
     return (
         <div className="prose max-w-none">
             <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                rehypePlugins={[rehypeSanitize]}
+                remarkPlugins={[remarkGfm, ...articleRemarkPlugins]}
+                rehypePlugins={[[rehypeSanitize, articleSanitizeSchema]]}
                 components={{
                     a: MarkdownAnchor,
                     img: MarkdownImage,
                     table: MarkdownTable,
+                    aside: MarkdownAside,
+                    div: markdownDiv(library),
                 }}
             >
                 {content}

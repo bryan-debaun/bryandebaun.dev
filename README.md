@@ -84,6 +84,22 @@ Articles are stored in the database behind the **MCP server's Articles API**, wr
 - Renders the Markdown `body` with `react-markdown` + `remark-gfm` + **`rehype-sanitize`** in `src/components/ArticleBody.tsx`. DB content is sanitized — there is no `dangerouslySetInnerHTML` or `new Function` on article bodies. The renderer strips a single leading `# H1` so the page's canonical title is not duplicated.
 - Lists/details (`/writing`, `/writing/[slug]`), the sitemap, and `rss.xml` all source from the same API. Drafts live DB-side, so there is no client-side `private` filtering.
 
+### Components in an article
+
+Article bodies can use a fixed set of components, written as Markdown directives (`remark-directive`), not MDX: nothing in a body runs as code (#203).
+
+```md
+:::note
+A callout, with **Markdown** inside. `:::warning` too; `:::note[Title]` sets the title.
+:::
+
+::book{id=82}
+```
+
+- `::book{id=…}`, `::movie{id=…}` and `::game{id=…}` show a card for that library entry: its title, authors or platform, year and rating, linking to its page. The article page looks the entries up before rendering (`src/lib/services/article-library.ts`). An entry the library doesn't have, or one that can't be read, shows nothing. The editor's preview shows a placeholder card instead.
+- Anything else written as a directive (an unknown name, a card without a numeric `id`) shows as the text you typed, so a typo is visible on the page.
+- The syntax lives in `src/lib/article-directives.ts`, which also extends the sanitize schema with exactly the elements and attributes these components need.
+
 ### Publishing without a redeploy
 
 The writing routes use ISR (`export const revalidate = 300`). For instant updates, `POST /api/revalidate` revalidates `/writing` (and `/writing/<slug>` when a `slug` is in the JSON body). The old `/philosophy` URLs redirect to `/writing` (`next.config.ts`). It is secret-protected:
