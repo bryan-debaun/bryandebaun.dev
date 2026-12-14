@@ -4,6 +4,7 @@ import type {
     CreateVideoGameRequest,
     UpdateVideoGameRequest,
     VideoGame,
+    Series,
 } from '@bryandebaun/mcp-client';
 import CatalogTable, { type CatalogKind } from './CatalogTable';
 import { toRequestBody, type FieldSpec } from './CatalogForm';
@@ -51,6 +52,8 @@ export const gameKind: CatalogKind<
         listKey: 'videoGames',
     }),
     href,
+    date: (x) => x.releasedAt,
+    dateLabel: 'Released',
     label: (g) => g.title,
     columns: [
         titleColumn<VideoGame>('title', 'Title', href, (g) => [
@@ -72,8 +75,15 @@ export const gameKind: CatalogKind<
     toUpdate: async (v) => toRequestBody(fields, v, 'edit') as GameUpdate,
 };
 
-type Props = { games?: VideoGame[]; isAdmin?: boolean };
+type Props = { games?: VideoGame[]; series?: Series[]; isAdmin?: boolean };
 
-export function GamesTable({ games, isAdmin }: Props) {
-    return <CatalogTable kind={gameKind} items={games} isAdmin={isAdmin} />;
+export function GamesTable({ games, series, isAdmin }: Props) {
+    return (
+        <CatalogTable
+            kind={gameKind}
+            items={games}
+            series={series}
+            isAdmin={isAdmin}
+        />
+    );
 }

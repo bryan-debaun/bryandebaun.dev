@@ -84,6 +84,28 @@ describe('Tabs component', () => {
             expect(window.history.length).toBe(before);
         });
 
+        it('clears the old tab’s list view on a switch, not on a re-select', () => {
+            window.history.replaceState(
+                null,
+                '',
+                '/media?tab=b&sort=title-asc&page=3&open=4&keep=1',
+            );
+            render(
+                <Tabs
+                    tabs={tabs}
+                    selectedId="b"
+                    param="tab"
+                    resetParams={['sort', 'page', 'open']}
+                />,
+            );
+            fireEvent.click(tab('B'));
+            expect(window.location.search).toBe(
+                '?tab=b&sort=title-asc&page=3&open=4&keep=1',
+            );
+            fireEvent.click(tab('C'));
+            expect(window.location.search).toBe('?tab=c&keep=1');
+        });
+
         it('leaves the URL alone without a param', () => {
             window.history.replaceState(null, '', '/somewhere');
             render(<Tabs tabs={tabs} />);

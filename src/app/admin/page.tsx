@@ -1,5 +1,6 @@
 import AdminNav from '@/components/admin/AdminNav';
 import Tabs from '@/components/Tabs';
+import { LIST_PARAMS } from '@/lib/catalog/library';
 import { firstParam } from '@/lib/return-to';
 import { BooksTable } from '@/components/catalog/books';
 import { CreatorsTable } from '@/components/catalog/creators';
@@ -43,6 +44,7 @@ export default async function AdminPage({
                 <Tabs
                     selectedId={tab}
                     param="tab"
+                    resetParams={LIST_PARAMS}
                     tabs={[
                         {
                             id: 'books',

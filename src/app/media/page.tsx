@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { unstable_rethrow } from 'next/navigation';
 import type { ReactNode } from 'react';
+import type { Series } from '@bryandebaun/mcp-client';
 import { BooksTable } from '@/components/catalog/books';
 import { CreatorsTable } from '@/components/catalog/creators';
 import { GamesTable } from '@/components/catalog/games';
@@ -9,11 +10,13 @@ import {
     listBooks,
     listContentCreators,
     listMovies,
+    listSeries,
     listVideoGames,
 } from '@/lib/catalog/server';
 import PublicBets from '@/components/PublicBets';
 import TabLoadError from '@/components/TabLoadError';
 import Tabs from '@/components/Tabs';
+import { LIST_PARAMS } from '@/lib/catalog/library';
 import { firstParam } from '@/lib/return-to';
 import { logger } from '@/lib/logger';
 import {
@@ -68,7 +71,7 @@ export default async function Page({
     searchParams?: Promise<{ tab?: string | string[] }>;
 } = {}) {
     const tab = firstParam((await searchParams)?.tab);
-    const [books, movies, games, creators, bets, betAnalytics] =
+    const [books, movies, games, creators, bets, betAnalytics, series] =
         await Promise.all([
             load(
                 'books',
@@ -88,7 +91,15 @@ export default async function Page({
             ),
             load('bets', listPublicBets()),
             load('bet analytics', getPublicBetAnalytics()),
+            load(
+                'series',
+                listSeries().then((r) => r.series),
+            ),
         ]);
+
+    // Without series the lists still show, one row per entry (#195).
+    const seriesOf = (kind: Series['kind']) =>
+        series.ok ? series.value.filter((s) => s.kind === kind) : undefined;
 
     // Every source failed: the data service is down, not one list. The route's
     // error boundary says so better than five tabs of the same message.
@@ -102,21 +113,21 @@ export default async function Page({
             id: 'books',
             label: 'Books',
             panel: panel(books, 'books', (items) => (
-                <BooksTable books={items} />
+                <BooksTable books={items} series={seriesOf('book')} />
             )),
         },
         {
             id: 'movies',
             label: 'Movies',
             panel: panel(movies, 'movies', (items) => (
-                <MoviesTable movies={items} />
+                <MoviesTable movies={items} series={seriesOf('movie')} />
             )),
         },
         {
             id: 'games',
             label: 'Games',
             panel: panel(games, 'games', (items) => (
-                <GamesTable games={items} />
+                <GamesTable games={items} series={seriesOf('videogame')} />
             )),
         },
         {
@@ -151,7 +162,12 @@ export default async function Page({
                 </p>
             </header>
 
-            <Tabs tabs={tabs} selectedId={tab} param="tab" />
+            <Tabs
+                tabs={tabs}
+                selectedId={tab}
+                param="tab"
+                resetParams={LIST_PARAMS}
+            />
         </div>
     );
 }

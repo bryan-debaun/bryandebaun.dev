@@ -1,18 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import type { ColumnDef } from '@tanstack/react-table';
 import type {
     AuthorWithBooks,
     BookWithAuthors,
     CreateAuthorRequest,
     CreateBookRequest,
+    Series,
     UpdateBookRequest,
 } from '@bryandebaun/mcp-client';
 import CatalogTable, { type CatalogKind } from './CatalogTable';
 import { initialValues, toRequestBody, type FieldSpec } from './CatalogForm';
 import {
+    distinct,
     linkClass,
+    type CatalogColumn,
     ratingColumn,
     statusColumn,
     statusDetail,
@@ -23,30 +25,40 @@ import { catalogClient } from '@/lib/catalog/client';
 
 const href = (b: BookWithAuthors) => `/books/${b.id}`;
 
-const authorsColumn: ColumnDef<BookWithAuthors, unknown> = {
+function Authors({ authors }: { authors: { id: number; name: string }[] }) {
+    if (!authors.length) return 'Unknown';
+    return (
+        <div className="max-w-[20rem] truncate">
+            {authors.map((a, i) => (
+                <span key={a.id}>
+                    {i > 0 ? ', ' : null}
+                    <Link
+                        href={`/authors/${a.id}`}
+                        className={linkClass}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {a.name}
+                    </Link>
+                </span>
+            ))}
+        </div>
+    );
+}
+
+const authorsColumn: CatalogColumn<BookWithAuthors> = {
     id: 'authors',
     header: 'Author',
     meta: wideOnly,
-    cell: (info) => {
-        const authors = info.row.original.authors;
-        if (!authors?.length) return 'Unknown';
-        return (
-            <div className="max-w-[20rem] truncate">
-                {authors.map((a, i) => (
-                    <span key={a.id}>
-                        {i > 0 ? ', ' : null}
-                        <Link
-                            href={`/authors/${a.id}`}
-                            className={linkClass}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            {a.name}
-                        </Link>
-                    </span>
-                ))}
-            </div>
-        );
-    },
+    cell: (b) => <Authors authors={b.authors ?? []} />,
+    // A series names each of its authors once.
+    seriesCell: (row) => (
+        <Authors
+            authors={distinct(
+                row.entries.flatMap((b) => b.authors ?? []),
+                (a) => a.id,
+            )}
+        />
+    ),
 };
 
 const fields: FieldSpec[] = [
@@ -103,6 +115,8 @@ export const bookKind: CatalogKind<
     >({ path: 'books', listKey: 'books' }),
     href,
     label: (b) => b.title,
+    date: (b) => b.publishedAt,
+    dateLabel: 'Published',
     columns: [
         titleColumn<BookWithAuthors>('title', 'Title', href, (b) => [
             b.authors?.map((a) => a.name).join(', '),
@@ -134,9 +148,20 @@ export const bookKind: CatalogKind<
     },
 };
 
-type Props = { books?: BookWithAuthors[]; isAdmin?: boolean };
+type Props = {
+    books?: BookWithAuthors[];
+    series?: Series[];
+    isAdmin?: boolean;
+};
 
 /** The books table, on the shared catalog table. */
-export function BooksTable({ books, isAdmin }: Props) {
-    return <CatalogTable kind={bookKind} items={books} isAdmin={isAdmin} />;
+export function BooksTable({ books, series, isAdmin }: Props) {
+    return (
+        <CatalogTable
+            kind={bookKind}
+            items={books}
+            series={series}
+            isAdmin={isAdmin}
+        />
+    );
 }

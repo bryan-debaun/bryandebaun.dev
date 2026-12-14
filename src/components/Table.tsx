@@ -36,6 +36,8 @@ export type TableProps<T> = {
     getRowAriaLabel?: (row: T) => string;
     // Optional: extra classes for every body row
     rowClassName?: string;
+    // Optional: which rows `onRowClick` applies to (default: every row)
+    isRowLink?: (row: T) => boolean;
 };
 
 export default function Table<T>({
@@ -46,6 +48,7 @@ export default function Table<T>({
     onRowClick,
     getRowAriaLabel,
     rowClassName,
+    isRowLink,
 }: TableProps<T>) {
     // Ensure stable references are passed into TanStack Table to avoid memoization pitfalls
     const stableData = React.useMemo(() => data, [data]);
@@ -90,7 +93,9 @@ export default function Table<T>({
                     <tbody className="divide-y divide-border">
                         {table.getRowModel().rows.map((row) => {
                             const rowData = row.original as T;
-                            const clickable = typeof onRowClick === 'function';
+                            const clickable =
+                                typeof onRowClick === 'function' &&
+                                (isRowLink?.(rowData) ?? true);
                             const baseClasses =
                                 'transition-colors hover:bg-accent-subtle/60';
                             const hoverClasses = clickable

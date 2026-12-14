@@ -1,23 +1,43 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { createContext, useContext, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
+import type { Series } from '@bryandebaun/mcp-client';
 import Table from '@/components/Table';
 import CatalogForm, {
     initialValues,
     type FieldSpec,
     type FormValues,
 } from './CatalogForm';
+import type { CatalogColumn } from './columns';
+import Pager from './Pager';
+import SeriesCell from './SeriesCell';
 import type { CatalogClient } from '@/lib/catalog/client';
-import { useCatalog, type CatalogItem } from '@/lib/catalog/useCatalog';
+import {
+    entryRows,
+    formatSort,
+    groupRows,
+    pageCount,
+    pageOf,
+    parsePage,
+    parseSort,
+    sortRows,
+    type LibraryEntry,
+    type LibraryRow,
+    type SeriesRow,
+    type Sort,
+    type SortKey,
+} from '@/lib/catalog/library';
+import { useCatalog } from '@/lib/catalog/useCatalog';
+import { useListParams } from '@/lib/catalog/useListParams';
 
 /**
  * Everything the generic table needs to know about one catalog kind (#170):
  * a new kind is one of these, not a new table, hook and form.
  */
-export type CatalogKind<T extends CatalogItem, C, U> = {
-    /** Query-cache key, e.g. `books`. */
+export type CatalogKind<T extends LibraryEntry, C, U> = {
+    /** Query-cache key, and the plural in words, e.g. `books`. */
     key: string;
     /** Singular, capitalised: "Book". */
     noun: string;
@@ -27,8 +47,12 @@ export type CatalogKind<T extends CatalogItem, C, U> = {
     href: (item: T) => string;
     /** The item's name, for labels: its title, or a creator's name. */
     label: (item: T) => string;
+    /** Published or released, for the date sort; omit for undated kinds. */
+    date?: (item: T) => string | null | undefined;
+    /** The date in words for the sort menu: "Published", "Released". */
+    dateLabel?: string;
     /** The public columns; the admin actions column is added here. */
-    columns: ColumnDef<T, unknown>[];
+    columns: CatalogColumn<T>[];
     fields: FieldSpec[];
     /** Form values for an existing item; defaults to reading each field off it. */
     toValues?: (item: T) => FormValues;
@@ -36,13 +60,52 @@ export type CatalogKind<T extends CatalogItem, C, U> = {
     toUpdate: (values: FormValues) => Promise<U>;
 };
 
-type Props<T extends CatalogItem, C, U> = {
+type Props<T extends LibraryEntry, C, U> = {
     kind: CatalogKind<T, C, U>;
     /** Server-rendered items, so the first paint needs no fetch. */
     items?: T[];
+    /**
+     * This kind's series. Given, the public list shows each series as one
+     * row; the admin list always shows every entry on its own.
+     */
+    series?: Series[];
     /** Show the create, edit and delete controls. */
     isAdmin?: boolean;
 };
+
+/** The sorts a kind offers, in menu order. */
+function sortKeys<T extends LibraryEntry>(
+    kind: CatalogKind<T, unknown, unknown>,
+): SortKey[] {
+    const keys: SortKey[] = ['added', 'title'];
+    if (kind.date) keys.push('date');
+    if (kind.columns.some((c) => c.id === 'rating')) keys.push('rating');
+    return keys;
+}
+
+function sortOptions<T extends LibraryEntry>(
+    kind: CatalogKind<T, unknown, unknown>,
+): { value: string; label: string }[] {
+    const title = kind.columns.find((c) => c.isTitle)?.header ?? 'Title';
+    const labels: Record<SortKey, [string, string]> = {
+        added: ['Recently added', 'First added'],
+        title: [`${title}, Z–A`, `${title}, A–Z`],
+        date: [
+            `${kind.dateLabel ?? 'Date'}, newest`,
+            `${kind.dateLabel ?? 'Date'}, oldest`,
+        ],
+        rating: ['Highest rated', 'Lowest rated'],
+    };
+    return sortKeys(kind).flatMap((key) => {
+        const [desc, asc] = labels[key];
+        // Titles read A–Z first; everything else newest or highest first.
+        const both = [
+            { value: `${key}-desc`, label: desc },
+            { value: `${key}-asc`, label: asc },
+        ];
+        return key === 'title' ? both.reverse() : both;
+    });
+}
 
 type Dialog<T> =
     | { mode: 'closed' }
@@ -56,19 +119,102 @@ const btnDanger =
     'bg-gradient-to-b from-red-600 to-red-500 hover:from-red-500 hover:to-red-600';
 const btnNeutral = 'bg-primary hover:brightness-110';
 
-export default function CatalogTable<T extends CatalogItem, C, U>({
+/** Which series are expanded, for the series rows' title cells. */
+const SeriesView = createContext<{
+    isOpen: (seriesId: number) => boolean;
+    toggle: (seriesId: number) => void;
+    nouns: { one: string; many: string };
+}>({ isOpen: () => false, toggle: () => {}, nouns: { one: '', many: '' } });
+
+function SeriesTitle<T extends LibraryEntry>({
+    row,
+    kind,
+}: {
+    row: SeriesRow<T>;
+    kind: Pick<CatalogKind<T, unknown, unknown>, 'href' | 'label'>;
+}) {
+    const view = useContext(SeriesView);
+    return (
+        <SeriesCell
+            row={row}
+            href={kind.href}
+            label={kind.label}
+            nouns={view.nouns}
+            open={view.isOpen(row.series.id)}
+            onToggle={() => view.toggle(row.series.id)}
+        />
+    );
+}
+
+/** A kind's columns over library rows: an entry, or a whole series. */
+function rowColumns<T extends LibraryEntry, C, U>(
+    kind: CatalogKind<T, C, U>,
+): ColumnDef<LibraryRow<T>, unknown>[] {
+    return kind.columns.map((c) => ({
+        id: c.id,
+        header: c.header,
+        meta: c.meta,
+        cell: (info) => {
+            const row = info.row.original;
+            if (row.type === 'entry') return c.cell(row.item);
+            if (c.isTitle) {
+                return (
+                    <SeriesTitle
+                        row={row}
+                        kind={kind as CatalogKind<T, unknown, unknown>}
+                    />
+                );
+            }
+            return c.seriesCell?.(row) ?? null;
+        },
+    }));
+}
+
+export default function CatalogTable<T extends LibraryEntry, C, U>({
     kind,
     items,
+    series,
     isAdmin = false,
 }: Props<T, C, U>) {
     const router = useRouter();
     const [dialog, setDialog] = useState<Dialog<T>>({ mode: 'closed' });
     const catalog = useCatalog(kind.key, kind.client, items);
     const noun = kind.noun.toLowerCase();
+    const nouns = { one: noun, many: kind.key };
+    const top = useRef<HTMLDivElement>(null);
 
-    const columns = useMemo<ColumnDef<T, unknown>[]>(() => {
-        if (!isAdmin) return kind.columns;
-        const actions: ColumnDef<T, unknown> = {
+    const keys = sortKeys(kind as CatalogKind<T, unknown, unknown>);
+    const view = useListParams(keys);
+    const facts = { label: kind.label, date: kind.date };
+    const grouped = !isAdmin && series !== undefined;
+    const rows = sortRows(
+        grouped
+            ? groupRows(catalog.items, series ?? [], facts)
+            : entryRows(catalog.items),
+        view.sort,
+        facts,
+    );
+    const pages = pageCount(rows.length);
+    const page = parsePage(view.page, pages);
+    const visible = pageOf(rows, page);
+
+    function goToPage(target: number) {
+        view.setPage(target);
+        // Bring the top of the list back into view, not the top of the page.
+        const el = top.current;
+        if (el && el.getBoundingClientRect().top < 0) {
+            el.scrollIntoView({ block: 'start' });
+        }
+    }
+
+    // Built once per kind: TanStack renders each cell function as a
+    // component, so a new function every render would remount every cell
+    // (and drop focus from a series' toggle). What changes goes by context.
+    const columns = useMemo(() => rowColumns(kind), [kind]);
+
+    const withActions = useMemo<ColumnDef<LibraryRow<T>, unknown>[]>(() => {
+        if (!isAdmin) return columns;
+        const actions: ColumnDef<LibraryRow<T>, unknown> = {
             id: 'actions',
             header: '',
             meta: {
@@ -76,7 +222,9 @@ export default function CatalogTable<T extends CatalogItem, C, U>({
                 cellClassName: 'w-32 text-right',
             },
             cell: (info) => {
-                const item = info.row.original;
+                const row = info.row.original;
+                if (row.type !== 'entry') return null;
+                const item = row.item;
                 const label = kind.label(item);
                 return (
                     <div className="flex items-center justify-end gap-1">
@@ -129,8 +277,8 @@ export default function CatalogTable<T extends CatalogItem, C, U>({
                 );
             },
         };
-        return [...kind.columns, actions];
-    }, [isAdmin, kind, noun]);
+        return [...columns, actions];
+    }, [isAdmin, columns, kind, noun]);
 
     const close = () => setDialog({ mode: 'closed' });
 
@@ -154,15 +302,81 @@ export default function CatalogTable<T extends CatalogItem, C, U>({
                 </p>
             ) : null}
 
-            <Table
-                data={catalog.items}
-                columns={columns}
-                caption={kind.caption}
-                onRowClick={(item) => router.push(kind.href(item))}
-                getRowAriaLabel={(item) =>
-                    `Open details for ${kind.label(item)}`
-                }
-            />
+            <SeriesView.Provider
+                value={{
+                    isOpen: view.isOpen,
+                    toggle: view.toggleOpen,
+                    nouns,
+                }}
+            >
+                <div ref={top} className="scroll-mt-24">
+                    {rows.length > 1 ? (
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-sm text-muted-foreground">
+                                {catalog.items.length}{' '}
+                                {catalog.items.length === 1
+                                    ? nouns.one
+                                    : nouns.many}
+                            </p>
+                            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                                Sort
+                                <select
+                                    className="rounded-md border border-border bg-surface py-1.5 pl-2.5 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    value={formatSort(view.sort)}
+                                    onChange={(e) =>
+                                        view.setSort(
+                                            parseSort(
+                                                e.target.value,
+                                                keys,
+                                            ) as Sort,
+                                        )
+                                    }
+                                >
+                                    {sortOptions(
+                                        kind as CatalogKind<
+                                            T,
+                                            unknown,
+                                            unknown
+                                        >,
+                                    ).map((o) => (
+                                        <option key={o.value} value={o.value}>
+                                            {o.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        </div>
+                    ) : null}
+
+                    <Table
+                        data={visible}
+                        columns={withActions}
+                        caption={
+                            pages > 1
+                                ? `${kind.caption}, page ${page} of ${pages}`
+                                : kind.caption
+                        }
+                        isRowLink={(row) => row.type === 'entry'}
+                        onRowClick={(row) => {
+                            if (row.type === 'entry')
+                                router.push(kind.href(row.item));
+                        }}
+                        getRowAriaLabel={(row) =>
+                            row.type === 'entry'
+                                ? `Open details for ${kind.label(row.item)}`
+                                : `${row.series.title} series`
+                        }
+                    />
+
+                    <Pager
+                        page={page}
+                        pages={pages}
+                        label={`Pages of ${nouns.many}`}
+                        href={view.pageHref}
+                        onGo={goToPage}
+                    />
+                </div>
+            </SeriesView.Provider>
 
             {dialog.mode === 'create' || dialog.mode === 'edit' ? (
                 <CatalogForm

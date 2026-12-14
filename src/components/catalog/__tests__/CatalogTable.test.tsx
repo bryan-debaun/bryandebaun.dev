@@ -11,7 +11,10 @@ import type { BookWithAuthors } from '@bryandebaun/mcp-client';
 import { ItemStatus } from '@/lib/types';
 
 const push = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('next/navigation', async () => ({
+    ...(await import('@/test-utils/navigation')).urlHooks,
+    useRouter: () => ({ push }),
+}));
 
 import { BooksTable } from '../books';
 

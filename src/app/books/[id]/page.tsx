@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { formatDate } from '@/lib/dates';
 import BookEnrich from '@/components/BookEnrich';
 import { notFound } from 'next/navigation';
-import { getBook } from '@/lib/catalog/server';
+import SeriesSection from '@/components/catalog/SeriesSection';
+import { getBook, listBooks, seriesContext } from '@/lib/catalog/server';
 import { RatingSection } from '@/components/catalog/CatalogDetail';
 
 export default async function BookPage({
@@ -19,6 +20,11 @@ export default async function BookPage({
     // throws from the service and renders ./error.tsx (issue #164).
     const book = await getBook(id);
     if (!book) notFound();
+    const inSeries = await seriesContext(
+        book,
+        (filter) => listBooks(filter).then((r) => r.books),
+        (b) => b.publishedAt,
+    );
 
     // Try server-side enrichment via OpenLibrary so we can show suggestions immediately
     let initialMetadata:
@@ -44,6 +50,17 @@ export default async function BookPage({
             <div className="mb-4 flex items-center justify-center gap-3">
                 <StatusBadge status={book.status} />
             </div>
+
+            {inSeries ? (
+                <SeriesSection
+                    current={book}
+                    series={inSeries.series}
+                    entries={inSeries.entries}
+                    noun="Book"
+                    href={(b) => `/books/${b.id}`}
+                    label={(b) => b.title}
+                />
+            ) : null}
 
             {/* If OpenLibrary suggested metadata exists, prefer it as the canonical section. Otherwise fall back to Description + Details */}
             {initialMetadata ? (
