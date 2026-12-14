@@ -14,6 +14,8 @@ const api = {
     getVideoGame: vi.fn(),
     listContentCreators: vi.fn(),
     getContentCreator: vi.fn(),
+    listSeries: vi.fn(),
+    getSeries: vi.fn(),
 };
 vi.mock('@/lib/mcp', () => ({ createApi: () => ({ api }) }));
 
@@ -22,7 +24,11 @@ import {
     getBook,
     getContentCreator,
     getMovie,
+    getSeries,
     getVideoGame,
+    LIST_PAGE,
+    listSeries,
+    seriesContext,
     listAuthors,
     listBooks,
     listContentCreators,
@@ -151,5 +157,128 @@ describe.each([
         await expect(get(1)).resolves.toBeNull();
         getFn.mockRejectedValueOnce(upstream(500));
         await expect(get(1)).rejects.toMatchObject({ status: 500 });
+    });
+});
+
+// #195: the API answers 50 entries unless asked for more; the site must read them all.
+describe('reading a whole list', () => {
+    const books = (from: number, n: number) =>
+        Array.from({ length: n }, (_, i) => ({
+            id: from + i,
+            title: `B${from + i}`,
+        }));
+
+    it('reads page after page until it has every entry', async () => {
+        const total = LIST_PAGE * 2 + 7;
+        api.listBooks.mockImplementation(
+            async ({ limit, offset }: { limit: number; offset: number }) => ({
+                data: {
+                    books: books(offset, Math.min(limit, total - offset)),
+                    total: Math.min(limit, total - offset),
+                    count: total,
+                },
+            }),
+        );
+        const res = await listBooks();
+        expect(res.books).toHaveLength(total);
+        expect(res.total).toBe(total);
+        expect(api.listBooks).toHaveBeenCalledTimes(3);
+        expect(api.listBooks.mock.calls.map((c) => c[0].offset)).toEqual([
+            0,
+            LIST_PAGE,
+            LIST_PAGE * 2,
+        ]);
+    });
+
+    it('stops at a full last page when count says so', async () => {
+        api.listBooks.mockResolvedValue({
+            data: {
+                books: books(0, LIST_PAGE),
+                total: LIST_PAGE,
+                count: LIST_PAGE,
+            },
+        });
+        await listBooks();
+        expect(api.listBooks).toHaveBeenCalledTimes(1);
+    });
+
+    it('passes a series filter through', async () => {
+        api.listMovies.mockResolvedValue({
+            data: { movies: [], total: 0, count: 0 },
+        });
+        await listMovies({ seriesId: 7 });
+        expect(api.listMovies).toHaveBeenCalledWith({
+            seriesId: 7,
+            limit: LIST_PAGE,
+            offset: 0,
+        });
+    });
+
+    it('fails as a whole when a later page fails', async () => {
+        api.listBooks
+            .mockResolvedValueOnce({
+                data: {
+                    books: books(0, LIST_PAGE),
+                    total: LIST_PAGE,
+                    count: 150,
+                },
+            })
+            .mockRejectedValueOnce(upstream(503));
+        await expect(listBooks()).rejects.toBeInstanceOf(UpstreamError);
+    });
+});
+
+describe('series reads', () => {
+    it('lists every series', async () => {
+        const series = [{ id: 1, kind: 'book', title: 'Mistborn' }];
+        api.listSeries.mockResolvedValue({
+            data: { series, total: 1, count: 1 },
+        });
+        await expect(listSeries()).resolves.toMatchObject({ series });
+    });
+
+    it('gets one, or null on a 404', async () => {
+        api.getSeries.mockResolvedValueOnce({
+            data: { id: 1, title: 'Mistborn' },
+        });
+        await expect(getSeries(1)).resolves.toMatchObject({ id: 1 });
+        api.getSeries.mockRejectedValueOnce(upstream(404));
+        await expect(getSeries(2)).resolves.toBeNull();
+    });
+});
+
+describe('seriesContext', () => {
+    const entry = (id: number, pos: number | null) => ({
+        id,
+        title: `E${id}`,
+        seriesId: 4,
+        seriesPosition: pos,
+    });
+
+    it('is null for an entry outside any series, without a read', async () => {
+        const list = vi.fn();
+        await expect(seriesContext({ id: 1 }, list)).resolves.toBeNull();
+        expect(list).not.toHaveBeenCalled();
+    });
+
+    it('gives the series and its entries in order', async () => {
+        api.getSeries.mockResolvedValue({ data: { id: 4, title: 'DCC' } });
+        const list = vi.fn(async () => [
+            entry(2, 2),
+            entry(3, null),
+            entry(1, 1),
+        ]);
+        const ctx = await seriesContext(entry(2, 2), list);
+        expect(list).toHaveBeenCalledWith({ seriesId: 4 });
+        expect(ctx?.series).toMatchObject({ title: 'DCC' });
+        expect(ctx?.entries.map((e) => e.id)).toEqual([1, 2, 3]);
+    });
+
+    it('lets the page show without its series when the read fails', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        api.getSeries.mockRejectedValue(upstream(503));
+        await expect(
+            seriesContext(entry(1, 1), async () => []),
+        ).resolves.toBeNull();
     });
 });

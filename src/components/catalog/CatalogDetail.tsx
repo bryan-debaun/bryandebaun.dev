@@ -61,6 +61,8 @@ type Props = {
     details: { label: string; value: ReactNode }[];
     /** Omit for kinds that are not rated (creators). */
     rated?: Rated;
+    /** The entry's series, when it has one (#195). */
+    series?: ReactNode;
 };
 
 export default function CatalogDetail({
@@ -70,6 +72,7 @@ export default function CatalogDetail({
     description,
     details,
     rated,
+    series,
 }: Props) {
     return (
         <main className="p-6">
@@ -88,6 +91,8 @@ export default function CatalogDetail({
                     {description || 'No description'}
                 </p>
             </section>
+
+            {series}
 
             <section className="mb-6">
                 <h2 className="text-lg font-medium">Details</h2>

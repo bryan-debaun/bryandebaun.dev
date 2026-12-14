@@ -10,7 +10,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import type { ContentCreator, Movie, VideoGame } from '@bryandebaun/mcp-client';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('next/navigation', async () => ({
+    ...(await import('@/test-utils/navigation')).urlHooks,
+    useRouter: () => ({ push: vi.fn() }),
+}));
 
 import { CreatorsTable } from '../creators';
 import { GamesTable } from '../games';

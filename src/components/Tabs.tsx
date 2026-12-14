@@ -22,6 +22,7 @@ export default function Tabs({
     defaultIndex = 0,
     selectedId,
     param,
+    resetParams = [],
 }: {
     tabs: Tab[];
     defaultIndex?: number;
@@ -29,6 +30,11 @@ export default function Tabs({
     selectedId?: string;
     /** The search param that records the selected tab. */
     param?: string;
+    /**
+     * Params that belong to the selected tab's content (a list's sort and
+     * page): cleared on a switch, so the new tab starts from its defaults.
+     */
+    resetParams?: readonly string[];
 }) {
     const start = tabs.findIndex((t) => t.id === selectedId);
     const [selected, setSelected] = React.useState(
@@ -37,9 +43,11 @@ export default function Tabs({
     const btnRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
     function choose(idx: number) {
+        const changed = idx !== selected;
         setSelected(idx);
         if (!param) return;
         const url = new URL(window.location.href);
+        if (changed) for (const p of resetParams) url.searchParams.delete(p);
         if (idx === 0) url.searchParams.delete(param);
         else url.searchParams.set(param, tabs[idx].id);
         // Next's router picks up native history calls (useSearchParams stays in sync).

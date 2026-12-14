@@ -12,6 +12,7 @@ const catalog = vi.hoisted(() => ({
     listMovies: vi.fn(),
     listVideoGames: vi.fn(),
     listContentCreators: vi.fn(),
+    listSeries: vi.fn(),
 }));
 vi.mock('@/lib/catalog/server', () => catalog);
 
@@ -31,6 +32,7 @@ beforeEach(() => {
     catalog.listMovies.mockResolvedValue({ movies: [] });
     catalog.listVideoGames.mockResolvedValue({ videoGames: [] });
     catalog.listContentCreators.mockResolvedValue({ creators: [] });
+    catalog.listSeries.mockResolvedValue({ series: [] });
     bets.listPublicBets.mockResolvedValue([]);
     bets.getPublicBetAnalytics.mockResolvedValue(null);
 });

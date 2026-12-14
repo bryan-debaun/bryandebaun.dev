@@ -4,6 +4,7 @@ import type {
     CreateMovieRequest,
     Movie,
     UpdateMovieRequest,
+    Series,
 } from '@bryandebaun/mcp-client';
 import CatalogTable, { type CatalogKind } from './CatalogTable';
 import { toRequestBody, type FieldSpec } from './CatalogForm';
@@ -37,6 +38,8 @@ export const movieKind: CatalogKind<Movie, CreateMovieRequest, MovieUpdate> = {
         listKey: 'movies',
     }),
     href,
+    date: (x) => x.releasedAt,
+    dateLabel: 'Released',
     label: (m) => m.title,
     columns: [
         titleColumn<Movie>('title', 'Title', href, (m) => [statusDetail(m)]),
@@ -53,8 +56,15 @@ export const movieKind: CatalogKind<Movie, CreateMovieRequest, MovieUpdate> = {
     toUpdate: async (v) => toRequestBody(fields, v, 'edit') as MovieUpdate,
 };
 
-type Props = { movies?: Movie[]; isAdmin?: boolean };
+type Props = { movies?: Movie[]; series?: Series[]; isAdmin?: boolean };
 
-export function MoviesTable({ movies, isAdmin }: Props) {
-    return <CatalogTable kind={movieKind} items={movies} isAdmin={isAdmin} />;
+export function MoviesTable({ movies, series, isAdmin }: Props) {
+    return (
+        <CatalogTable
+            kind={movieKind}
+            items={movies}
+            series={series}
+            isAdmin={isAdmin}
+        />
+    );
 }
