@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import MediaIntro from './MediaIntro';
 import { unstable_rethrow } from 'next/navigation';
 import type { ReactNode } from 'react';
 import type { Series } from '@bryandebaun/mcp-client';
@@ -154,13 +155,7 @@ export default async function Page({
 
     return (
         <div className="pb-8 pt-4 md:pt-10">
-            <header className="mb-10">
-                <h1 className="eyebrow font-normal leading-normal">Media</h1>
-                <p className="mt-6 max-w-3xl text-[clamp(1.35rem,2.6vw,1.9rem)] font-medium leading-snug tracking-tight">
-                    The books, movies and games I&apos;ve been into, plus the
-                    creators I follow.
-                </p>
-            </header>
+            <MediaIntro />
 
             <Tabs
                 tabs={tabs}

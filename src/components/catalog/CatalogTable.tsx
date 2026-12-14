@@ -31,6 +31,7 @@ import {
     type SortKey,
 } from '@/lib/catalog/library';
 import { seriesClient } from '@/lib/catalog/series';
+import { startNavigation } from '@/lib/navigation-pending';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import { useListParams } from '@/lib/catalog/useListParams';
 
@@ -412,8 +413,10 @@ export default function CatalogTable<T extends LibraryEntry, C, U>({
                             }
                             isRowLink={(row) => row.type === 'entry'}
                             onRowClick={(row) => {
-                                if (row.type === 'entry')
+                                if (row.type === 'entry') {
+                                    startNavigation();
                                     router.push(kind.href(row.item));
+                                }
                             }}
                             getRowAriaLabel={(row) =>
                                 row.type === 'entry'
