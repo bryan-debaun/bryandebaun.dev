@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 // Keep the editor test focused on upload-and-insert: stub the data hook,
-// the router, and the heavy Markdown preview.
+// the router, and the visual editor.
 vi.mock('@/lib/hooks/useAdminArticles', () => ({
     useAdminArticles: () => ({
         createMutation: { isPending: false, mutateAsync: vi.fn() },
@@ -14,13 +14,20 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 
-vi.mock('@/components/ArticleBody', () => ({
-    default: ({ body }: { body: string }) => (
-        <div data-testid="preview">{body}</div>
-    ),
-}));
+vi.mock('next/dynamic', async () => {
+    const fake = await import('./fixtures/FakeMarkdownEditor');
+    return { default: () => fake.default };
+});
 
 import ArticleEditor from '../ArticleEditor';
+
+/** Render the editor with the body open as Markdown source. */
+function renderInSource() {
+    render(<ArticleEditor mode="create" />);
+    fireEvent.click(
+        screen.getByRole('button', { name: 'Edit Markdown source' }),
+    );
+}
 
 function getBody() {
     return screen.getByLabelText(/Body \(Markdown\)/) as HTMLTextAreaElement;
@@ -40,7 +47,7 @@ describe('ArticleEditor image upload', () => {
         });
         vi.stubGlobal('fetch', fetchMock);
 
-        render(<ArticleEditor mode="create" />);
+        renderInSource();
 
         const body = getBody();
         fireEvent.change(body, { target: { value: 'before after' } });
@@ -82,7 +89,7 @@ describe('ArticleEditor image upload', () => {
         });
         vi.stubGlobal('fetch', fetchMock);
 
-        render(<ArticleEditor mode="create" />);
+        renderInSource();
 
         const light = new File(['l'], 'foo.svg', { type: 'image/svg+xml' });
         const dark = new File(['d'], 'foo_dark.svg', { type: 'image/svg+xml' });
@@ -116,7 +123,7 @@ describe('ArticleEditor image upload', () => {
         });
         vi.stubGlobal('fetch', fetchMock);
 
-        render(<ArticleEditor mode="create" />);
+        renderInSource();
 
         const file = new File(['x'], 'solo.png', { type: 'image/png' });
         const input = document.querySelector(
@@ -144,7 +151,7 @@ describe('ArticleEditor image upload', () => {
         });
         vi.stubGlobal('fetch', fetchMock);
 
-        render(<ArticleEditor mode="create" />);
+        renderInSource();
 
         const file = new File(['x'], 'big.png', { type: 'image/png' });
         const input = document.querySelector(
@@ -158,5 +165,41 @@ describe('ArticleEditor image upload', () => {
             ).toBeInTheDocument();
         });
         expect(getBody().value).toBe('');
+    });
+
+    it('inserts an uploaded image through the visual editor', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({
+                ok: true,
+                json: async () => ({
+                    url: 'https://storage.example.com/article-assets/2026/v.png',
+                }),
+            }),
+        );
+        render(<ArticleEditor mode="create" />);
+
+        const input = document.querySelector(
+            'input[type="file"]',
+        ) as HTMLInputElement;
+        fireEvent.change(input, {
+            target: {
+                files: [new File(['x'], 'v.png', { type: 'image/png' })],
+            },
+        });
+
+        await waitFor(() => {
+            expect(
+                (screen.getByLabelText('Visual editor') as HTMLTextAreaElement)
+                    .value,
+            ).toContain(
+                '![v](https://storage.example.com/article-assets/2026/v.png)',
+            );
+        });
+        // …and the form has it too.
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Edit Markdown source' }),
+        );
+        expect(getBody().value).toContain('![v](');
     });
 });

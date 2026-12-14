@@ -23,6 +23,13 @@ describe('collectLibraryRefs (#203)', () => {
         ]);
     });
 
+    it('reads the `{#82}` form the visual editor writes (#202)', () => {
+        expect(collectLibraryRefs('::book{#82}\n\n::game{#5}')).toEqual([
+            { kind: 'book', id: 82 },
+            { kind: 'game', id: 5 },
+        ]);
+    });
+
     it('skips what would not render as a card', () => {
         const body = [
             '::book',

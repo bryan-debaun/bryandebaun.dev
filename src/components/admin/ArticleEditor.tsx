@@ -1,11 +1,16 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
+import type { MDXEditorMethods } from '@mdxeditor/editor';
 import type { Article } from '@bryandebaun/mcp-client';
 import { ArticleStatus } from '@bryandebaun/mcp-client';
-import ArticleBody from '@/components/ArticleBody';
-import SuggestControl from '@/components/admin/SuggestControl';
+import SuggestControl, {
+    textareaSelection,
+    type SelectionReader,
+} from '@/components/admin/SuggestControl';
+import { locateSelection } from '@/lib/markdown-editor';
 import { useAdminArticles } from '@/lib/hooks/useAdminArticles';
 import { ArticleFieldError } from '@/lib/repositories/articlesRepository';
 import { slugify } from '@/lib/slug';
@@ -17,6 +22,40 @@ import {
     validateArticleForm,
     type ArticleFormValues,
 } from '@/lib/article-editor';
+
+/**
+ * The visual editor touches `window` as it loads, so it only ever renders in
+ * the browser (ADR 0008).
+ */
+const MarkdownEditor = dynamic(
+    () => import('@/components/admin/MarkdownEditor'),
+    {
+        ssr: false,
+        loading: () => (
+            <p className="mt-1 rounded-lg border border-border px-4 py-3 text-sm text-muted-foreground">
+                Loading the editor…
+            </p>
+        ),
+    },
+);
+
+type BodyMode = 'visual' | 'source';
+
+const UNSUPPORTED_TYPE =
+    'Unsupported image type. Use PNG, JPEG, WebP, GIF, AVIF, or SVG.';
+
+/** POST a form to the upload route; the stored image's URL, or an error. */
+async function postUpload(formData: FormData): Promise<string> {
+    const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData,
+    });
+    const json = (await res.json()) as { url?: string; error?: string };
+    if (!res.ok || !json.url) {
+        throw new Error(json.error ?? 'Failed to upload image.');
+    }
+    return json.url;
+}
 
 type Props = {
     mode: 'create' | 'edit';
@@ -117,9 +156,9 @@ function articleContext(
 }
 
 /**
- * Shared admin article editor: form fields + a Markdown body editor with a live
- * preview rendered via the SAME {@link ArticleBody} component the public page
- * uses, guaranteeing the preview matches the published render exactly.
+ * Shared admin article editor: the form fields, then the body at full width
+ * in a visual editor that reads and writes Markdown (#202), with a toggle to
+ * the Markdown source.
  */
 export default function ArticleEditor({ mode, article }: Props) {
     const router = useRouter();
@@ -138,6 +177,14 @@ export default function ArticleEditor({ mode, article }: Props) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isUploading, setIsUploading] = useState(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
+    const [bodyMode, setBodyMode] = useState<BodyMode>('visual');
+    // Why the visual editor gave up on this body, if it did.
+    const [parseError, setParseError] = useState<string | null>(null);
+    // Bumped to remount the visual editor on the current body.
+    const [editorKey, setEditorKey] = useState(0);
+    const editorRef = useRef<MDXEditorMethods>(null);
+    // The visual editor's selection, as Markdown, when it last lost focus.
+    const visualSelection = useRef<string | null>(null);
 
     const isSaving = createMutation.isPending || updateMutation.isPending;
     const currentStatus = article?.status ?? ArticleStatus.Draft;
@@ -183,12 +230,18 @@ export default function ArticleEditor({ mode, article }: Props) {
     }
 
     /**
-     * Insert a Markdown image at the body textarea's caret (or append at the
-     * end with surrounding newlines when the caret position is unknown), then
-     * refocus the textarea with the caret after the inserted snippet.
+     * Insert a Markdown image at the cursor: through the visual editor, or at
+     * the textarea's caret (appended on a line of its own when the caret is
+     * unknown), refocusing the textarea after the inserted snippet.
      */
     function insertImageMarkdown(url: string, alt: string) {
         const snippet = `![${alt}](${url})`;
+        if (bodyMode === 'visual' && editorRef.current) {
+            // Focus first: the editor reports the change only when focused.
+            editorRef.current.focus();
+            editorRef.current.insertMarkdown(snippet);
+            return;
+        }
         const textarea = bodyRef.current;
 
         setValues((prev) => {
@@ -222,25 +275,40 @@ export default function ArticleEditor({ mode, article }: Props) {
 
     async function uploadImage(file: File) {
         if (!ACCEPTED_IMAGE_TYPES.has(file.type)) {
-            setUploadError(
-                'Unsupported image type. Use PNG, JPEG, WebP, GIF, AVIF, or SVG.',
-            );
+            setUploadError(UNSUPPORTED_TYPE);
             return;
         }
 
         const formData = new FormData();
         formData.append('file', file);
-        const res = await fetch('/api/admin/upload', {
-            method: 'POST',
-            body: formData,
-        });
-        const json = (await res.json()) as { url?: string; error?: string };
-        if (!res.ok || !json.url) {
-            setUploadError(json.error ?? 'Failed to upload image.');
-            return;
+        try {
+            const url = await postUpload(formData);
+            insertImageMarkdown(url, altFromFilename(file.name));
+        } catch (err) {
+            setUploadError((err as Error).message);
         }
-        insertImageMarkdown(json.url, altFromFilename(file.name));
     }
+
+    /**
+     * The visual editor's handler for a pasted or dropped image: it inserts
+     * the URL this resolves to. Stable, because the editor's plugins are
+     * built from it.
+     */
+    const uploadForEditor = useCallback(async (file: File) => {
+        setUploadError(null);
+        if (!ACCEPTED_IMAGE_TYPES.has(file.type)) {
+            setUploadError(UNSUPPORTED_TYPE);
+            throw new Error(UNSUPPORTED_TYPE);
+        }
+        const formData = new FormData();
+        formData.append('file', file);
+        try {
+            return await postUpload(formData);
+        } catch (err) {
+            setUploadError((err as Error).message);
+            throw err;
+        }
+    }, []);
 
     /**
      * Upload a themed light/dark pair in one request. On success, insert a
@@ -252,25 +320,19 @@ export default function ArticleEditor({ mode, article }: Props) {
             !ACCEPTED_IMAGE_TYPES.has(light.type) ||
             !ACCEPTED_IMAGE_TYPES.has(dark.type)
         ) {
-            setUploadError(
-                'Unsupported image type. Use PNG, JPEG, WebP, GIF, AVIF, or SVG.',
-            );
+            setUploadError(UNSUPPORTED_TYPE);
             return;
         }
 
         const formData = new FormData();
         formData.append('file', light);
         formData.append('dark', dark);
-        const res = await fetch('/api/admin/upload', {
-            method: 'POST',
-            body: formData,
-        });
-        const json = (await res.json()) as { url?: string; error?: string };
-        if (!res.ok || !json.url) {
-            setUploadError(json.error ?? 'Failed to upload image.');
-            return;
+        try {
+            const url = await postUpload(formData);
+            insertImageMarkdown(`${url}#themed`, altFromFilename(light.name));
+        } catch (err) {
+            setUploadError((err as Error).message);
         }
-        insertImageMarkdown(`${json.url}#themed`, altFromFilename(light.name));
     }
 
     /**
@@ -326,6 +388,43 @@ export default function ArticleEditor({ mode, article }: Props) {
             e.preventDefault();
             void uploadImage(file);
         }
+    }
+
+    function showSource() {
+        setBodyMode('source');
+    }
+
+    function showVisual() {
+        setParseError(null);
+        visualSelection.current = null;
+        setEditorKey((k) => k + 1);
+        setBodyMode('visual');
+    }
+
+    /** The visual editor couldn't read the body: edit the source instead. */
+    function handleParseError(message: string) {
+        setParseError(message);
+        setBodyMode('source');
+    }
+
+    /**
+     * The passage the assistant should work on. In the visual editor that's
+     * the selection it last had, found in the Markdown by its text.
+     */
+    const bodySelection: SelectionReader =
+        bodyMode === 'source'
+            ? () => textareaSelection(bodyRef.current)
+            : () => {
+                  const selected = visualSelection.current;
+                  if (!selected?.trim()) return null;
+                  return locateSelection(values.body, selected) ?? 'unmatched';
+              };
+
+    function acceptBodySuggestion(next: string) {
+        setField('body', next);
+        // The editor doesn't report its own setMarkdown, so the body is set
+        // above as well.
+        if (bodyMode === 'visual') editorRef.current?.setMarkdown(next);
     }
 
     function handleTagKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -389,17 +488,15 @@ export default function ArticleEditor({ mode, article }: Props) {
         }
     }
 
-    const previewBody = useMemo(() => values.body, [values.body]);
-
     return (
         <div className="space-y-6">
             <form
                 onSubmit={(e) => e.preventDefault()}
-                className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+                className="space-y-6"
                 aria-label={mode === 'create' ? 'New article' : 'Edit article'}
             >
-                {/* Left column: form fields + Markdown body */}
-                <div className="space-y-4">
+                {/* The fields, two columns on wide screens */}
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     <div>
                         <label
                             htmlFor="article-title"
@@ -525,9 +622,12 @@ export default function ArticleEditor({ mode, article }: Props) {
                             onKeyDown={handleTagKeyDown}
                         />
                     </div>
+                </div>
 
-                    <div>
-                        <div className="flex items-center justify-between gap-2">
+                {/* The body, full width */}
+                <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        {bodyMode === 'source' ? (
                             <label
                                 htmlFor="article-body"
                                 className="block text-sm font-medium"
@@ -540,6 +640,31 @@ export default function ArticleEditor({ mode, article }: Props) {
                                     *
                                 </span>
                             </label>
+                        ) : (
+                            <p className="block text-sm font-medium">
+                                Body{' '}
+                                <span
+                                    className="text-red-500"
+                                    aria-hidden="true"
+                                >
+                                    *
+                                </span>
+                            </p>
+                        )}
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                className="btn btn--outline min-h-0 px-3 py-1 text-xs"
+                                onClick={
+                                    bodyMode === 'visual'
+                                        ? showSource
+                                        : showVisual
+                                }
+                            >
+                                {bodyMode === 'visual'
+                                    ? 'Edit Markdown source'
+                                    : 'Back to the visual editor'}
+                            </button>
                             <button
                                 type="button"
                                 className="btn btn--outline min-h-0 px-3 py-1 text-xs"
@@ -557,11 +682,38 @@ export default function ArticleEditor({ mode, article }: Props) {
                                 onChange={handleFileChange}
                             />
                         </div>
+                    </div>
+                    {parseError ? (
+                        <p className="mt-1 text-xs text-red-600" role="alert">
+                            The visual editor can&rsquo;t show this body, so
+                            it&rsquo;s open as Markdown. Fix what it
+                            couldn&rsquo;t read (often raw HTML, a comment, or a
+                            bare <code>&lt;https://…&gt;</code> link), then go
+                            back. Its message: {parseError}
+                        </p>
+                    ) : null}
+                    {bodyMode === 'visual' ? (
+                        <div className="mt-1">
+                            <MarkdownEditor
+                                key={editorKey}
+                                markdown={values.body}
+                                onChange={(next) => setField('body', next)}
+                                onParseError={handleParseError}
+                                onBlur={() => {
+                                    visualSelection.current =
+                                        editorRef.current?.getSelectionMarkdown() ??
+                                        null;
+                                }}
+                                uploadImage={uploadForEditor}
+                                editorRef={editorRef}
+                            />
+                        </div>
+                    ) : (
                         <textarea
                             id="article-body"
                             ref={bodyRef}
                             className="mt-1 w-full form-input font-mono text-sm"
-                            rows={20}
+                            rows={24}
                             value={values.body}
                             onChange={(e) => setField('body', e.target.value)}
                             onDrop={handleBodyDrop}
@@ -569,55 +721,33 @@ export default function ArticleEditor({ mode, article }: Props) {
                             aria-invalid={Boolean(fieldErrors.body)}
                             spellCheck
                         />
-                        <SuggestControl
-                            field="article-body"
-                            label="Body"
-                            value={values.body}
-                            onAccept={(next) => setField('body', next)}
-                            context={articleContext(values, false)}
-                            textareaRef={bodyRef}
-                        />
-                        <p className="mt-1 text-xs text-muted-foreground">
-                            Upload, drag-and-drop, or paste an image to insert
-                            it at the cursor. Select or drop a light + dark pair
-                            (e.g. <code>foo.svg</code> and{' '}
-                            <code>foo_dark.svg</code>) to insert one
-                            theme-swapping image.
-                        </p>
-                        {uploadError ? (
-                            <p
-                                className="mt-1 text-xs text-red-600"
-                                role="alert"
-                            >
-                                {uploadError}
-                            </p>
-                        ) : null}
-                        {fieldErrors.body ? (
-                            <p
-                                className="mt-1 text-xs text-red-600"
-                                role="alert"
-                            >
-                                {fieldErrors.body}
-                            </p>
-                        ) : null}
-                    </div>
-                </div>
-
-                {/* Right column: live preview via the public ArticleBody */}
-                <div>
-                    <p className="block text-sm font-medium mb-1">Preview</p>
-                    <div className="rounded-lg border border-border bg-surface p-4 max-h-[40rem] overflow-y-auto">
-                        {values.title ? (
-                            <h1 className="text-center text-2xl font-semibold mb-4">
-                                {values.title}
-                            </h1>
-                        ) : null}
-                        <ArticleBody body={previewBody} />
-                    </div>
+                    )}
+                    <SuggestControl
+                        field="article-body"
+                        label="Body"
+                        value={values.body}
+                        onAccept={acceptBodySuggestion}
+                        context={articleContext(values, false)}
+                        selection={bodySelection}
+                    />
                     <p className="mt-1 text-xs text-muted-foreground">
-                        Rendered with the same component as the public article
-                        page.
+                        Upload, drag-and-drop, or paste an image to insert it at
+                        the cursor. Upload a light + dark pair (e.g.{' '}
+                        <code>foo.svg</code> and <code>foo_dark.svg</code>) to
+                        insert one theme-swapping image. Callouts and library
+                        cards are in the toolbar; see{' '}
+                        <code>docs/article-components.md</code>.
                     </p>
+                    {uploadError ? (
+                        <p className="mt-1 text-xs text-red-600" role="alert">
+                            {uploadError}
+                        </p>
+                    ) : null}
+                    {fieldErrors.body ? (
+                        <p className="mt-1 text-xs text-red-600" role="alert">
+                            {fieldErrors.body}
+                        </p>
+                    ) : null}
                 </div>
             </form>
 

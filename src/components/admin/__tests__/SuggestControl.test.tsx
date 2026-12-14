@@ -10,7 +10,7 @@ vi.mock('@/lib/ai/suggest-client', async (importOriginal) => ({
 }));
 
 import { SuggestionError } from '@/lib/ai/suggest-client';
-import SuggestControl from '../SuggestControl';
+import SuggestControl, { textareaSelection } from '../SuggestControl';
 
 /** Make the next request stream `chunks`, then finish with `stopReason`. */
 function answer(chunks: string[], stopReason = 'end_turn') {
@@ -45,7 +45,11 @@ function Harness({
                 value={value}
                 onAccept={setValue}
                 context="Article title: T"
-                textareaRef={withTextarea ? ref : undefined}
+                selection={
+                    withTextarea
+                        ? () => textareaSelection(ref.current)
+                        : undefined
+                }
             />
         </>
     );
@@ -109,6 +113,31 @@ describe('SuggestControl', () => {
         expect(screen.getByText(/for your selection/)).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
         expect(body().value).toBe('Keep this. Fix this. Keep too.');
+    });
+
+    it('works on the whole field when the selection can’t be pinned', async () => {
+        const onAccept = vi.fn();
+        render(
+            <SuggestControl
+                field="article-body"
+                label="Body"
+                value="One. Two."
+                onAccept={onAccept}
+                selection={() => 'unmatched'}
+            />,
+        );
+        answer(['Uno. Dos.']);
+        await openAnd('Proofread');
+
+        expect(streamSuggestion.mock.calls[0][0]).toMatchObject({
+            text: 'One. Two.',
+        });
+        expect(streamSuggestion.mock.calls[0][0].partial).toBeFalsy();
+        expect(
+            screen.getByText(/couldn’t be found in the Markdown/),
+        ).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+        expect(onAccept).toHaveBeenCalledWith('Uno. Dos.');
     });
 
     it('refuses to apply a suggestion after the field changed', async () => {

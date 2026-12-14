@@ -971,3 +971,76 @@ html.dark {
     page-break-after: avoid;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   The visual article editor (MDXEditor, #202). Its colours are variables on
+   the editor and on the popup container it adds to <body> for menus and
+   dialogs; both carry `.article-editor`. Pointing them at the site's tokens
+   makes the editor follow the theme. MDXEditor's own dark theme leaves the
+   menus and the block-type trigger white (`--basePageBg`). Two classes, to
+   outrank MDXEditor's one-class defaults wherever its stylesheet loads.
+   --------------------------------------------------------------------------- */
+.mdxeditor.article-editor,
+.mdxeditor-popup-container.article-editor {
+  --basePageBg: var(--surface);
+  --baseBase: var(--surface);
+  --baseBgSubtle: var(--surface-muted);
+  --baseBg: var(--surface-muted);
+  --baseBgHover: var(--accent-subtle);
+  --baseBgActive: var(--accent-subtle);
+  --baseLine: var(--border);
+  --baseBorder: var(--border-strong);
+  --baseBorderHover: var(--border-strong);
+  --baseSolid: var(--muted-foreground);
+  --baseSolidHover: var(--foreground);
+  --baseText: var(--foreground);
+  --baseTextContrast: var(--foreground);
+
+  --accentBase: var(--accent-subtle);
+  --accentBgSubtle: var(--accent-subtle);
+  --accentBg: var(--accent-subtle);
+  --accentBgHover: var(--accent-subtle);
+  --accentBgActive: var(--accent-subtle);
+  --accentLine: var(--accent);
+  --accentBorder: var(--accent);
+  --accentBorderHover: var(--accent);
+  --accentSolid: var(--primary);
+  --accentSolidHover: var(--primary);
+  --accentText: var(--accent);
+  --accentTextContrast: var(--accent);
+
+  color: var(--foreground);
+}
+
+/* The toolbar sits on the muted surface, rounded to the editor's frame. */
+.mdxeditor.article-editor .mdxeditor-toolbar {
+  border-bottom: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+
+/* An "on" toggle (bold while in bold text, say) in the accent colour. */
+.mdxeditor-toolbar [data-state='on'] {
+  color: var(--accent);
+}
+.mdxeditor-toolbar [data-state='on'] svg {
+  color: var(--accent);
+}
+
+/* Menus: a border, so they stand off the page in dark mode too. */
+.mdxeditor-popup-container.article-editor [role='listbox'],
+.mdxeditor-popup-container.article-editor [role='menu'],
+.mdxeditor-popup-container.article-editor [role='dialog'] {
+  border: 1px solid var(--border-strong);
+  color: var(--foreground);
+}
+.mdxeditor-popup-container.article-editor [role='option'][data-highlighted] {
+  background-color: var(--accent-subtle);
+  color: var(--accent);
+}
+
+/* Everything clickable in the toolbar and its menus shows the pointer. */
+.mdxeditor-toolbar :is(button, [role='combobox'], select):not(:disabled, [data-disabled]),
+.mdxeditor-popup-container :is(button, [role='option'], [role='menuitem']):not(:disabled, [data-disabled]),
+.article-editor :is(select, button):not(:disabled) {
+  cursor: pointer;
+}

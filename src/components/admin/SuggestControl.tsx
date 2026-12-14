@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { SelectionRange } from '@/lib/markdown-editor';
 import {
     MAX_INSTRUCTION_CHARS,
     applySuggestion,
@@ -15,9 +16,25 @@ import { SuggestionError, streamSuggestion } from '@/lib/ai/suggest-client';
  *
  * Ask for a change (tighten, proofread, or a free-text instruction), watch
  * the suggestion stream in, then Accept or Discard it. Nothing in the field
- * changes until Accept. With a `textareaRef`, a selection in the textarea
- * limits the change to that passage.
+ * changes until Accept. With `selection`, a selected passage limits the
+ * change to that part.
  */
+
+/**
+ * Where the selected passage sits in the field's value: its range, `null`
+ * when nothing is selected, or `'unmatched'` when something is selected but
+ * can't be pinned to the Markdown (#202), so the whole field is used.
+ */
+export type SelectionReader = () => SelectionRange | 'unmatched' | null;
+
+/** A textarea's selection, for a `SelectionReader`; `null` if there's none. */
+export function textareaSelection(
+    el: HTMLTextAreaElement | null,
+): SelectionRange | null {
+    if (!el || el.selectionStart === el.selectionEnd) return null;
+    return { start: el.selectionStart, end: el.selectionEnd };
+}
+
 interface Props {
     field: ProseField;
     /** The field's visible label, e.g. "Summary". */
@@ -26,7 +43,7 @@ interface Props {
     onAccept: (next: string) => void;
     /** Read-only background sent with the request, e.g. the article title. */
     context?: string;
-    textareaRef?: RefObject<HTMLTextAreaElement | null>;
+    selection?: SelectionReader;
 }
 
 type Phase = 'idle' | 'streaming' | 'ready';
@@ -44,7 +61,7 @@ export default function SuggestControl({
     value,
     onAccept,
     context,
-    textareaRef,
+    selection,
 }: Props) {
     const panelId = useId();
     const [open, setOpen] = useState(false);
@@ -64,17 +81,21 @@ export default function SuggestControl({
     const partial =
         target !== null && target.end - target.start < target.original.length;
 
-    /** The textarea's selection if there is one, else the whole field. */
-    function currentTarget(): SuggestionTarget {
-        const el = textareaRef?.current;
-        if (el && el.value === value && el.selectionStart !== el.selectionEnd) {
+    /** The selected passage if it can be pinned, else the whole field. */
+    function currentTarget(): {
+        target: SuggestionTarget;
+        unmatched: boolean;
+    } {
+        const whole = { original: value, start: 0, end: value.length };
+        const range = selection?.() ?? null;
+        if (range === 'unmatched') return { target: whole, unmatched: true };
+        if (range && range.start < range.end && range.end <= value.length) {
             return {
-                original: value,
-                start: el.selectionStart,
-                end: el.selectionEnd,
+                target: { original: value, ...range },
+                unmatched: false,
             };
         }
-        return { original: value, start: 0, end: value.length };
+        return { target: whole, unmatched: false };
     }
 
     async function run(action: ProseAction, instructionText?: string) {
@@ -82,12 +103,16 @@ export default function SuggestControl({
         const controller = new AbortController();
         controllerRef.current = controller;
 
-        const t = currentTarget();
+        const { target: t, unmatched } = currentTarget();
         setTarget(t);
         setLast({ action, instruction: instructionText });
         setSuggestion('');
         setError(null);
-        setNotice(null);
+        setNotice(
+            unmatched
+                ? 'The selection couldn’t be found in the Markdown, so this works on the whole body.'
+                : null,
+        );
         setPhase('streaming');
 
         try {
@@ -104,7 +129,11 @@ export default function SuggestControl({
                 controller.signal,
             );
             if (stopReason === 'max_tokens') {
-                setNotice('The suggestion was cut off before it finished.');
+                setNotice((n) =>
+                    [n, 'The suggestion was cut off before it finished.']
+                        .filter(Boolean)
+                        .join(' '),
+                );
             }
             setPhase('ready');
         } catch (e) {
@@ -169,7 +198,7 @@ export default function SuggestControl({
                     aria-label={`Writing assistant for ${label}`}
                     className="mt-2 space-y-2 rounded border border-accent/30 p-3 text-sm"
                 >
-                    {textareaRef ? (
+                    {selection ? (
                         <p className="text-xs text-muted-foreground">
                             Select a passage first to work on just that part.
                         </p>
