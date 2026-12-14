@@ -2,6 +2,26 @@ import { createMcpClient } from '@bryandebaun/mcp-client';
 import { logger } from '@/lib/logger';
 import { retryTransientReads } from '@/lib/mcp-retry';
 
+type Interceptable = {
+    interceptors: {
+        request: { use: (f: <C>(config: C) => Promise<C>) => unknown };
+    };
+};
+
+/**
+ * DEV ONLY: with `MCP_DEV_DELAY_MS` set, every MCP request waits that long
+ * first, so loading states (#200) can be seen on a fast machine. Ignored in
+ * production builds, whatever the variable says.
+ */
+export function slowDownInDevelopment(instance: Interceptable) {
+    const delay = Number(process.env.MCP_DEV_DELAY_MS);
+    if (process.env.NODE_ENV === 'production' || !(delay > 0)) return;
+    instance.interceptors.request.use(async (config) => {
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        return config;
+    });
+}
+
 /**
  * Create an MCP API client for this site.
  *
@@ -46,5 +66,6 @@ export function createApi(userToken?: string) {
     });
     // A dropped connection or gateway error on a read gets one more try.
     retryTransientReads(client.instance);
+    slowDownInDevelopment(client.instance);
     return client;
 }

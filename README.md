@@ -13,6 +13,8 @@ This repo uses **pnpm** (pinned via the `packageManager` field). If you don't ha
 
 Open [http://localhost:3000](http://localhost:3000).
 
+To see the loading states on a fast connection, set `MCP_DEV_DELAY_MS` (e.g. `3000`) in `.env.local` and restart `pnpm run dev`: every call to the MCP server then waits that long first. It is ignored in production builds. Throttling the network in the browser's dev tools works too, for the page loads themselves.
+
 Note: the `build` script enforces `NODE_ENV=production` to ensure consistent production builds even when a system-level `NODE_ENV` differs. Use `pnpm run dev` for development runs.
 
 ### Authentication feature flags

@@ -8,6 +8,7 @@ import SectionNav from './SectionNav';
 import WolfMark from './brand/WolfMark';
 import { AuthContext } from '@/lib/auth';
 import { loginHref, registerHref } from '@/lib/return-to';
+import { useNavigationPending } from '@/lib/navigation-pending';
 
 const NAV = [
     { href: '/about', label: 'About' },
@@ -129,6 +130,8 @@ function AuthStatus() {
 
 export default function Header() {
     const [open, setOpen] = useState(false);
+    // The wolf blinks and twitches while a page loads (#200).
+    const loading = useNavigationPending();
     const pathname = usePathname();
     const current =
         NAV.find(({ href }) => isCurrent(pathname, href))?.href ?? null;
@@ -176,7 +179,7 @@ export default function Header() {
                     className="site-brand inline-flex items-center gap-2.5"
                     aria-label="Bryan DeBaun, home"
                 >
-                    <WolfMark className="h-7 w-auto md:h-8" />
+                    <WolfMark className="h-7 w-auto md:h-8" busy={loading} />
                     <span>BAD</span>
                 </Link>
 

@@ -8,6 +8,7 @@ function readAdminPage(): string {
         'src',
         'app',
         'admin',
+        '(dashboard)',
         'page.tsx',
     );
     return readFileSync(filePath, 'utf8');
