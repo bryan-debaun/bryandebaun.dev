@@ -3,6 +3,13 @@
 import React, { useRef, useState } from 'react';
 import Stars from '@/components/Stars';
 import { ItemStatus } from '@/lib/types';
+import {
+    fillEmpty,
+    LookupError,
+    type Suggestion,
+    type TitleLookup,
+} from '@/lib/catalog/lookup';
+import TitleCombobox from './TitleCombobox';
 
 /**
  * The create/edit dialog every catalog kind shares (#170). A kind lists its
@@ -137,7 +144,15 @@ type Props = {
     /** Throws to keep the dialog open with an error. */
     onSubmit: (values: FormValues) => Promise<void>;
     onCancel: () => void;
+    /**
+     * Suggestions and lookups from the kind's catalog (#213, #204): the title
+     * suggests matches when creating, and `byField` gets a "Look up" button.
+     */
+    lookup?: TitleLookup;
 };
+
+/** What the last lookup did, shown under the field that asked for it. */
+type LookupNote = { field: string; text: string; error?: boolean };
 
 const segmentClass = (selected: boolean, first: boolean, width: string) =>
     [
@@ -214,6 +229,7 @@ export default function CatalogForm({
     series = [],
     onSubmit,
     onCancel,
+    lookup,
 }: Props) {
     const [values, setValues] = useState<FormValues>(initial);
     // What is typed into each tags input but not yet added as a tag.
@@ -221,12 +237,75 @@ export default function CatalogForm({
     const tagInputs = useRef<Record<string, HTMLInputElement | null>>({});
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [note, setNote] = useState<LookupNote | null>(null);
+    const [lookingUp, setLookingUp] = useState(false);
 
     const idPrefix = noun.toLowerCase();
     const title = mode === 'create' ? `New ${noun}` : `Edit ${noun}`;
     const set = (name: string, v: FormValue) =>
         setValues((prev) => ({ ...prev, [name]: v }));
     const tagsOf = (name: string) => (values[name] as string[]) ?? [];
+
+    /**
+     * Look `id` up and fill the fields still empty; nothing typed is
+     * overwritten. `field` is where the result is reported.
+     */
+    async function fillFrom(field: string, id: string, notFound: string) {
+        if (!lookup) return;
+        setLookingUp(true);
+        setNote({ field, text: `Looking up in ${lookup.sourceName}…` });
+        try {
+            const found = await lookup.lookup(id);
+            setValues((prev) => fillEmpty(prev, found));
+            setNote({
+                field,
+                text: `Filled the empty fields from ${lookup.sourceName}. Check them before saving.`,
+            });
+        } catch (e) {
+            setNote({
+                field,
+                error: true,
+                text:
+                    e instanceof LookupError && e.status === 404
+                        ? notFound
+                        : `${lookup.sourceName} is unavailable right now; fill the form by hand.`,
+            });
+        } finally {
+            setLookingUp(false);
+        }
+    }
+
+    function pickSuggestion(s: Suggestion) {
+        // The pick is the title; the rest only fills what's empty.
+        set('title', s.title);
+        void fillFrom(
+            'title',
+            s.lookupId,
+            `${lookup?.sourceName} has no details for that title.`,
+        );
+    }
+
+    function lookUpField(name: string) {
+        const by = lookup?.byField;
+        if (!by) return;
+        const value = String(values[name] ?? '').trim();
+        const invalid = by.invalid(value);
+        if (invalid) {
+            setNote({ field: name, text: invalid, error: true });
+            return;
+        }
+        void fillFrom(name, value, by.notFound);
+    }
+
+    const noteFor = (name: string) =>
+        note?.field === name ? (
+            <p
+                role="status"
+                className={`mt-1 text-xs ${note.error ? 'text-red-600' : 'text-muted-foreground'}`}
+            >
+                {note.text}
+            </p>
+        ) : null;
 
     function withTag(tags: string[], raw: string): string[] {
         const name = raw.trim();
@@ -507,6 +586,79 @@ export default function CatalogForm({
         const onChange = (
             e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
         ) => set(f.name, e.target.value);
+
+        if (
+            f.type === 'text' &&
+            f.name === 'title' &&
+            lookup &&
+            mode === 'create'
+        ) {
+            return (
+                <div key={f.name}>
+                    <TitleCombobox
+                        id={id}
+                        label={f.label}
+                        value={value}
+                        onChange={(v) => set(f.name, v)}
+                        onPick={pickSuggestion}
+                        suggest={lookup.suggest}
+                        required={f.required}
+                        autoFocus={index === 0}
+                        hint={
+                            <>
+                                Suggestions from{' '}
+                                <a
+                                    href={lookup.sourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="underline"
+                                >
+                                    {lookup.sourceName}
+                                </a>
+                                .{lookup.notice ? ` ${lookup.notice}` : ''}
+                            </>
+                        }
+                    />
+                    {noteFor(f.name)}
+                </div>
+            );
+        }
+
+        if (f.type === 'text' && lookup?.byField?.name === f.name) {
+            return (
+                <div key={f.name}>
+                    <label htmlFor={id} className="block text-sm font-medium">
+                        {f.label}
+                    </label>
+                    <div className="mt-1 flex gap-2">
+                        <input
+                            id={id}
+                            type="text"
+                            className="w-full form-input"
+                            value={value}
+                            onChange={onChange}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    // Look up rather than submit the form.
+                                    e.preventDefault();
+                                    lookUpField(f.name);
+                                }
+                            }}
+                        />
+                        <button
+                            type="button"
+                            className="btn btn--outline shrink-0"
+                            onClick={() => lookUpField(f.name)}
+                            disabled={lookingUp || !value.trim()}
+                        >
+                            Look up
+                        </button>
+                    </div>
+                    {noteFor(f.name)}
+                </div>
+            );
+        }
+
         return (
             <div key={f.name}>
                 <label htmlFor={id} className="block text-sm font-medium">

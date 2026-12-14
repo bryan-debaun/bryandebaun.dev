@@ -101,9 +101,12 @@ describe('GamesTable', () => {
         expect(screen.getByText('PC')).toBeTruthy();
 
         fireEvent.click(screen.getByRole('button', { name: '+ New Game' }));
-        fireEvent.change(screen.getByLabelText(/title/i), {
-            target: { value: 'Tunic' },
-        });
+        fireEvent.change(
+            screen.getByLabelText(/title/i, { selector: 'input' }),
+            {
+                target: { value: 'Tunic' },
+            },
+        );
         fireEvent.submit(screen.getByRole('button', { name: 'Create' }));
         expect((await screen.findByRole('alert')).textContent).toBe(
             'Platform is required.',

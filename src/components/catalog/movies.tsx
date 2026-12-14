@@ -3,6 +3,7 @@
 import type {
     CreateMovieRequest,
     Movie,
+    MovieDraft,
     UpdateMovieRequest,
     Series,
 } from '@bryandebaun/mcp-client';
@@ -15,6 +16,12 @@ import {
     titleColumn,
 } from './columns';
 import { catalogClient } from '@/lib/catalog/client';
+import {
+    fetchDraft,
+    fetchSuggestions,
+    movieDraftValues,
+    type TitleLookup,
+} from '@/lib/catalog/lookup';
 
 type MovieUpdate = Omit<UpdateMovieRequest, 'id'>;
 
@@ -26,9 +33,23 @@ const fields: FieldSpec[] = [
     { type: 'textarea', name: 'description', label: 'Description' },
     { type: 'date', name: 'releasedAt', label: 'Released' },
     { type: 'text', name: 'imdbId', label: 'IMDb ID' },
+    { type: 'text', name: 'tmdbId', label: 'TMDB ID' },
     { type: 'rating' },
     { type: 'series' },
 ];
+
+/**
+ * TMDB, through the admin routes (#213). Its terms ask for the credit and
+ * the notice wherever its data is shown.
+ */
+const lookup: TitleLookup = {
+    sourceName: 'TMDB',
+    sourceUrl: 'https://www.themoviedb.org',
+    notice: 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
+    suggest: (q, signal) => fetchSuggestions('movies', q, signal),
+    lookup: async (id) =>
+        movieDraftValues(await fetchDraft<MovieDraft>('movies', 'tmdbId', id)),
+};
 
 export const movieKind: CatalogKind<Movie, CreateMovieRequest, MovieUpdate> = {
     key: 'movies',
@@ -49,6 +70,7 @@ export const movieKind: CatalogKind<Movie, CreateMovieRequest, MovieUpdate> = {
         statusColumn<Movie>(),
     ],
     fields,
+    lookup,
     toCreate: async (v) =>
         ({
             ...toRequestBody(fields, v, 'create'),

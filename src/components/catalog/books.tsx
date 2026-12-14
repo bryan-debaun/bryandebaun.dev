@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type {
     AuthorWithBooks,
+    BookDraft,
     BookWithAuthors,
     CreateAuthorRequest,
     CreateBookRequest,
@@ -22,6 +23,13 @@ import {
     wideOnly,
 } from './columns';
 import { catalogClient } from '@/lib/catalog/client';
+import {
+    bookDraftValues,
+    fetchDraft,
+    fetchSuggestions,
+    type TitleLookup,
+} from '@/lib/catalog/lookup';
+import { isValidIsbn, normalizeIsbn } from '@/lib/isbn';
 
 const href = (b: BookWithAuthors) => `/books/${b.id}`;
 
@@ -101,6 +109,27 @@ async function resolveAuthorIds(names: string[]): Promise<number[]> {
     return ids;
 }
 
+/** Open Library, through the admin routes (#213); the ISBN is looked up too (#204). */
+const lookup: TitleLookup = {
+    sourceName: 'Open Library',
+    sourceUrl: 'https://openlibrary.org',
+    suggest: (q, signal) => fetchSuggestions('books', q, signal),
+    lookup: async (isbn) =>
+        bookDraftValues(
+            await fetchDraft<BookDraft>(
+                'books',
+                'isbn',
+                normalizeIsbn(isbn) ?? isbn,
+            ),
+        ),
+    byField: {
+        name: 'isbn',
+        invalid: (v) =>
+            isValidIsbn(v) ? null : "That isn't a valid ISBN-10 or ISBN-13.",
+        notFound: 'No book found for that ISBN.',
+    },
+};
+
 export const bookKind: CatalogKind<
     BookWithAuthors,
     CreateBookRequest,
@@ -129,6 +158,7 @@ export const bookKind: CatalogKind<
         statusColumn<BookWithAuthors>(),
     ],
     fields,
+    lookup,
     toValues: (b) => ({
         ...initialValues(fields, b),
         authors: (b.authors ?? []).map((a) => a.name),

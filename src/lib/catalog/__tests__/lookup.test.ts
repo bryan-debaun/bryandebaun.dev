@@ -1,0 +1,144 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type {
+    BookDraft,
+    MovieDraft,
+    VideoGameDraft,
+} from '@bryandebaun/mcp-client';
+import {
+    bookDraftValues,
+    fetchDraft,
+    fetchSuggestions,
+    fillEmpty,
+    gameDraftValues,
+    LookupError,
+    movieDraftValues,
+} from '../lookup';
+
+const source = { name: 'TMDB' as const, id: '1', url: 'https://x' };
+
+describe('fillEmpty (#213)', () => {
+    it('fills empty fields and never overwrites what was typed', () => {
+        expect(
+            fillEmpty(
+                {
+                    title: 'Dune',
+                    description: '',
+                    isbn: '  ',
+                    authors: [],
+                    rating: null,
+                    status: 'COMPLETED',
+                },
+                {
+                    title: 'Dune (Deluxe)',
+                    description: 'Arrakis.',
+                    isbn: '9780441172719',
+                    authors: ['Frank Herbert'],
+                    status: 'NOT_STARTED',
+                },
+            ),
+        ).toEqual({
+            title: 'Dune',
+            description: 'Arrakis.',
+            isbn: '9780441172719',
+            authors: ['Frank Herbert'],
+            rating: null,
+            status: 'COMPLETED',
+        });
+    });
+
+    it('leaves a field empty when the lookup has nothing for it', () => {
+        expect(fillEmpty({ imdbId: '' }, { imdbId: '' })).toEqual({
+            imdbId: '',
+        });
+    });
+});
+
+describe('draft values', () => {
+    it('a book: date as a date input wants it, authors by name', () => {
+        const draft: BookDraft = {
+            title: 'Dune',
+            description: null,
+            isbn: '9780441172719',
+            publishedAt: '1965-01-01',
+            authors: ['Frank Herbert'],
+            coverUrl: null,
+            source: { ...source, name: 'Open Library' },
+        };
+        expect(bookDraftValues(draft)).toEqual({
+            title: 'Dune',
+            description: '',
+            isbn: '9780441172719',
+            publishedAt: '1965-01-01',
+            authors: ['Frank Herbert'],
+        });
+    });
+
+    it('a movie: its TMDB and IMDb ids', () => {
+        const draft: MovieDraft = {
+            title: 'Heat',
+            description: 'Thief.',
+            releasedAt: '1995-12-15',
+            tmdbId: '949',
+            imdbId: null,
+            directors: ['Michael Mann'],
+            posterUrl: null,
+            source,
+        };
+        expect(movieDraftValues(draft)).toEqual({
+            title: 'Heat',
+            description: 'Thief.',
+            releasedAt: '1995-12-15',
+            tmdbId: '949',
+            imdbId: '',
+        });
+    });
+
+    it('a game: the platform only when there is exactly one', () => {
+        const draft = (platforms: VideoGameDraft['platforms']) =>
+            ({
+                title: 'Hades',
+                description: null,
+                releasedAt: '2020-09-17',
+                igdbId: '113112',
+                platforms,
+                developers: [],
+                coverUrl: null,
+                source: { ...source, name: 'IGDB' },
+            }) satisfies VideoGameDraft;
+        expect(gameDraftValues(draft(['PC'])).platform).toBe('PC');
+        expect(gameDraftValues(draft(['PC', 'Xbox'])).platform).toBe('');
+        expect(gameDraftValues(draft([])).platform).toBe('');
+    });
+});
+
+describe('fetching through the admin routes', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('asks the kind’s suggest route with the query encoded', async () => {
+        const fetchMock = vi.fn(
+            async (_url: string) =>
+                new Response('{"suggestions":[{"title":"Heat"}]}'),
+        );
+        vi.stubGlobal('fetch', fetchMock);
+        const found = await fetchSuggestions('movies', 'heat & dust');
+        expect(found).toEqual([{ title: 'Heat' }]);
+        expect(fetchMock.mock.calls[0][0]).toBe(
+            '/api/admin/movies/suggest?q=heat%20%26%20dust',
+        );
+    });
+
+    it('a failure is a LookupError with the route’s status and message', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(
+                async () =>
+                    new Response('{"error":"Book not found"}', { status: 404 }),
+            ),
+        );
+        const err = await fetchDraft('books', 'isbn', '978-0').catch(
+            (e: unknown) => e,
+        );
+        expect(err).toBeInstanceOf(LookupError);
+        expect(err).toMatchObject({ status: 404, message: 'Book not found' });
+    });
+});

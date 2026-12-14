@@ -12,8 +12,8 @@ importers:
         specifier: ^1.20.0
         version: 1.20.0(zod@4.6.7)
       '@bryandebaun/mcp-client':
-        specifier: 1.9.0
-        version: 1.9.0
+        specifier: 1.11.0
+        version: 1.11.0
       '@radix-ui/react-select':
         specifier: ^2.4.3
         version: 2.4.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -368,8 +368,8 @@ packages:
     resolution: {integrity: sha512-ctxtJ/eA+t+6q2++vj5j7FYX3nRu311q1wfYH3xjlLOsczhlhxAg2FWNUXhpGvAw3BWo1xBcvOV6/YLc2r5FJw==}
     hasBin: true
 
-  '@bryandebaun/mcp-client@1.9.0':
-    resolution: {integrity: sha512-PXFL20oVeYh889yceYyPdfmhJVZKSYQWuFBTyjr+3ntP6TOk/l47NKm2BHt2qYMvt2wDlH7HsiBPc9LRze7ivQ==}
+  '@bryandebaun/mcp-client@1.11.0':
+    resolution: {integrity: sha512-1v+xgm4TbFi3RoJT8vpRgczWVcNivRQYzkknd4jOSLZfS25+puEwJS4lrpuu1V7WGLGnJrSZf0e8xN58kg6UUw==}
     engines: {node: '>=20'}
 
   '@colors/colors@1.5.0':
@@ -5916,7 +5916,7 @@ snapshots:
     dependencies:
       css-tree: 3.1.0
 
-  '@bryandebaun/mcp-client@1.9.0':
+  '@bryandebaun/mcp-client@1.11.0':
     dependencies:
       axios: 1.22.0
     transitivePeerDependencies:

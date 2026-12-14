@@ -31,17 +31,23 @@ Feature: The admin API rejects everyone who is not an admin
       | POST   | /api/admin/books                     |
       | DELETE | /api/admin/books/1                   |
       | PATCH  | /api/admin/books/1                   |
+      | GET    | /api/admin/books/lookup              |
+      | GET    | /api/admin/books/suggest             |
       | POST   | /api/admin/creators                  |
       | DELETE | /api/admin/creators/1                |
       | PATCH  | /api/admin/creators/1                |
       | POST   | /api/admin/games                     |
       | DELETE | /api/admin/games/1                   |
       | PATCH  | /api/admin/games/1                   |
+      | GET    | /api/admin/games/lookup              |
+      | GET    | /api/admin/games/suggest             |
       | POST   | /api/admin/invites                   |
       | DELETE | /api/admin/invites/1                 |
       | POST   | /api/admin/movies                    |
       | DELETE | /api/admin/movies/1                  |
       | PATCH  | /api/admin/movies/1                  |
+      | GET    | /api/admin/movies/lookup             |
+      | GET    | /api/admin/movies/suggest            |
       | GET    | /api/admin/resume                    |
       | PUT    | /api/admin/resume                    |
       | GET    | /api/admin/resume-requests           |
@@ -76,17 +82,23 @@ Feature: The admin API rejects everyone who is not an admin
       | POST   | /api/admin/books                     |
       | DELETE | /api/admin/books/1                   |
       | PATCH  | /api/admin/books/1                   |
+      | GET    | /api/admin/books/lookup              |
+      | GET    | /api/admin/books/suggest             |
       | POST   | /api/admin/creators                  |
       | DELETE | /api/admin/creators/1                |
       | PATCH  | /api/admin/creators/1                |
       | POST   | /api/admin/games                     |
       | DELETE | /api/admin/games/1                   |
       | PATCH  | /api/admin/games/1                   |
+      | GET    | /api/admin/games/lookup              |
+      | GET    | /api/admin/games/suggest             |
       | POST   | /api/admin/invites                   |
       | DELETE | /api/admin/invites/1                 |
       | POST   | /api/admin/movies                    |
       | DELETE | /api/admin/movies/1                  |
       | PATCH  | /api/admin/movies/1                  |
+      | GET    | /api/admin/movies/lookup             |
+      | GET    | /api/admin/movies/suggest            |
       | GET    | /api/admin/resume                    |
       | PUT    | /api/admin/resume                    |
       | GET    | /api/admin/resume-requests           |
