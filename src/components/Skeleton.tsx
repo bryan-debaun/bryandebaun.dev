@@ -8,10 +8,7 @@ export default function Skeleton({
     children?: React.ReactNode;
 }) {
     return (
-        <div
-            className={`animate-pulse bg-border rounded ${className}`}
-            aria-hidden
-        >
+        <div className={`skeleton rounded ${className}`} aria-hidden>
             {children}
         </div>
     );

@@ -1,5 +1,5 @@
 import Skeleton from '@/components/Skeleton';
-import SlowNotice from './SlowNotice';
+import LoadingCue from './LoadingCue';
 
 /**
  * Route loading states (#200): placeholders shaped like the page that is
@@ -8,26 +8,29 @@ import SlowNotice from './SlowNotice';
  */
 
 /**
- * The loading region: says what is loading to assistive tech (the
- * placeholders themselves are hidden from it) and, after a while, that it's
- * still coming.
+ * The loading region: the loading cue (a pill saying what is loading, with
+ * the wolf) floating over placeholders shaped like the page. The placeholders
+ * are hidden from assistive tech; the cue's line is the region's text.
  */
 export function LoadingRegion({
     label,
     slow = 'Still loading. The server may be waking up.',
     children,
 }: {
-    /** What is loading, for screen readers: "Loading the media library". */
+    /** What is loading: "Loading the media library". */
     label: string;
-    /** Shown after a few seconds; `null` for none. */
+    /** Said instead after a few seconds; `null` keeps the label. */
     slow?: string | null;
     children: React.ReactNode;
 }) {
     return (
-        <div role="status" aria-live="polite" aria-busy="true">
-            <span className="sr-only">{label}</span>
-            {/* Always mounted: it also holds the header's loading cue. */}
-            <SlowNotice>{slow}</SlowNotice>
+        <div
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+            className="relative"
+        >
+            <LoadingCue label={label} slow={slow} />
             <div aria-hidden="true">{children}</div>
         </div>
     );

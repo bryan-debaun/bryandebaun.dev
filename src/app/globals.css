@@ -662,6 +662,52 @@ html.dark {
 }
 
 /* ---------------------------------------------------------------------------
+   Loading placeholders (#200; Skeleton). One soft accent highlight sweeps
+   across the viewport: the gradient is fixed to the viewport, so every bar
+   lights up as the same wave passes, rather than each pulsing alone.
+   --------------------------------------------------------------------------- */
+.skeleton {
+  background-color: var(--border);
+  background-image: linear-gradient(
+    100deg,
+    transparent 35%,
+    color-mix(in oklab, var(--accent) 28%, transparent) 50%,
+    transparent 65%
+  );
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.8s ease-in-out infinite;
+}
+
+@keyframes skeleton-sweep {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* The loading cue fades in after a beat, so a quick load never flashes it. */
+.loading-cue {
+  animation: loading-cue-in 250ms ease-out 300ms both;
+}
+
+@keyframes loading-cue-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    The header's wolf while a page loads (#200; WolfMark `busy`). A 2.4s loop:
    an ear flick almost at once (so even a short wait shows life), a blink, a
    second flick, a second blink. Each part turns about its own box: the eye
@@ -864,6 +910,7 @@ html.dark {
     animation-delay: 0ms !important;
   }
 
+  .skeleton,
   .wolf-busy .wolf-eye,
   .wolf-busy .wolf-ear,
   .now-playing-eq span {
