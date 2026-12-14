@@ -108,6 +108,9 @@ export function albumDraftValues(d: AlbumDraft): FormValues {
         releasedAt: day(d.releasedAt),
         artists: d.artists,
         coverUrl: d.coverUrl ?? '',
+        musicbrainzId: d.musicbrainzId,
+        upc: d.upc ?? '',
+        spotifyId: d.spotifyId ?? '',
     };
 }
 

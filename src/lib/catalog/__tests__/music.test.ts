@@ -1,5 +1,54 @@
 import { describe, expect, it } from 'vitest';
-import { byRelease, isWebUrl, spotifyUrl } from '../music';
+import {
+    albumLookupQuery,
+    byRelease,
+    formatLength,
+    isSpotifyAlbum,
+    isWebUrl,
+    spotifyUrl,
+} from '../music';
+
+describe('album lookups (mcp-server#284)', () => {
+    it('asks by release group, barcode or Spotify album, by the id shape', () => {
+        const group = 'B1392450-e666-3926-a536-22c65f834433';
+        expect(albumLookupQuery(` ${group} `)).toEqual({
+            musicbrainzId: group,
+        });
+        expect(albumLookupQuery('634904-032425')).toEqual({
+            upc: '634904-032425',
+        });
+        expect(albumLookupQuery('5vkqYmiPBYLaalcmjujWxK')).toEqual({
+            spotifyId: '5vkqYmiPBYLaalcmjujWxK',
+        });
+    });
+
+    it('knows a Spotify album id, URI or link', () => {
+        const id = '5vkqYmiPBYLaalcmjujWxK';
+        expect(isSpotifyAlbum(id)).toBe(true);
+        expect(isSpotifyAlbum(`spotify:album:${id}`)).toBe(true);
+        expect(isSpotifyAlbum(`https://open.spotify.com/album/${id}`)).toBe(
+            true,
+        );
+        expect(
+            isSpotifyAlbum(`https://open.spotify.com/intl-de/album/${id}?si=x`),
+        ).toBe(true);
+        expect(isSpotifyAlbum(`https://open.spotify.com/artist/${id}`)).toBe(
+            false,
+        );
+        expect(isSpotifyAlbum('in rainbows')).toBe(false);
+    });
+});
+
+describe('formatLength', () => {
+    it('reads like a player: minutes and seconds, hours when there are some', () => {
+        expect(formatLength(238120)).toBe('3:58');
+        expect(formatLength(62_000)).toBe('1:02');
+        expect(formatLength(3_723_000)).toBe('1:02:03');
+        expect(formatLength(0)).toBe('0:00');
+        expect(formatLength(null)).toBeUndefined();
+        expect(formatLength(-1)).toBeUndefined();
+    });
+});
 
 describe('spotifyUrl (#205)', () => {
     it('links a stored id to its open.spotify.com page', () => {

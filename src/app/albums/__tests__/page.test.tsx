@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
@@ -61,6 +61,91 @@ describe('Album page (#205)', () => {
         expect(
             screen.getByRole('link', { name: 'Music' }).getAttribute('href'),
         ).toBe('/media?tab=music');
+    });
+
+    it('lists the tracks with their lengths, and links to MusicBrainz (mcp-server#284)', async () => {
+        catalog.getAlbum.mockResolvedValue({
+            ...album,
+            musicbrainzId: 'b1392450-e666-3926-a536-22c65f834433',
+            tracks: [
+                {
+                    disc: 1,
+                    position: 1,
+                    number: '1',
+                    title: 'Everything in Its Right Place',
+                    lengthMs: 251_000,
+                    isrc: null,
+                },
+                {
+                    disc: 1,
+                    position: 2,
+                    number: '2',
+                    title: 'Kid A',
+                    lengthMs: 284_000,
+                    isrc: null,
+                },
+            ],
+        });
+        render(await page('2'));
+        const list = screen.getByRole('list', { name: 'Tracks' });
+        const rows = within(list).getAllByRole('listitem');
+        expect(rows.map((r) => r.textContent)).toEqual([
+            '1Everything in Its Right Place4:11',
+            '2Kid A4:44',
+        ]);
+        expect(screen.getByText('2 tracks, 8:55')).toBeTruthy();
+        expect(
+            screen
+                .getByRole('link', { name: 'View on MusicBrainz' })
+                .getAttribute('href'),
+        ).toBe(
+            'https://musicbrainz.org/release-group/b1392450-e666-3926-a536-22c65f834433',
+        );
+    });
+
+    it('splits a multi-disc album by disc, and leaves out an unknown runtime', async () => {
+        catalog.getAlbum.mockResolvedValue({
+            ...album,
+            tracks: [
+                {
+                    disc: 1,
+                    position: 1,
+                    number: 'A1',
+                    title: 'One',
+                    lengthMs: 60_000,
+                    isrc: null,
+                },
+                {
+                    disc: 2,
+                    position: 1,
+                    number: 'B1',
+                    title: 'Two',
+                    lengthMs: null,
+                    isrc: null,
+                },
+            ],
+        });
+        render(await page('2'));
+        expect(
+            within(screen.getByRole('list', { name: 'Disc 1' })).getByText(
+                'One',
+            ),
+        ).toBeTruthy();
+        expect(
+            within(screen.getByRole('list', { name: 'Disc 2' })).getByText(
+                'Two',
+            ),
+        ).toBeTruthy();
+        expect(screen.getByText('2 tracks')).toBeTruthy();
+    });
+
+    it('shows no Tracks section before the tracks are fetched', async () => {
+        catalog.getAlbum.mockResolvedValue({ ...album, tracks: [] });
+        render(await page('2'));
+        expect(screen.queryByRole('heading', { name: 'Tracks' })).toBeNull();
+        expect(
+            screen.queryByRole('link', { name: 'View on MusicBrainz' }),
+        ).toBeNull();
     });
 
     it('draws no cover that is not a web image', async () => {

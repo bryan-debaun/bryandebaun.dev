@@ -120,6 +120,8 @@ describe('album draft values (#205)', () => {
             albumType: 'ALBUM',
             releasedAt: '2000-10-02',
             musicbrainzId: 'b1392450-e666-3926-a536-22c65f834433',
+            upc: null,
+            spotifyId: null,
             artists: ['Radiohead'],
             coverUrl: 'https://coverartarchive.org/x.jpg',
             source: { ...source, name: 'MusicBrainz' },
@@ -130,10 +132,24 @@ describe('album draft values (#205)', () => {
             releasedAt: '2000-10-02',
             artists: ['Radiohead'],
             coverUrl: 'https://coverartarchive.org/x.jpg',
+            musicbrainzId: 'b1392450-e666-3926-a536-22c65f834433',
+            upc: '',
+            spotifyId: '',
         });
         expect(albumDraftValues({ ...draft, coverUrl: null }).coverUrl).toBe(
             '',
         );
+        // Found by Spotify link (mcp-server#284): both ids come back.
+        expect(
+            albumDraftValues({
+                ...draft,
+                upc: '634904032425',
+                spotifyId: '5vkqYmiPBYLaalcmjujWxK',
+            }),
+        ).toMatchObject({
+            upc: '634904032425',
+            spotifyId: '5vkqYmiPBYLaalcmjujWxK',
+        });
     });
 });
 

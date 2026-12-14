@@ -45,10 +45,16 @@ const draft: AlbumDraft = {
     albumType: 'ALBUM',
     releasedAt: '2007-10-10',
     musicbrainzId: 'mb-1',
+    upc: null,
+    spotifyId: null,
     artists: ['Radiohead'],
     coverUrl: 'https://coverartarchive.org/release-group/mb-1/front-250',
     source: { name: 'MusicBrainz', id: 'mb-1', url: 'https://musicbrainz.org' },
 };
+
+const SPOTIFY_ID = '5vkqYmiPBYLaalcmjujWxK';
+const SPOTIFY_LINK = `https://open.spotify.com/album/${SPOTIFY_ID}`;
+const SPOTIFY_LINK_QUERY = encodeURIComponent(SPOTIFY_LINK);
 
 let sent: { url: string; method: string; body?: unknown }[];
 const writes = () => sent.filter((c) => c.method !== 'GET');
@@ -86,8 +92,16 @@ beforeEach(() => {
                         ],
                     }),
                 );
-            if (url === '/api/admin/albums/lookup?musicbrainzId=mb-1')
+            if (url === '/api/admin/albums/lookup?id=mb-1')
                 return new Response(JSON.stringify(draft));
+            if (url === `/api/admin/albums/lookup?id=${SPOTIFY_LINK_QUERY}`)
+                return new Response(
+                    JSON.stringify({
+                        ...draft,
+                        upc: '634904032425',
+                        spotifyId: SPOTIFY_ID,
+                    }),
+                );
             if (method === 'GET') return new Response('{"x":[]}');
             if (url.endsWith('/reviews'))
                 return new Response(JSON.stringify({ id: 9, ...body }), {
@@ -197,6 +211,52 @@ describe('AlbumsTable (#205)', () => {
                 .getByRole('radio', { name: 'Album' })
                 .getAttribute('aria-checked'),
         ).toBe('true');
+        // Saved with its release group, so the server fetches the tracks.
+        expect(
+            (
+                screen.getByLabelText(
+                    'MusicBrainz release group ID',
+                ) as HTMLInputElement
+            ).value,
+        ).toBe('mb-1');
+        fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        expect(writes().at(-1)?.body).toMatchObject({
+            title: 'In Rainbows',
+            musicbrainzId: 'mb-1',
+        });
+    });
+
+    it('looks a new album up by its Spotify link (mcp-server#284)', async () => {
+        wrap(<AlbumsTable albums={[]} isAdmin />);
+        fireEvent.click(screen.getByRole('button', { name: '+ New Album' }));
+        const spotify = screen.getByLabelText('Spotify link or ID');
+        fireEvent.change(spotify, { target: { value: 'not a link' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Look up' }));
+        expect(
+            await screen.findByText("That isn't a Spotify album link or ID."),
+        ).toBeTruthy();
+
+        fireEvent.change(spotify, { target: { value: SPOTIFY_LINK } });
+        fireEvent.click(screen.getByRole('button', { name: 'Look up' }));
+        await waitFor(() =>
+            expect(
+                (
+                    screen.getByLabelText(
+                        'Barcode (UPC or EAN)',
+                    ) as HTMLInputElement
+                ).value,
+            ).toBe('634904032425'),
+        );
+        expect(
+            (
+                screen.getByLabelText(/Title/, {
+                    selector: 'input',
+                }) as HTMLInputElement
+            ).value,
+        ).toBe('In Rainbows');
+        // What was typed stays: the link, not the bare id.
+        expect((spotify as HTMLInputElement).value).toBe(SPOTIFY_LINK);
     });
 
     it('sends the artists on every edit, so removing them all clears them', async () => {

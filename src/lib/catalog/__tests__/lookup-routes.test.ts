@@ -124,22 +124,33 @@ describe('lookup routes (#213, #204)', () => {
         expect(logger.error).toHaveBeenCalled();
     });
 
-    it('albums suggest and look up by MusicBrainz release group (#205)', async () => {
+    it('albums suggest, and look up by release group, barcode or Spotify album (#205, mcp-server#284)', async () => {
         api.api.suggestAlbums.mockResolvedValue({ data: { suggestions: [] } });
         await albumLookups.suggest(get('/api/admin/albums/suggest?q=kid%20a'));
         expect(api.api.suggestAlbums).toHaveBeenCalledWith({ q: 'kid a' });
         api.api.lookupAlbums.mockResolvedValue({ data: { title: 'Kid A' } });
+        const group = 'b1392450-e666-3926-a536-22c65f834433';
+        await albumLookups.lookup(get(`/api/admin/albums/lookup?id=${group}`));
+        expect(api.api.lookupAlbums).toHaveBeenLastCalledWith({
+            musicbrainzId: group,
+        });
         await albumLookups.lookup(
-            get('/api/admin/albums/lookup?musicbrainzId=b139'),
+            get('/api/admin/albums/lookup?id=634904032425'),
         );
-        expect(api.api.lookupAlbums).toHaveBeenCalledWith({
-            musicbrainzId: 'b139',
+        expect(api.api.lookupAlbums).toHaveBeenLastCalledWith({
+            upc: '634904032425',
+        });
+        await albumLookups.lookup(
+            get(
+                '/api/admin/albums/lookup?id=spotify%3Aalbum%3A5vkqYmiPBYLaalcmjujWxK',
+            ),
+        );
+        expect(api.api.lookupAlbums).toHaveBeenLastCalledWith({
+            spotifyId: 'spotify:album:5vkqYmiPBYLaalcmjujWxK',
         });
         const missing = await albumLookups.lookup(
             get('/api/admin/albums/lookup'),
         );
-        expect(await missing.json()).toEqual({
-            error: 'Expected musicbrainzId',
-        });
+        expect(await missing.json()).toEqual({ error: 'Expected id' });
     });
 });

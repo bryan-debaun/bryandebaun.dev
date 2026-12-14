@@ -27,6 +27,7 @@ import {
     fetchSuggestions,
     type TitleLookup,
 } from '@/lib/catalog/lookup';
+import { isSpotifyAlbum } from '@/lib/catalog/music';
 
 /**
  * Albums, EPs, singles, compilations and live records (#205), each crediting
@@ -86,6 +87,12 @@ const fields: FieldSpec[] = [
     { type: 'textarea', name: 'description', label: 'Description' },
     { type: 'url', name: 'coverUrl', label: 'Cover image URL' },
     { type: 'text', name: 'spotifyId', label: 'Spotify link or ID' },
+    {
+        type: 'text',
+        name: 'musicbrainzId',
+        label: 'MusicBrainz release group ID',
+    },
+    { type: 'text', name: 'upc', label: 'Barcode (UPC or EAN)' },
     { type: 'rating' },
 ];
 
@@ -94,16 +101,25 @@ const artists = catalogClient<Artist, CreateArtistRequest>({
     listKey: 'artists',
 });
 
-/** MusicBrainz, through the admin routes (#205, mcp-server#285). */
+/**
+ * MusicBrainz, through the admin routes (#205, mcp-server#285). A pasted
+ * Spotify link is looked up too, by the barcode Spotify has for it
+ * (mcp-server#284). Saving with a MusicBrainz id fetches the track list.
+ */
 const lookup: TitleLookup = {
     sourceName: 'MusicBrainz',
     sourceUrl: 'https://musicbrainz.org',
     notice: 'Covers from the Cover Art Archive.',
     suggest: (q, signal) => fetchSuggestions('albums', q, signal),
     lookup: async (id) =>
-        albumDraftValues(
-            await fetchDraft<AlbumDraft>('albums', 'musicbrainzId', id),
-        ),
+        albumDraftValues(await fetchDraft<AlbumDraft>('albums', 'id', id)),
+    byField: {
+        name: 'spotifyId',
+        invalid: (v) =>
+            isSpotifyAlbum(v) ? null : "That isn't a Spotify album link or ID.",
+        notFound:
+            'MusicBrainz has no album with the barcode Spotify gives for that one.',
+    },
 };
 
 export const albumKind: CatalogKind<
