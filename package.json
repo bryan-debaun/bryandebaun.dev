@@ -108,7 +108,7 @@
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "6.0.3",
+    "typescript": "7.0.2",
     "vitest": "^4.0.18",
     "vitest-axe": "^0.1.0"
   }

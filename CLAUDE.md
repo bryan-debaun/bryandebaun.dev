@@ -145,7 +145,13 @@ linter. Biome only formats, and only `src/`. The bulk reformat is listed in
 `.git-blame-ignore-revs`. Casting through `unknown` is a lint error
 (`no-restricted-syntax`) outside tests and scripts: narrow the value instead.
 
-TypeScript stays on 5.x until typescript-eslint and Next support TS 7 (#165).
+TypeScript is 7 (#165): `tsc` and `next build`'s type check (Next's TypeScript
+CLI mode, the default since 16.5) both run the native compiler. TypeScript 7 has
+no classic compiler API, which typescript-eslint still loads, so `.pnpmfile.cjs`
+gives the typescript-eslint packages TypeScript 6 as their own dependency (and
+drops `eslint-config-next`'s copy of their peer range). Delete that file once
+typescript-eslint supports TypeScript 7; `pnpm peers check` will then pass
+without it.
 
 ## CI
 
