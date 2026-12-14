@@ -64,7 +64,7 @@ If a new word is flagged by `cspell`, add it to `cspell.json` under `words`.
 
 ### Markdown doc linting
 
-Plain Markdown docs (`README.md`, `docs/**/*.md`) are linted by the `remark` CLI via `pnpm run lint:content`, configured in `.remarkrc.json`. This config intentionally contains **only** plain-Markdown plugins (`remark-frontmatter` + the lint preset) — do **not** add `remark-mdx` here, or remark will try to parse plain Markdown as MDX and fail on characters like `/`.
+Plain Markdown docs (`README.md`, `docs/**/*.md`) are linted by the `remark` CLI via `pnpm run lint:content`, configured in `.remarkrc.json`. This config intentionally contains **only** plain-Markdown plugins (`remark-frontmatter` + the lint preset).
 
 > Requires `remark-frontmatter` v5+ (it depends on `mdast-util-frontmatter` v2, compatible with the `unified@11`/`mdast` v2 stack). Pinning the older v4 reintroduces the `Cannot set properties of undefined (setting 'value')` parser crash — see Issue #22.
 
@@ -72,21 +72,21 @@ Plain Markdown docs (`README.md`, `docs/**/*.md`) are linted by the `remark` CLI
 
 The repository includes a small Playwright-based audit script used in CI to capture accessibility reports and full-page screenshots for visual review.
 
-- Run locally: `pnpm run a11y:local -- --url http://localhost:3000 --outDir artifacts/a11y` (the script will capture `/`, `/about`, and `/philosophy` by default)
+- Run locally: `pnpm run a11y:local -- --url http://localhost:3000 --outDir artifacts/a11y` (the script will capture `/`, `/about`, and `/writing` by default)
 - CI: `pnpm run a11y:ci` is wired into the `a11y-visual.yml` workflow and uploads artifacts for per-PR review
 - The script writes screenshots, `axe` results, touch-target reports, and optional Lighthouse HTML per viewport and theme. Use these artifacts for visual diffing or to triage accessibility issues.
 
-## Philosophy articles (DB-backed) 📄
+## Articles (DB-backed) 📄
 
-Philosophy notes are no longer file-based MDX. They are stored in the database behind the **MCP server's Articles API** and rendered at request time with ISR (see ADR `docs/adr/0005-db-backed-articles.md`). The frontend:
+Articles are stored in the database behind the **MCP server's Articles API**, written as Markdown, and rendered at request time with ISR (see ADR `docs/adr/0005-db-backed-articles.md`). The frontend:
 
 - Fetches via `src/lib/services/articles.ts` (`listPublishedArticles()` / `getArticleBySlug()`), which call the generated client through `createApi()`. Public reads request **published** articles only.
 - Renders the Markdown `body` with `react-markdown` + `remark-gfm` + **`rehype-sanitize`** in `src/components/ArticleBody.tsx`. DB content is sanitized — there is no `dangerouslySetInnerHTML` or `new Function` on article bodies. The renderer strips a single leading `# H1` so the page's canonical title is not duplicated.
-- Lists/details (`/philosophy`, `/philosophy/[slug]`), the sitemap, and `rss.xml` all source from the same API. Drafts live DB-side, so there is no client-side `private` filtering.
+- Lists/details (`/writing`, `/writing/[slug]`), the sitemap, and `rss.xml` all source from the same API. Drafts live DB-side, so there is no client-side `private` filtering.
 
 ### Publishing without a redeploy
 
-The philosophy routes use ISR (`export const revalidate = 300`). For instant updates, `POST /api/revalidate` revalidates `/philosophy` (and `/philosophy/<slug>` when a `slug` is in the JSON body). It is secret-protected:
+The writing routes use ISR (`export const revalidate = 300`). For instant updates, `POST /api/revalidate` revalidates `/writing` (and `/writing/<slug>` when a `slug` is in the JSON body). The old `/philosophy` URLs redirect to `/writing` (`next.config.ts`). It is secret-protected:
 
 - Set `REVALIDATE_SECRET` in the environment. If it is unset, the endpoint returns **503** (disabled).
 - Callers present the secret via the `x-revalidate-secret` header or a `?secret=` query param; otherwise **401**.

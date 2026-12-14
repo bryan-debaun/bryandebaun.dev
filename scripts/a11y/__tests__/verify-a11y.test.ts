@@ -6,6 +6,6 @@ describe('a11y verify script', () => {
         expect(Array.isArray(pagesToAudit)).toBe(true);
         expect(pagesToAudit).toContain('/');
         expect(pagesToAudit).toContain('/about');
-        expect(pagesToAudit).toContain('/philosophy');
+        expect(pagesToAudit).toContain('/writing');
     });
 });
