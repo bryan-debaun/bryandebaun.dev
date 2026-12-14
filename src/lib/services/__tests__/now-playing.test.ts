@@ -1,9 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
-const api = { nowPlaying: vi.fn(), liked: vi.fn() };
-const request = vi.fn();
-vi.mock('@/lib/mcp', () => ({ createApi: () => ({ api, request }) }));
+const api = { nowPlaying: vi.fn(), liked: vi.fn(), recent: vi.fn() };
+vi.mock('@/lib/mcp', () => ({ createApi: () => ({ api }) }));
 
 import {
     getLikedTracks,
@@ -91,7 +90,7 @@ describe('getRecentTracks', () => {
     });
 
     it('asks the server for five and keeps only the public fields', async () => {
-        request.mockResolvedValue({
+        api.recent.mockResolvedValue({
             // A server before mcp-server#262 sends no id: no link, still shown.
             data: {
                 items: [
@@ -122,17 +121,11 @@ describe('getRecentTracks', () => {
                 playedAt: '2026-12-13T11:00:00Z',
             },
         ]);
-        expect(request).toHaveBeenCalledWith(
-            expect.objectContaining({
-                path: '/api/spotify/recent',
-                query: { limit: 5 },
-                secure: true,
-            }),
-        );
+        expect(api.recent).toHaveBeenCalledWith({ limit: 5 });
     });
 
     it('drops malformed items and caps the list at the limit', async () => {
-        request.mockResolvedValue({
+        api.recent.mockResolvedValue({
             data: {
                 items: [
                     item('Bad date', 'yesterday'),
@@ -147,7 +140,7 @@ describe('getRecentTracks', () => {
 
     it('answers [] (and logs) when the server cannot serve history yet', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        request.mockRejectedValue(
+        api.recent.mockRejectedValue(
             Object.assign(new Error('Not Found'), {
                 response: { status: 404 },
             }),
@@ -158,7 +151,7 @@ describe('getRecentTracks', () => {
 
     it('answers [] for a response of the wrong shape', async () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});
-        request.mockResolvedValue({ data: '<html></html>' });
+        api.recent.mockResolvedValue({ data: '<html></html>' });
         await expect(getRecentTracks()).resolves.toEqual([]);
     });
 });

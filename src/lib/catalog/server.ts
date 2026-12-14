@@ -1,6 +1,6 @@
 import 'server-only';
 import type {
-    Album,
+    AlbumWithTracks,
     Artist,
     AuthorWithBooks,
     BookWithAuthors,
@@ -221,7 +221,8 @@ export function listAlbums(
     );
 }
 
-export function getAlbum(id: number): Promise<Album | null> {
+/** An album with its track list (mcp-server#284). */
+export function getAlbum(id: number): Promise<AlbumWithTracks | null> {
     return readOne(`getAlbum(${id})`, (api) => api.api.getAlbum(id));
 }
 

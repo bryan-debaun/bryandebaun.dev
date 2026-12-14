@@ -101,8 +101,7 @@ export async function getNowPlaying(
         artists,
         album: album ?? null,
         url: spotifyTrackUrl(id),
-        // Sent by mcp-server#288 on; older servers leave it out.
-        albumId: spotifyAlbumId((state.track as { albumId?: unknown }).albumId),
+        albumId: spotifyAlbumId(state.track.albumId),
     };
 }
 
@@ -128,21 +127,14 @@ const isRecentTrack = (v: unknown): v is RecentItem => {
  * The last few tracks played, newest first, or `[]` when they can't be read.
  *
  * Best effort on purpose: this only fills the section when nothing is
- * playing, so a failure just leaves it empty. The server endpoint is
- * mcp-server#258; until the published client has a typed method for it, this
- * goes through the client's raw `request()` and checks the shape itself.
+ * playing, so a failure just leaves it empty. The shape is still checked
+ * item by item (mcp-server#258), so one odd track can't take the list down.
  */
 export async function getRecentTracks(
     limit: number = RECENT_LIMIT,
 ): Promise<RecentTrack[]> {
     try {
-        const res = await createApi().request<unknown>({
-            path: '/api/spotify/recent',
-            method: 'GET',
-            query: { limit },
-            secure: true,
-            format: 'json',
-        });
+        const res = await createApi().api.recent({ limit });
         const items = (unwrapApiResponse<{ items?: unknown }>(res) ?? {}).items;
         if (!Array.isArray(items)) throw new Error('unexpected response shape');
         return items

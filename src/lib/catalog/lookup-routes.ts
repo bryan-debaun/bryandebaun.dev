@@ -5,6 +5,7 @@ import { unwrapApiResponse } from '@/lib/api-response';
 import { adminApi, type McpApi } from '@/lib/admin-api';
 import { logger } from '@/lib/logger';
 import { upstreamStatusOf } from '@/lib/upstream-error';
+import { albumLookupQuery } from '@/lib/catalog/music';
 
 /**
  * The admin routes behind the title suggestions and lookups (#213, #204):
@@ -111,7 +112,8 @@ export const gameLookups = lookupRoutes({
 
 export const albumLookups = lookupRoutes({
     noun: 'albums',
-    idParam: 'musicbrainzId',
+    // A release group, a barcode or a Spotify album (mcp-server#284).
+    idParam: 'id',
     suggest: (api, q) => api.api.suggestAlbums({ q }),
-    lookup: (api, musicbrainzId) => api.api.lookupAlbums({ musicbrainzId }),
+    lookup: (api, id) => api.api.lookupAlbums(albumLookupQuery(id)),
 });
