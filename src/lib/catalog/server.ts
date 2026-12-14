@@ -1,8 +1,12 @@
 import 'server-only';
 import type {
+    Album,
+    Artist,
     AuthorWithBooks,
     BookWithAuthors,
     ContentCreator,
+    ListAlbumsResponse,
+    ListArtistsResponse,
     ListAuthorsResponse,
     ListBooksResponse,
     ListContentCreatorsResponse,
@@ -203,6 +207,33 @@ export function getContentCreator(id: number): Promise<ContentCreator | null> {
     return readOne(`getContentCreator(${id})`, (api) =>
         api.api.getContentCreator(id),
     );
+}
+
+/** Only the albums crediting one artist (#205). */
+export type AlbumFilter = { artistId?: number };
+
+/** Every album (`{ albums, total }`), however many pages that takes (#205). */
+export function listAlbums(
+    filter: AlbumFilter = {},
+): Promise<ListAlbumsResponse> {
+    return readAll('listAlbums', 'albums', (api, page) =>
+        api.api.listAlbums({ ...filter, ...page }),
+    );
+}
+
+export function getAlbum(id: number): Promise<Album | null> {
+    return readOne(`getAlbum(${id})`, (api) => api.api.getAlbum(id));
+}
+
+/** Every artist (`{ artists, total }`), however many pages that takes. */
+export function listArtists(): Promise<ListArtistsResponse> {
+    return readAll('listArtists', 'artists', (api, page) =>
+        api.api.listArtists(page),
+    );
+}
+
+export function getArtist(id: number): Promise<Artist | null> {
+    return readOne(`getArtist(${id})`, (api) => api.api.getArtist(id));
 }
 
 /** Every series, of every kind (#195). */

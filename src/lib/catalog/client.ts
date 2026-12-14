@@ -84,3 +84,30 @@ export function catalogClient<T, C = Partial<T>, U = Partial<T>>({
             ),
     };
 }
+
+const normalise = (s: string) => s.trim().toLowerCase();
+
+/**
+ * Ids for the names typed into a form (a book's authors, an album's
+ * artists): an existing entry when the name matches one, ignoring case and
+ * surrounding space, otherwise a new entry by that name.
+ */
+export async function idsByName(
+    people: CatalogClient<
+        { id: number; name: string },
+        { name: string },
+        unknown
+    >,
+    names: string[],
+): Promise<number[]> {
+    if (names.length === 0) return [];
+    const existing = await people.list();
+    const ids: number[] = [];
+    for (const name of names) {
+        const match = existing.find(
+            (p) => normalise(p.name) === normalise(name),
+        );
+        ids.push(match ? match.id : (await people.create({ name })).id);
+    }
+    return ids;
+}

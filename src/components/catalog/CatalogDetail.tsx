@@ -63,7 +63,14 @@ type Props = {
     rated?: Rated;
     /** The entry's series, when it has one (#195). */
     series?: ReactNode;
+    /** A cover or picture from the catalog, when there is one (#205). */
+    image?: { src: string; alt: string };
+    /** Related entries, after the details: an artist's albums (#205). */
+    children?: ReactNode;
 };
+
+/** Only web images: never a javascript: or data: URL from the catalog. */
+const isWebUrl = (url: string) => /^https?:\/\//i.test(url);
 
 export default function CatalogDetail({
     title,
@@ -73,11 +80,27 @@ export default function CatalogDetail({
     details,
     rated,
     series,
+    image,
+    children,
 }: Props) {
     return (
         <main className="p-6">
             <Breadcrumbs trail={trail} current={title} />
             <h1 className="mb-4 text-center text-2xl font-semibold">{title}</h1>
+
+            {image && isWebUrl(image.src) ? (
+                <div className="mb-4 flex justify-center">
+                    {/* Covers come from several catalog hosts: a plain img. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        src={image.src}
+                        alt={image.alt}
+                        width={240}
+                        height={240}
+                        className="h-60 w-60 rounded-md border border-border bg-muted object-cover"
+                    />
+                </div>
+            ) : null}
 
             {status ? (
                 <div className="mb-4 flex items-center justify-center gap-3">
@@ -107,6 +130,8 @@ export default function CatalogDetail({
                     ))}
                 </dl>
             </section>
+
+            {children}
 
             {rated ? <RatingSection item={rated} /> : null}
         </main>

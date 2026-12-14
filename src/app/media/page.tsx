@@ -3,11 +3,13 @@ import MediaIntro from './MediaIntro';
 import { unstable_rethrow } from 'next/navigation';
 import type { ReactNode } from 'react';
 import type { Series } from '@bryandebaun/mcp-client';
+import { AlbumsTable } from '@/components/catalog/albums';
 import { BooksTable } from '@/components/catalog/books';
 import { CreatorsTable } from '@/components/catalog/creators';
 import { GamesTable } from '@/components/catalog/games';
 import { MoviesTable } from '@/components/catalog/movies';
 import {
+    listAlbums,
     listBooks,
     listContentCreators,
     listMovies,
@@ -28,7 +30,7 @@ import {
 export const metadata: Metadata = {
     title: 'Media | Bryan DeBaun',
     description:
-        'Books, movies and games Bryan DeBaun is into, with personal ratings, and the creators he follows.',
+        'Books, movies, games and music Bryan DeBaun is into, with personal ratings, and the creators he follows.',
 };
 
 export const dynamic = 'force-dynamic';
@@ -72,7 +74,7 @@ export default async function Page({
     searchParams?: Promise<{ tab?: string | string[] }>;
 } = {}) {
     const tab = firstParam((await searchParams)?.tab);
-    const [books, movies, games, creators, bets, betAnalytics, series] =
+    const [books, movies, games, albums, creators, bets, betAnalytics, series] =
         await Promise.all([
             load(
                 'books',
@@ -85,6 +87,10 @@ export default async function Page({
             load(
                 'games',
                 listVideoGames().then((r) => r.videoGames),
+            ),
+            load(
+                'albums',
+                listAlbums().then((r) => r.albums),
             ),
             load(
                 'creators',
@@ -103,11 +109,12 @@ export default async function Page({
         series.ok ? series.value.filter((s) => s.kind === kind) : undefined;
 
     // Every source failed: the data service is down, not one list. The route's
-    // error boundary says so better than five tabs of the same message.
-    const failures = [books, movies, games, creators, bets].filter(
+    // error boundary says so better than six tabs of the same message.
+    const sources = [books, movies, games, albums, creators, bets];
+    const failures = sources.filter(
         (l): l is { ok: false; error: unknown } => !l.ok,
     );
-    if (failures.length === 5) throw failures[0].error;
+    if (failures.length === sources.length) throw failures[0].error;
 
     const tabs = [
         {
@@ -129,6 +136,13 @@ export default async function Page({
             label: 'Games',
             panel: panel(games, 'games', (items) => (
                 <GamesTable games={items} series={seriesOf('videogame')} />
+            )),
+        },
+        {
+            id: 'music',
+            label: 'Music',
+            panel: panel(albums, 'music', (items) => (
+                <AlbumsTable albums={items} />
             )),
         },
         {

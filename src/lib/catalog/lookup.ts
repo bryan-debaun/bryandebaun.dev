@@ -1,4 +1,5 @@
 import type {
+    AlbumDraft,
     BookDraft,
     CatalogSuggestion,
     MovieDraft,
@@ -9,7 +10,7 @@ import type { FormValue, FormValues } from '@/components/catalog/CatalogForm';
 /**
  * Title suggestions and lookups in the admin forms (#213, #204), from the
  * open catalogs mcp-server reaches (mcp-server#285): Open Library, TMDB,
- * IGDB. The browser calls this site's admin routes, never the catalogs.
+ * IGDB, MusicBrainz (#205). The browser calls this site's admin routes, never the catalogs.
  */
 
 export type Suggestion = CatalogSuggestion;
@@ -99,6 +100,17 @@ export function gameDraftValues(d: VideoGameDraft): FormValues {
     };
 }
 
+/** An album's type, artists by name, and its Cover Art Archive cover (#205). */
+export function albumDraftValues(d: AlbumDraft): FormValues {
+    return {
+        title: d.title,
+        albumType: d.albumType,
+        releasedAt: day(d.releasedAt),
+        artists: d.artists,
+        coverUrl: d.coverUrl ?? '',
+    };
+}
+
 async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
     const res = await fetch(url, { signal });
     if (!res.ok) {
@@ -115,7 +127,7 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 }
 
 /** The admin route segment for a kind: `books`, `movies`, `games`. */
-export type LookupPath = 'books' | 'movies' | 'games';
+export type LookupPath = 'books' | 'movies' | 'games' | 'albums';
 
 export async function fetchSuggestions(
     path: LookupPath,

@@ -2,6 +2,8 @@ import AdminNav from '@/components/admin/AdminNav';
 import Tabs from '@/components/Tabs';
 import { LIST_PARAMS } from '@/lib/catalog/library';
 import { firstParam } from '@/lib/return-to';
+import { AlbumsTable } from '@/components/catalog/albums';
+import { ArtistsTable } from '@/components/catalog/artists';
 import { BooksTable } from '@/components/catalog/books';
 import { CreatorsTable } from '@/components/catalog/creators';
 import { GamesTable } from '@/components/catalog/games';
@@ -9,6 +11,8 @@ import { MoviesTable } from '@/components/catalog/movies';
 import SeriesAdmin from '@/components/catalog/SeriesAdmin';
 import { requireAdminPage } from '@/lib/auth-guard';
 import {
+    listAlbums,
+    listArtists,
     listBooks,
     listContentCreators,
     listMovies,
@@ -30,14 +34,23 @@ export default async function AdminPage({
     await requireAdminPage('/admin');
     const tab = firstParam((await searchParams)?.tab);
 
-    const [{ books }, { movies }, { videoGames }, { creators }, { series }] =
-        await Promise.all([
-            listBooks(),
-            listMovies(),
-            listVideoGames(),
-            listContentCreators(),
-            listSeries(),
-        ]);
+    const [
+        { books },
+        { movies },
+        { videoGames },
+        { albums },
+        { artists },
+        { creators },
+        { series },
+    ] = await Promise.all([
+        listBooks(),
+        listMovies(),
+        listVideoGames(),
+        listAlbums(),
+        listArtists(),
+        listContentCreators(),
+        listSeries(),
+    ]);
 
     return (
         <main className="p-6">
@@ -78,6 +91,23 @@ export default async function AdminPage({
                                 <GamesTable
                                     games={videoGames}
                                     series={series}
+                                    isAdmin={true}
+                                />
+                            ),
+                        },
+                        {
+                            id: 'music',
+                            label: 'Music',
+                            panel: (
+                                <AlbumsTable albums={albums} isAdmin={true} />
+                            ),
+                        },
+                        {
+                            id: 'artists',
+                            label: 'Artists',
+                            panel: (
+                                <ArtistsTable
+                                    artists={artists}
                                     isAdmin={true}
                                 />
                             ),

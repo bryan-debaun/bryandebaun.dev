@@ -11,7 +11,12 @@ vi.mock('@/lib/logger', () => ({
 import { requireAdmin } from '@/lib/auth-guard';
 import { adminApi } from '@/lib/admin-api';
 import { logger } from '@/lib/logger';
-import { bookLookups, gameLookups, movieLookups } from '../lookup-routes';
+import {
+    albumLookups,
+    bookLookups,
+    gameLookups,
+    movieLookups,
+} from '../lookup-routes';
 
 const api = {
     api: {
@@ -21,6 +26,8 @@ const api = {
         lookupMovies: vi.fn(),
         suggestVideoGames: vi.fn(),
         lookupVideoGames: vi.fn(),
+        suggestAlbums: vi.fn(),
+        lookupAlbums: vi.fn(),
     },
 };
 
@@ -115,5 +122,24 @@ describe('lookup routes (#213, #204)', () => {
         expect(res.status).toBe(502);
         expect(await res.json()).toEqual({ error: 'Failed to suggest books' });
         expect(logger.error).toHaveBeenCalled();
+    });
+
+    it('albums suggest and look up by MusicBrainz release group (#205)', async () => {
+        api.api.suggestAlbums.mockResolvedValue({ data: { suggestions: [] } });
+        await albumLookups.suggest(get('/api/admin/albums/suggest?q=kid%20a'));
+        expect(api.api.suggestAlbums).toHaveBeenCalledWith({ q: 'kid a' });
+        api.api.lookupAlbums.mockResolvedValue({ data: { title: 'Kid A' } });
+        await albumLookups.lookup(
+            get('/api/admin/albums/lookup?musicbrainzId=b139'),
+        );
+        expect(api.api.lookupAlbums).toHaveBeenCalledWith({
+            musicbrainzId: 'b139',
+        });
+        const missing = await albumLookups.lookup(
+            get('/api/admin/albums/lookup'),
+        );
+        expect(await missing.json()).toEqual({
+            error: 'Expected musicbrainzId',
+        });
     });
 });

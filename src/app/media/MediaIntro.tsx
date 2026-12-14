@@ -4,7 +4,7 @@ export default function MediaIntro() {
         <header className="mb-10">
             <h1 className="eyebrow font-normal leading-normal">Media</h1>
             <p className="mt-6 max-w-3xl text-[clamp(1.35rem,2.6vw,1.9rem)] font-medium leading-snug tracking-tight">
-                The books, movies and games I&apos;ve been into, plus the
+                The books, movies, games and music I&apos;ve been into, plus the
                 creators I follow.
             </p>
         </header>

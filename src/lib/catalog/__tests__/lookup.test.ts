@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
+    AlbumDraft,
     BookDraft,
     MovieDraft,
     VideoGameDraft,
 } from '@bryandebaun/mcp-client';
 import {
+    albumDraftValues,
     bookDraftValues,
     fetchDraft,
     fetchSuggestions,
@@ -108,6 +110,30 @@ describe('draft values', () => {
         expect(gameDraftValues(draft(['PC'])).platform).toBe('PC');
         expect(gameDraftValues(draft(['PC', 'Xbox'])).platform).toBe('');
         expect(gameDraftValues(draft([])).platform).toBe('');
+    });
+});
+
+describe('album draft values (#205)', () => {
+    it('type, artists by name, release day and cover', () => {
+        const draft: AlbumDraft = {
+            title: 'Kid A',
+            albumType: 'ALBUM',
+            releasedAt: '2000-10-02',
+            musicbrainzId: 'b1392450-e666-3926-a536-22c65f834433',
+            artists: ['Radiohead'],
+            coverUrl: 'https://coverartarchive.org/x.jpg',
+            source: { ...source, name: 'MusicBrainz' },
+        };
+        expect(albumDraftValues(draft)).toEqual({
+            title: 'Kid A',
+            albumType: 'ALBUM',
+            releasedAt: '2000-10-02',
+            artists: ['Radiohead'],
+            coverUrl: 'https://coverartarchive.org/x.jpg',
+        });
+        expect(albumDraftValues({ ...draft, coverUrl: null }).coverUrl).toBe(
+            '',
+        );
     });
 });
 

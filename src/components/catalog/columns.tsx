@@ -40,6 +40,38 @@ export const wideOnly = {
 
 const dash = <span className="text-muted-foreground">–</span>;
 
+/**
+ * People credited on an entry (a book's authors, an album's artists), each
+ * linking to their page, on one line that truncates. `empty` when none.
+ */
+export function NameLinks({
+    people,
+    href,
+    empty = 'Unknown',
+}: {
+    people: { id: number; name: string }[];
+    href: (id: number) => string;
+    empty?: string;
+}) {
+    if (!people.length) return empty;
+    return (
+        <div className="max-w-[20rem] truncate">
+            {people.map((p, i) => (
+                <span key={p.id}>
+                    {i > 0 ? ', ' : null}
+                    <Link
+                        href={href(p.id)}
+                        className={linkClass}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {p.name}
+                    </Link>
+                </span>
+            ))}
+        </div>
+    );
+}
+
 /** Each value once, in first-seen order. */
 export function distinct<V>(values: V[], key: (v: V) => unknown = (v) => v) {
     const seen = new Set<unknown>();

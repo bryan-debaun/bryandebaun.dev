@@ -2,12 +2,16 @@ import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
 import type {
     AddReviewRequest,
+    CreateAlbumRequest,
+    CreateArtistRequest,
     CreateAuthorRequest,
     CreateBookRequest,
     CreateContentCreatorRequest,
     CreateMovieRequest,
     CreateSeriesRequest,
     CreateVideoGameRequest,
+    UpdateAlbumRequest,
+    UpdateArtistRequest,
     UpdateAuthorRequest,
     UpdateBookRequest,
     UpdateContentCreatorRequest,
@@ -211,24 +215,52 @@ export const seriesRoutes = adminRoutes<
     remove: (api, id) => api.api.deleteSeries(id),
 });
 
+export const albumRoutes = adminRoutes<CreateAlbumRequest, UpdateAlbumRequest>({
+    noun: 'album',
+    create: (api, body) => api.api.createAlbum(body),
+    update: (api, id, body) => api.api.updateAlbum(id, body),
+    remove: (api, id) => api.api.deleteAlbum(id),
+});
+
+export const artistRoutes = adminRoutes<
+    CreateArtistRequest,
+    UpdateArtistRequest
+>({
+    noun: 'artist',
+    create: (api, body) => api.api.createArtist(body),
+    update: (api, id, body) => api.api.updateArtist(id, body),
+    remove: (api, id) => api.api.deleteArtist(id),
+});
+
 /**
- * A series' rating and review (#195). Each one is a new review, so the
- * series keeps its history; the newest is what the series shows.
+ * A rating and review for one entry of a kind that is only rated through its
+ * reviews: series (#195) and artists (#205). Each call is a new review, so
+ * the entry keeps its history; the newest is what it shows.
  */
-export async function addSeriesReview(
-    req: NextRequest,
-    context: IdContext,
-): Promise<Response> {
-    const guard = await requireAdmin();
-    if (guard) return guard;
-    const id = await readId(context);
-    if (id === null) return badRequest('Invalid id');
-    const body = await readJsonObject<AddReviewRequest>(req);
-    if (!body) return badRequest('Expected a JSON object');
-    try {
-        const res = await (await adminApi()).api.addSeriesReview(id, body);
-        return NextResponse.json(unwrapApiResponse(res), { status: 201 });
-    } catch (e) {
-        return upstreamErrorResponse(e, 'Failed to review series');
-    }
+export function reviewRoute(
+    noun: string,
+    add: (api: McpApi, id: number, body: AddReviewRequest) => Promise<unknown>,
+): IdHandler {
+    return async (req, context) => {
+        const guard = await requireAdmin();
+        if (guard) return guard;
+        const id = await readId(context);
+        if (id === null) return badRequest('Invalid id');
+        const body = await readJsonObject<AddReviewRequest>(req);
+        if (!body) return badRequest('Expected a JSON object');
+        try {
+            const res = await add(await adminApi(), id, body);
+            return NextResponse.json(unwrapApiResponse(res), { status: 201 });
+        } catch (e) {
+            return upstreamErrorResponse(e, `Failed to review ${noun}`);
+        }
+    };
 }
+
+export const addSeriesReview = reviewRoute('series', (api, id, body) =>
+    api.api.addSeriesReview(id, body),
+);
+
+export const addArtistReview = reviewRoute('artist', (api, id, body) =>
+    api.api.addArtistReview(id, body),
+);

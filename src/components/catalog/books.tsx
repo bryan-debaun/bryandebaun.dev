@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import type {
     AuthorWithBooks,
     BookDraft,
@@ -14,7 +13,7 @@ import CatalogTable, { type CatalogKind } from './CatalogTable';
 import { initialValues, toRequestBody, type FieldSpec } from './CatalogForm';
 import {
     distinct,
-    linkClass,
+    NameLinks,
     type CatalogColumn,
     ratingColumn,
     statusColumn,
@@ -22,7 +21,7 @@ import {
     titleColumn,
     wideOnly,
 } from './columns';
-import { catalogClient } from '@/lib/catalog/client';
+import { catalogClient, idsByName } from '@/lib/catalog/client';
 import {
     bookDraftValues,
     fetchDraft,
@@ -33,38 +32,21 @@ import { isValidIsbn, normalizeIsbn } from '@/lib/isbn';
 
 const href = (b: BookWithAuthors) => `/books/${b.id}`;
 
-function Authors({ authors }: { authors: { id: number; name: string }[] }) {
-    if (!authors.length) return 'Unknown';
-    return (
-        <div className="max-w-[20rem] truncate">
-            {authors.map((a, i) => (
-                <span key={a.id}>
-                    {i > 0 ? ', ' : null}
-                    <Link
-                        href={`/authors/${a.id}`}
-                        className={linkClass}
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        {a.name}
-                    </Link>
-                </span>
-            ))}
-        </div>
-    );
-}
+const authorHref = (id: number) => `/authors/${id}`;
 
 const authorsColumn: CatalogColumn<BookWithAuthors> = {
     id: 'authors',
     header: 'Author',
     meta: wideOnly,
-    cell: (b) => <Authors authors={b.authors ?? []} />,
+    cell: (b) => <NameLinks people={b.authors ?? []} href={authorHref} />,
     // A series names each of its authors once.
     seriesCell: (row) => (
-        <Authors
-            authors={distinct(
+        <NameLinks
+            people={distinct(
                 row.entries.flatMap((b) => b.authors ?? []),
                 (a) => a.id,
             )}
+            href={authorHref}
         />
     ),
 };
@@ -89,25 +71,6 @@ const authors = catalogClient<AuthorWithBooks, CreateAuthorRequest>({
     path: 'authors',
     listKey: 'authors',
 });
-
-const normalise = (s: string) => s.trim().toLowerCase();
-
-/**
- * Author ids for the names typed into the form: an existing author when the
- * name matches one (ignoring case), otherwise a new author.
- */
-async function resolveAuthorIds(names: string[]): Promise<number[]> {
-    if (names.length === 0) return [];
-    const existing = await authors.list();
-    const ids: number[] = [];
-    for (const name of names) {
-        const match = existing.find(
-            (a) => normalise(a.name) === normalise(name),
-        );
-        ids.push(match ? match.id : (await authors.create({ name })).id);
-    }
-    return ids;
-}
 
 /** Open Library, through the admin routes (#213); the ISBN is looked up too (#204). */
 const lookup: TitleLookup = {
@@ -164,7 +127,7 @@ export const bookKind: CatalogKind<
         authors: (b.authors ?? []).map((a) => a.name),
     }),
     async toCreate(values) {
-        const authorIds = await resolveAuthorIds(values.authors as string[]);
+        const authorIds = await idsByName(authors, values.authors as string[]);
         return {
             ...toRequestBody(fields, values, 'create'),
             ...(authorIds.length ? { authorIds } : {}),
@@ -172,7 +135,7 @@ export const bookKind: CatalogKind<
     },
     async toUpdate(values) {
         // Always sent on edit, so removing every author clears them.
-        const authorIds = await resolveAuthorIds(values.authors as string[]);
+        const authorIds = await idsByName(authors, values.authors as string[]);
         return {
             ...toRequestBody(fields, values, 'edit'),
             authorIds,

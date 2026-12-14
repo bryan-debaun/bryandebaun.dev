@@ -31,6 +31,8 @@ export type FieldSpec =
           name: string;
           label: string;
           options: readonly string[];
+          /** How each option reads, when not as sent: `EP` for `EP`, `Album` for `ALBUM`. */
+          labels?: Readonly<Record<string, string>>;
           required?: boolean;
       }
     | { type: 'status' }
@@ -394,7 +396,7 @@ export default function CatalogForm({
                                     'flex-1 px-3 py-2',
                                 )}
                             >
-                                {o}
+                                {f.labels?.[o] ?? o}
                             </button>
                         ))}
                     </div>
