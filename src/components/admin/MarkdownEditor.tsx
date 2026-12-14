@@ -347,26 +347,28 @@ export default function MarkdownEditor({
         [uploadImage],
     );
 
+    // The frame is on a wrapper: MDXEditor copies `className` onto the
+    // popup container it adds to <body>, which shouldn't get a border.
     return (
-        <MDXEditor
-            ref={editorRef}
-            markdown={markdown}
-            plugins={plugins}
-            className={`article-editor rounded-lg border border-border ${
-                isDark ? 'dark-theme' : ''
-            }`}
-            contentEditableClassName="prose max-w-none min-h-[24rem] px-4 py-3"
-            toMarkdownOptions={EDITOR_MARKDOWN_OPTIONS}
-            suppressHtmlProcessing
-            translation={editorTranslation}
-            onChange={(next, initialMarkdownNormalize) => {
-                // Loading isn't an edit: an article opened and saved without
-                // a change keeps its exact bytes.
-                if (initialMarkdownNormalize) return;
-                onChange(withTrailingNewline(next));
-            }}
-            onError={({ error }) => onParseError(error)}
-            onBlur={() => onBlur?.()}
-        />
+        <div className="rounded-lg border border-border bg-surface">
+            <MDXEditor
+                ref={editorRef}
+                markdown={markdown}
+                plugins={plugins}
+                className={`article-editor ${isDark ? 'dark-theme' : ''}`}
+                contentEditableClassName="prose max-w-none min-h-[24rem] px-4 py-3"
+                toMarkdownOptions={EDITOR_MARKDOWN_OPTIONS}
+                suppressHtmlProcessing
+                translation={editorTranslation}
+                onChange={(next, initialMarkdownNormalize) => {
+                    // Loading isn't an edit: an article opened and saved without
+                    // a change keeps its exact bytes.
+                    if (initialMarkdownNormalize) return;
+                    onChange(withTrailingNewline(next));
+                }}
+                onError={({ error }) => onParseError(error)}
+                onBlur={() => onBlur?.()}
+            />
+        </div>
     );
 }
