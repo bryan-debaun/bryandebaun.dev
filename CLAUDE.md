@@ -131,7 +131,7 @@ probability and the price, not taken from the model.
 | Layer | Where | Notes |
 | --- | --- | --- |
 | Unit | `src/**/__tests__`, Vitest + Testing Library | Mock `@/lib/mcp` (`createApi`) and `server-only`, not the network. |
-| Visual + a11y | `tests/visual`, `scripts/a11y` | Baselines cover `/`, `/about` and `/philosophy`. The pages audited for a11y are listed in `scripts/a11y/pages.ts`. |
+| Visual + a11y | `tests/visual`, `scripts/a11y` | Baselines cover `/`, `/about` and `/writing`. The pages audited for a11y are listed in `scripts/a11y/pages.ts`. |
 | Integration | `tests/integration` | Runs against a production build and **writes to the live MCP server**, cleaning up after itself. Skips when the `E2E_*` secrets are absent. |
 | BDD | `features/*.feature`, playwright-bdd | Compiled into the integration config as the `bdd` project. `src/app/__tests__/bdd-coverage.test.ts` fails if an admin route or page has no row in the guard features. |
 
