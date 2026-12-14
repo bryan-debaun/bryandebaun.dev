@@ -4,6 +4,7 @@ import type {
     CreateVideoGameRequest,
     UpdateVideoGameRequest,
     VideoGame,
+    VideoGameDraft,
     Series,
 } from '@bryandebaun/mcp-client';
 import CatalogTable, { type CatalogKind } from './CatalogTable';
@@ -17,6 +18,12 @@ import {
     wideOnly,
 } from './columns';
 import { catalogClient } from '@/lib/catalog/client';
+import {
+    fetchDraft,
+    fetchSuggestions,
+    gameDraftValues,
+    type TitleLookup,
+} from '@/lib/catalog/lookup';
 
 type GameUpdate = Omit<UpdateVideoGameRequest, 'id'>;
 
@@ -39,6 +46,17 @@ const fields: FieldSpec[] = [
     { type: 'rating' },
     { type: 'series' },
 ];
+
+/** IGDB, through the admin routes (#213). */
+const lookup: TitleLookup = {
+    sourceName: 'IGDB',
+    sourceUrl: 'https://www.igdb.com',
+    suggest: (q, signal) => fetchSuggestions('games', q, signal),
+    lookup: async (id) =>
+        gameDraftValues(
+            await fetchDraft<VideoGameDraft>('games', 'igdbId', id),
+        ),
+};
 
 export const gameKind: CatalogKind<
     VideoGame,
@@ -67,6 +85,7 @@ export const gameKind: CatalogKind<
         statusColumn<VideoGame>(),
     ],
     fields,
+    lookup,
     toCreate: async (v) =>
         ({
             ...toRequestBody(fields, v, 'create'),

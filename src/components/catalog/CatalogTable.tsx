@@ -15,6 +15,7 @@ import type { CatalogColumn } from './columns';
 import Pager from './Pager';
 import SeriesCell from './SeriesCell';
 import type { CatalogClient } from '@/lib/catalog/client';
+import type { TitleLookup } from '@/lib/catalog/lookup';
 import {
     entryRows,
     formatSort,
@@ -63,6 +64,8 @@ export type CatalogKind<T extends LibraryEntry, C, U> = {
     toValues?: (item: T) => FormValues;
     toCreate: (values: FormValues) => Promise<C>;
     toUpdate: (values: FormValues) => Promise<U>;
+    /** Title suggestions and lookups from an open catalog (#213). */
+    lookup?: TitleLookup;
 };
 
 type Props<T extends LibraryEntry, C, U> = {
@@ -441,6 +444,7 @@ export default function CatalogTable<T extends LibraryEntry, C, U>({
                     noun={kind.noun}
                     fields={kind.fields}
                     mode={dialog.mode}
+                    lookup={kind.lookup}
                     series={kindSeries}
                     initial={
                         dialog.mode === 'edit'

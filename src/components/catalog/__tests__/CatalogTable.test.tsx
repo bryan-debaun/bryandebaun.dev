@@ -165,9 +165,12 @@ describe('BooksTable (admin)', () => {
     it('creates a book with its rating and resolved authors, then shows it', async () => {
         renderTable(true);
         fireEvent.click(screen.getByRole('button', { name: '+ New Book' }));
-        fireEvent.change(screen.getByLabelText(/title/i), {
-            target: { value: '  Kindred ' },
-        });
+        fireEvent.change(
+            screen.getByLabelText(/title/i, { selector: 'input' }),
+            {
+                target: { value: '  Kindred ' },
+            },
+        );
         fireEvent.click(
             screen.getByRole('button', { name: 'Rate 8 out of 10' }),
         );
@@ -204,9 +207,12 @@ describe('BooksTable (admin)', () => {
     it('leaves an unset rating out of a create', async () => {
         renderTable(true);
         fireEvent.click(screen.getByRole('button', { name: '+ New Book' }));
-        fireEvent.change(screen.getByLabelText(/title/i), {
-            target: { value: 'Plain' },
-        });
+        fireEvent.change(
+            screen.getByLabelText(/title/i, { selector: 'input' }),
+            {
+                target: { value: 'Plain' },
+            },
+        );
         fireEvent.click(screen.getByRole('button', { name: 'Create' }));
         await waitFor(() => expect(writes()).toHaveLength(1));
         expect(writes()[0].body).toEqual({
@@ -220,7 +226,9 @@ describe('BooksTable (admin)', () => {
         fireEvent.click(
             screen.getByRole('button', { name: 'Edit The Dispossessed' }),
         );
-        const title = screen.getByLabelText(/title/i) as HTMLInputElement;
+        const title = screen.getByLabelText(/title/i, {
+            selector: 'input',
+        }) as HTMLInputElement;
         expect(title.value).toBe('The Dispossessed');
         expect(screen.getByText('Ursula K. Le Guin', { selector: 'span' }));
         fireEvent.click(screen.getByRole('button', { name: 'Clear rating' }));
