@@ -100,6 +100,8 @@ A callout, with **Markdown** inside. `:::warning` too; `:::note[Title]` sets the
 - Anything else written as a directive (an unknown name, a card without a numeric `id`) shows as the text you typed, so a typo is visible on the page.
 - The syntax lives in `src/lib/article-directives.ts`, which also extends the sanitize schema with exactly the elements and attributes these components need.
 
+The full reference, covering every option, what shows when, and how to add a component, is in [docs/article-components.md](docs/article-components.md).
+
 ### Publishing without a redeploy
 
 The writing routes use ISR (`export const revalidate = 300`). For instant updates, `POST /api/revalidate` revalidates `/writing` (and `/writing/<slug>` when a `slug` is in the JSON body). The old `/philosophy` URLs redirect to `/writing` (`next.config.ts`). It is secret-protected:
