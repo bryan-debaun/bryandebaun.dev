@@ -236,6 +236,13 @@ describe('ArticleBody directives (#203)', () => {
         expect(card).toHaveTextContent('9 / 10');
     });
 
+    it('renders a card written as `{#82}`, as the visual editor saves it', () => {
+        render(<ArticleBody body={'::book{#82}'} library={library} />);
+        expect(
+            screen.getByRole('link', { name: /The Dispossessed/ }),
+        ).toHaveAttribute('href', '/books/82');
+    });
+
     it('renders nothing for an entry the library does not have', () => {
         const { container } = render(
             <ArticleBody

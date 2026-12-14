@@ -96,8 +96,9 @@ A callout, with **Markdown** inside. `:::warning` too; `:::note[Title]` sets the
 ::book{id=82}
 ```
 
-- `::book{id=…}`, `::movie{id=…}` and `::game{id=…}` show a card for that library entry: its title, authors or platform, year and rating, linking to its page. The article page looks the entries up before rendering (`src/lib/services/article-library.ts`). An entry the library doesn't have, or one that can't be read, shows nothing. The editor's preview shows a placeholder card instead.
+- `::book{id=…}`, `::movie{id=…}` and `::game{id=…}` show a card for that library entry: its title, authors or platform, year and rating, linking to its page. The article page looks the entries up before rendering (`src/lib/services/article-library.ts`). An entry the library doesn't have, or one that can't be read, shows nothing.
 - Anything else written as a directive (an unknown name, a card without a numeric `id`) shows as the text you typed, so a typo is visible on the page.
+- The admin editor (`/admin/articles/…`) is visual: it reads and writes the Markdown, shows these components as blocks, and can switch to the Markdown source (ADR `docs/adr/0008-article-visual-editor.md`, #202).
 - The syntax lives in `src/lib/article-directives.ts`, which also extends the sanitize schema with exactly the elements and attributes these components need.
 
 The full reference, covering every option, what shows when, and how to add a component, is in [docs/article-components.md](docs/article-components.md).
