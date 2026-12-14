@@ -8,6 +8,13 @@ vi.mock('@/lib/services/articles', () => ({
     getArticleBySlug: (slug: string) => getArticleBySlug(slug),
 }));
 
+// The page looks up its library cards' entries (#203); the real reads are
+// server-only and covered in `article-library.test.ts`.
+const libraryEntriesFor = vi.fn();
+vi.mock('@/lib/services/article-library', () => ({
+    libraryEntriesFor: (body: string) => libraryEntriesFor(body),
+}));
+
 const notFound = vi.fn(() => {
     throw new Error('NEXT_NOT_FOUND');
 });
@@ -32,6 +39,8 @@ beforeEach(() => {
     listRecentPublishedArticles.mockReset();
     getArticleBySlug.mockReset();
     notFound.mockClear();
+    libraryEntriesFor.mockReset();
+    libraryEntriesFor.mockResolvedValue({});
 });
 
 afterEach(() => {
@@ -75,6 +84,32 @@ describe('Writing detail page', () => {
         expect(headings).toHaveLength(1);
         expect(headings[0]).toHaveTextContent('CPTSD — Thoughts');
         expect(screen.getByText('The body paragraph.')).toBeInTheDocument();
+    });
+
+    it('renders the library cards from the entries it looked up (#203)', async () => {
+        const body = 'Read this:\n\n::book{id=82}';
+        getArticleBySlug.mockResolvedValue({ ...article, body });
+        libraryEntriesFor.mockResolvedValue({
+            'book:82': {
+                kind: 'book',
+                id: 82,
+                title: 'The Dispossessed',
+                href: '/books/82',
+                detail: null,
+                rating: null,
+            },
+        });
+        const { default: WritingPage } = await import('../[slug]/page');
+        render(
+            await WritingPage({
+                params: Promise.resolve({ slug: 'cptsd' }),
+            }),
+        );
+
+        expect(libraryEntriesFor).toHaveBeenCalledWith(body);
+        expect(
+            screen.getByRole('link', { name: /The Dispossessed/ }),
+        ).toHaveAttribute('href', '/books/82');
     });
 
     it('calls notFound() when the article is missing', async () => {

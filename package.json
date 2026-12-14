@@ -62,9 +62,13 @@
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
     "rehype-sanitize": "^6.0.0",
+    "remark-directive": "^4.0.0",
     "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
     "resend": "^6.43.2",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
@@ -80,6 +84,7 @@
     "@testing-library/user-event": "^14.6.15",
     "@types/jest": "^30.0.0",
     "@types/jsdom": "^28.0.3",
+    "@types/mdast": "^4.0.4",
     "@types/node": "^24",
     "@types/pixelmatch": "^7.1.0",
     "@types/pngjs": "^6.0.5",
@@ -94,6 +99,7 @@
     "jsdom": "^30.0.1",
     "lighthouse": "^13.8.0",
     "markdown-link-check": "^3.15.0",
+    "mdast-util-directive": "^3.2.1",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.66.0",
     "playwright-bdd": "^9.2.1",

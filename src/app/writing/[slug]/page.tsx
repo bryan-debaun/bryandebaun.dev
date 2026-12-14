@@ -5,6 +5,7 @@ import {
     getArticleBySlug,
     listPublishedArticles,
 } from '@/lib/services/articles';
+import { libraryEntriesFor } from '@/lib/services/article-library';
 import { formatDate } from '@/lib/dates';
 import { withBuildFallback } from '@/lib/build-phase';
 
@@ -76,6 +77,10 @@ export default async function PhilosophyPage({
         notFound();
     }
 
+    // The entries its library cards show (#203); a card that can't be read
+    // renders nothing rather than failing the page.
+    const library = await libraryEntriesFor(article.body);
+
     const url = `${SITE_URL}/writing/${article.slug}`;
     const jsonLd = {
         '@context': 'https://schema.org',
@@ -102,7 +107,7 @@ export default async function PhilosophyPage({
             <h1 className="scroll-mt-[var(--header-height)]">
                 {article.title}
             </h1>
-            <ArticleBody body={article.body} />
+            <ArticleBody body={article.body} library={library} />
             {article.publishedAt ? (
                 <p className="text-sm text-muted-foreground text-right">
                     - {formatDate(article.publishedAt, { month: 'long' })}

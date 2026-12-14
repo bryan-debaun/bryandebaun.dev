@@ -197,3 +197,113 @@ describe('resolveThemedImage', () => {
         expect(resolveThemedImage('/articles/diagram_dark.svg')).toBeNull();
     });
 });
+
+describe('ArticleBody directives (#203)', () => {
+    const library = {
+        'book:82': {
+            kind: 'book' as const,
+            id: 82,
+            title: 'The Dispossessed',
+            href: '/books/82',
+            detail: 'Ursula K. Le Guin · 1974',
+            rating: 9,
+        },
+    };
+
+    it('renders a note callout with its Markdown inside', () => {
+        render(<ArticleBody body={':::note\nRead **this** first.\n:::'} />);
+        const note = screen.getByRole('note');
+        expect(note).toHaveAttribute('data-callout', 'note');
+        expect(note).toHaveTextContent('Note');
+        expect(note.querySelector('strong')).toHaveTextContent('this');
+    });
+
+    it('uses a callout label as its title', () => {
+        render(
+            <ArticleBody body={':::warning[Spoilers ahead]\nIt ends.\n:::'} />,
+        );
+        const warning = screen.getByRole('note');
+        expect(warning).toHaveAttribute('data-callout', 'warning');
+        expect(warning).toHaveTextContent('Spoilers ahead');
+        expect(warning).not.toHaveTextContent('Warning');
+    });
+
+    it('renders a card from the entries the page looked up', () => {
+        render(<ArticleBody body={'::book{id=82}'} library={library} />);
+        const card = screen.getByRole('link', { name: /The Dispossessed/ });
+        expect(card).toHaveAttribute('href', '/books/82');
+        expect(card).toHaveTextContent('Ursula K. Le Guin · 1974');
+        expect(card).toHaveTextContent('9 / 10');
+    });
+
+    it('renders nothing for an entry the library does not have', () => {
+        const { container } = render(
+            <ArticleBody
+                body={'Before\n\n::movie{id=7}\n\nAfter'}
+                library={library}
+            />,
+        );
+        expect(container.querySelector('[data-library-card]')).toBeNull();
+        expect(screen.queryByRole('link')).toBeNull();
+        expect(container).toHaveTextContent('Before After');
+    });
+
+    it('shows a placeholder card in the preview, which has no lookups', () => {
+        render(<ArticleBody body={'::game{id=5}'} />);
+        const card = screen.getByRole('link', { name: /Game #5/ });
+        expect(card).toHaveAttribute('href', '/games/5');
+    });
+
+    it('renders a card inside a callout', () => {
+        render(
+            <ArticleBody
+                body={':::note\nWorth reading:\n\n::book{id=82}\n:::'}
+                library={library}
+            />,
+        );
+        const note = screen.getByRole('note');
+        expect(note.querySelector('a[href="/books/82"]')).toHaveTextContent(
+            'The Dispossessed',
+        );
+    });
+
+    it.each([
+        ['an unknown leaf directive', '::chart{src="/x.json"}'],
+        ['an unknown container', ':::aside\nHidden?\n:::'],
+        ['a card without an id', '::book'],
+        ['a card with a bad id', '::book{id=abc}'],
+        ['a callout used as a leaf', '::note'],
+    ])('renders %s as its source text', (_, body) => {
+        const { container } = render(
+            <ArticleBody body={body} library={library} />,
+        );
+        expect(
+            container.querySelector('aside, [data-library-card]'),
+        ).toBeNull();
+        expect(container.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+            body.replace(/\s+/g, ' '),
+        );
+    });
+
+    it('leaves colons in prose alone', () => {
+        const text = 'The ratio was 3:a, at 10:30, see :smile: and a:b.';
+        const { container } = render(<ArticleBody body={text} />);
+        expect(container).toHaveTextContent(text);
+    });
+
+    it('drops attributes the schema does not allow', () => {
+        const { container } = render(
+            <ArticleBody
+                body={
+                    ':::note{onclick="alert(1)" class="x" style="color:red"}\nHi\n:::\n\n::book{id=82 onclick="alert(1)" href="javascript:alert(1)"}'
+                }
+                library={library}
+            />,
+        );
+        expect(container.querySelector('[onclick], [style], .x')).toBeNull();
+        expect(container.querySelector('a[href^="javascript"]')).toBeNull();
+        expect(
+            screen.getByRole('link', { name: /The Dispossessed/ }),
+        ).toHaveAttribute('href', '/books/82');
+    });
+});
