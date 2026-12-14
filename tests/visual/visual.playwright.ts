@@ -161,7 +161,7 @@ async function compareWithBaseline(name: string, buffer: Buffer) {
 const pages = [
     { url: '/visual-snap', baseline: 'visual-snap-desktop-light.png' },
     { url: '/', baseline: 'home-desktop-light.png' },
-    { url: '/philosophy', baseline: 'philosophy-desktop-light.png' },
+    { url: '/writing', baseline: 'writing-desktop-light.png' },
 ];
 
 for (const p of pages) {
