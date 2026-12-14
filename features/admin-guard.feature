@@ -47,6 +47,10 @@ Feature: The admin API rejects everyone who is not an admin
       | GET    | /api/admin/resume-requests           |
       | PATCH  | /api/admin/resume-requests/1/approve |
       | PATCH  | /api/admin/resume-requests/1/deny    |
+      | POST   | /api/admin/series                    |
+      | DELETE | /api/admin/series/1                  |
+      | PATCH  | /api/admin/series/1                  |
+      | POST   | /api/admin/series/1/reviews          |
       | POST   | /api/admin/upload                    |
       | GET    | /api/admin/users                     |
 
@@ -88,6 +92,10 @@ Feature: The admin API rejects everyone who is not an admin
       | GET    | /api/admin/resume-requests           |
       | PATCH  | /api/admin/resume-requests/1/approve |
       | PATCH  | /api/admin/resume-requests/1/deny    |
+      | POST   | /api/admin/series                    |
+      | DELETE | /api/admin/series/1                  |
+      | PATCH  | /api/admin/series/1                  |
+      | POST   | /api/admin/series/1/reviews          |
       | POST   | /api/admin/upload                    |
       | GET    | /api/admin/users                     |
 

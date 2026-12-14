@@ -27,12 +27,14 @@ const fields: FieldSpec[] = [
     { type: 'date', name: 'releasedAt', label: 'Released' },
     { type: 'text', name: 'imdbId', label: 'IMDb ID' },
     { type: 'rating' },
+    { type: 'series' },
 ];
 
 export const movieKind: CatalogKind<Movie, CreateMovieRequest, MovieUpdate> = {
     key: 'movies',
     noun: 'Movie',
     caption: 'Movies list',
+    seriesKind: 'movie',
     client: catalogClient<Movie, CreateMovieRequest, MovieUpdate>({
         path: 'movies',
         listKey: 'movies',

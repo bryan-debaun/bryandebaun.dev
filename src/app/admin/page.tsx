@@ -6,11 +6,13 @@ import { BooksTable } from '@/components/catalog/books';
 import { CreatorsTable } from '@/components/catalog/creators';
 import { GamesTable } from '@/components/catalog/games';
 import { MoviesTable } from '@/components/catalog/movies';
+import SeriesAdmin from '@/components/catalog/SeriesAdmin';
 import { requireAdminPage } from '@/lib/auth-guard';
 import {
     listBooks,
     listContentCreators,
     listMovies,
+    listSeries,
     listVideoGames,
 } from '@/lib/catalog/server';
 
@@ -28,12 +30,13 @@ export default async function AdminPage({
     await requireAdminPage('/admin');
     const tab = firstParam((await searchParams)?.tab);
 
-    const [{ books }, { movies }, { videoGames }, { creators }] =
+    const [{ books }, { movies }, { videoGames }, { creators }, { series }] =
         await Promise.all([
             listBooks(),
             listMovies(),
             listVideoGames(),
             listContentCreators(),
+            listSeries(),
         ]);
 
     return (
@@ -49,20 +52,46 @@ export default async function AdminPage({
                         {
                             id: 'books',
                             label: 'Books',
-                            panel: <BooksTable books={books} isAdmin={true} />,
+                            panel: (
+                                <BooksTable
+                                    books={books}
+                                    series={series}
+                                    isAdmin={true}
+                                />
+                            ),
                         },
                         {
                             id: 'movies',
                             label: 'Movies',
                             panel: (
-                                <MoviesTable movies={movies} isAdmin={true} />
+                                <MoviesTable
+                                    movies={movies}
+                                    series={series}
+                                    isAdmin={true}
+                                />
                             ),
                         },
                         {
                             id: 'games',
                             label: 'Games',
                             panel: (
-                                <GamesTable games={videoGames} isAdmin={true} />
+                                <GamesTable
+                                    games={videoGames}
+                                    series={series}
+                                    isAdmin={true}
+                                />
+                            ),
+                        },
+                        {
+                            id: 'series',
+                            label: 'Series',
+                            panel: (
+                                <SeriesAdmin
+                                    series={series}
+                                    books={books}
+                                    movies={movies}
+                                    games={videoGames}
+                                />
                             ),
                         },
                         {

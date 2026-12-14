@@ -17,6 +17,9 @@ const api = {
     updateBook: vi.fn(),
     deleteBook: vi.fn(),
     updateMovie: vi.fn(),
+    createSeries: vi.fn(),
+    deleteSeries: vi.fn(),
+    addSeriesReview: vi.fn(),
 };
 const createApi = vi.fn((_token?: string) => ({ api }));
 vi.mock('@/lib/mcp', () => ({
@@ -25,8 +28,10 @@ vi.mock('@/lib/mcp', () => ({
 
 import { requireAdmin } from '@/lib/auth-guard';
 import {
+    addSeriesReview,
     bookRoutes,
     movieRoutes,
+    seriesRoutes,
     publicItemRoute,
     publicListRoute,
 } from '../routes';
@@ -122,6 +127,70 @@ describe('kinds whose update body carries the id', () => {
             ctx('4'),
         );
         expect(api.updateMovie).toHaveBeenCalledWith(4, { id: 4, title: 'T' });
+    });
+});
+
+describe('series routes', () => {
+    it('create a series of a kind', async () => {
+        api.createSeries.mockResolvedValue({ data: { id: 3, kind: 'book' } });
+        const res = await seriesRoutes.POST(
+            req(JSON.stringify({ kind: 'book', title: 'Mistborn' })),
+        );
+        expect(res.status).toBe(201);
+        expect(api.createSeries).toHaveBeenCalledWith({
+            kind: 'book',
+            title: 'Mistborn',
+        });
+    });
+
+    it('say what failed when a delete is refused', async () => {
+        api.deleteSeries.mockRejectedValue({
+            isAxiosError: true,
+            response: { status: 400 },
+        });
+        const res = await seriesRoutes.DELETE(req(), ctx('3'));
+        expect(res.status).toBe(400);
+        expect(await res.json()).toEqual({ error: 'Failed to delete series' });
+    });
+});
+
+describe('addSeriesReview', () => {
+    it('is guarded before anything else', async () => {
+        const denied = new Response(null, { status: 403 });
+        vi.mocked(requireAdmin).mockResolvedValueOnce(denied as never);
+        const res = await addSeriesReview(req('not json'), ctx('3'));
+        expect(res).toBe(denied);
+        expect(api.addSeriesReview).not.toHaveBeenCalled();
+    });
+
+    it('adds a review to the series in the URL', async () => {
+        api.addSeriesReview.mockResolvedValue({ data: { id: 9, rating: 8 } });
+        const res = await addSeriesReview(
+            req(JSON.stringify({ rating: 8, body: 'Great' })),
+            ctx('3'),
+        );
+        expect(res.status).toBe(201);
+        expect(api.addSeriesReview).toHaveBeenCalledWith(3, {
+            rating: 8,
+            body: 'Great',
+        });
+        expect(await res.json()).toEqual({ id: 9, rating: 8 });
+    });
+
+    it('answers 400 for a bad id or body', async () => {
+        expect((await addSeriesReview(req('{}'), ctx('x'))).status).toBe(400);
+        expect((await addSeriesReview(req('[]'), ctx('3'))).status).toBe(400);
+        expect(api.addSeriesReview).not.toHaveBeenCalled();
+    });
+
+    it('maps an upstream failure', async () => {
+        api.addSeriesReview.mockRejectedValue({
+            isAxiosError: true,
+            response: { status: 404 },
+        });
+        const res = await addSeriesReview(req('{}'), ctx('3'));
+        expect(res.status).toBe(404);
+        expect(await res.json()).toEqual({ error: 'Failed to review series' });
     });
 });
 

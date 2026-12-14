@@ -81,6 +81,8 @@ describe('MoviesTable', () => {
                 status: 'COMPLETED',
                 imdbId: 'tt2543164',
                 rating: 10,
+                seriesId: null,
+                seriesPosition: null,
             },
         });
     });

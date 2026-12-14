@@ -29,12 +29,19 @@ export type FieldSpec =
     | { type: 'status' }
     | { type: 'rating' }
     | {
+          /** The entry's series and its place in it (#195). */
+          type: 'series';
+      }
+    | {
           /** Free-text names entered one at a time, e.g. a book's authors. */
           type: 'tags';
           name: string;
           label: string;
           hint?: string;
       };
+
+/** A series an entry can be placed in. */
+export type SeriesOption = { id: number; title: string };
 
 export type FormValue = string | number | null | string[];
 export type FormValues = Record<string, FormValue>;
@@ -46,7 +53,17 @@ const STATUS_LABELS: Record<ItemStatus, string> = {
 };
 
 const fieldName = (f: FieldSpec) =>
-    f.type === 'status' || f.type === 'rating' ? f.type : f.name;
+    f.type === 'status' || f.type === 'rating'
+        ? f.type
+        : f.type === 'series'
+          ? 'seriesId'
+          : f.name;
+
+/** A whole number from 1, or null for anything else. */
+const position = (v: FormValue) => {
+    const n = typeof v === 'string' && v.trim() ? Number(v) : Number.NaN;
+    return Number.isInteger(n) && n >= 1 ? n : null;
+};
 
 const normalise = (s: string) => s.trim().toLowerCase();
 
@@ -60,6 +77,11 @@ export function initialValues(fields: FieldSpec[], item?: object): FormValues {
             values.status = typeof v === 'string' ? v : ItemStatus.NOT_STARTED;
         } else if (f.type === 'rating') {
             values.rating = typeof v === 'number' ? v : null;
+        } else if (f.type === 'series') {
+            const at = (item as Record<string, unknown> | undefined)
+                ?.seriesPosition;
+            values.seriesId = typeof v === 'number' ? v : null;
+            values.seriesPosition = typeof at === 'number' ? String(at) : '';
         } else if (f.type === 'tags') {
             values[name] = Array.isArray(v) ? v.map(String) : [];
         } else if (f.type === 'date') {
@@ -75,7 +97,8 @@ export function initialValues(fields: FieldSpec[], item?: object): FormValues {
  * A request body from form values. Blank text fields are left out, so an
  * edit never blanks a field by accident. The rating is left out of a create
  * when unset; on an edit an unset rating is sent as `null`, which clears it.
- * Tags are left for the kind to resolve.
+ * The series works the same way: on an edit, no series (or no position)
+ * clears it. Tags are left for the kind to resolve.
  */
 export function toRequestBody(
     fields: FieldSpec[],
@@ -87,7 +110,12 @@ export function toRequestBody(
         if (f.type === 'tags') continue;
         const name = fieldName(f);
         const v = values[name];
-        if (f.type === 'rating') {
+        if (f.type === 'series') {
+            const id = typeof v === 'number' ? v : null;
+            const at = id === null ? null : position(values.seriesPosition);
+            if (id !== null || mode === 'edit') body.seriesId = id;
+            if (at !== null || mode === 'edit') body.seriesPosition = at;
+        } else if (f.type === 'rating') {
             if (v !== null || mode === 'edit') body.rating = v;
         } else if (f.type === 'status') {
             body.status = v;
@@ -104,6 +132,8 @@ type Props = {
     fields: FieldSpec[];
     mode: 'create' | 'edit';
     initial: FormValues;
+    /** The series a `series` field offers: this kind's. */
+    series?: SeriesOption[];
     /** Throws to keep the dialog open with an error. */
     onSubmit: (values: FormValues) => Promise<void>;
     onCancel: () => void;
@@ -122,11 +152,66 @@ const groupClass = 'flex rounded-md overflow-hidden border border-border';
 
 const hintClass = 'mt-1 text-xs text-muted-foreground';
 
+/** A 1–10 rating, picked from a row of buttons; picking the current one clears it. */
+export function RatingPicker({
+    noun,
+    value,
+    onChange,
+}: {
+    noun: string;
+    value: number | null;
+    onChange: (value: number | null) => void;
+}) {
+    return (
+        <div>
+            <p className="block text-sm font-medium mb-1">My Rating</p>
+            <div className="flex flex-wrap items-center gap-2">
+                <div
+                    className={groupClass}
+                    role="group"
+                    aria-label={`${noun} rating`}
+                >
+                    {Array.from({ length: 10 }, (_, i) => i + 1).map((n, i) => (
+                        <button
+                            key={n}
+                            type="button"
+                            aria-label={`Rate ${n} out of 10`}
+                            aria-pressed={value === n}
+                            onClick={() => onChange(value === n ? null : n)}
+                            className={segmentClass(
+                                value === n,
+                                i === 0,
+                                'w-8 py-2',
+                            )}
+                        >
+                            {n}
+                        </button>
+                    ))}
+                </div>
+                {value !== null && (
+                    <>
+                        <Stars value={value} />
+                        <button
+                            type="button"
+                            className="text-xs text-muted-foreground hover:text-red-500 cursor-pointer"
+                            onClick={() => onChange(null)}
+                            aria-label="Clear rating"
+                        >
+                            Clear
+                        </button>
+                    </>
+                )}
+            </div>
+        </div>
+    );
+}
+
 export default function CatalogForm({
     noun,
     fields,
     mode,
     initial,
+    series = [],
     onSubmit,
     onCancel,
 }: Props) {
@@ -166,6 +251,12 @@ export default function CatalogForm({
         );
         if (missing && 'label' in missing) {
             setError(`${missing.label} is required.`);
+            return;
+        }
+        const placed = fields.some((f) => f.type === 'series');
+        const at = String(values.seriesPosition ?? '').trim();
+        if (placed && values.seriesId !== null && at && !position(at)) {
+            setError('Position must be a whole number from 1.');
             return;
         }
         // A name still in a tags input counts, as if Enter had been pressed.
@@ -263,56 +354,77 @@ export default function CatalogForm({
             );
         }
 
-        if (f.type === 'rating') {
-            const rating = values.rating as number | null;
+        if (f.type === 'series') {
+            const seriesId = values.seriesId as number | null;
             return (
-                <div key="rating">
-                    <p className="block text-sm font-medium mb-1">My Rating</p>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <div
-                            className={groupClass}
-                            role="group"
-                            aria-label={`${noun} rating`}
+                <div key="series" className="flex gap-3">
+                    <div className="flex-1">
+                        <label
+                            htmlFor={`${idPrefix}-series`}
+                            className="block text-sm font-medium"
                         >
-                            {Array.from({ length: 10 }, (_, i) => i + 1).map(
-                                (n, i) => (
-                                    <button
-                                        key={n}
-                                        type="button"
-                                        aria-label={`Rate ${n} out of 10`}
-                                        aria-pressed={rating === n}
-                                        onClick={() =>
-                                            set(
-                                                'rating',
-                                                rating === n ? null : n,
-                                            )
-                                        }
-                                        className={segmentClass(
-                                            rating === n,
-                                            i === 0,
-                                            'w-8 py-2',
-                                        )}
-                                    >
-                                        {n}
-                                    </button>
-                                ),
-                            )}
-                        </div>
-                        {rating !== null && (
-                            <>
-                                <Stars value={rating} />
-                                <button
-                                    type="button"
-                                    className="text-xs text-muted-foreground hover:text-red-500 cursor-pointer"
-                                    onClick={() => set('rating', null)}
-                                    aria-label="Clear rating"
-                                >
-                                    Clear
-                                </button>
-                            </>
-                        )}
+                            Series
+                        </label>
+                        <select
+                            id={`${idPrefix}-series`}
+                            className="mt-1 w-full form-input"
+                            value={seriesId === null ? '' : String(seriesId)}
+                            onChange={(e) =>
+                                set(
+                                    'seriesId',
+                                    e.target.value
+                                        ? Number(e.target.value)
+                                        : null,
+                                )
+                            }
+                        >
+                            <option value="">None</option>
+                            {series.map((s) => (
+                                <option key={s.id} value={s.id}>
+                                    {s.title}
+                                </option>
+                            ))}
+                        </select>
+                        {series.length === 0 ? (
+                            <p className={hintClass}>
+                                No series yet: add one on the Series tab.
+                            </p>
+                        ) : null}
                     </div>
+                    {seriesId !== null ? (
+                        <div className="w-28">
+                            <label
+                                htmlFor={`${idPrefix}-series-position`}
+                                className="block text-sm font-medium"
+                            >
+                                Position
+                            </label>
+                            <input
+                                id={`${idPrefix}-series-position`}
+                                type="number"
+                                min={1}
+                                step={1}
+                                inputMode="numeric"
+                                className="mt-1 w-full form-input"
+                                value={String(values.seriesPosition ?? '')}
+                                onChange={(e) =>
+                                    set('seriesPosition', e.target.value)
+                                }
+                            />
+                        </div>
+                    ) : null}
                 </div>
+            );
+        }
+
+        if (f.type === 'rating') {
+            return (
+                <RatingPicker
+                    key="rating"
+                    noun={noun}
+                    value={values.rating as number | null}
+                    onChange={(v) => set('rating', v)}
+                />
             );
         }
 
