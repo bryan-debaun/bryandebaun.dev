@@ -145,6 +145,24 @@ export function CardGridSkeleton({ count = 4 }: { count?: number }) {
     );
 }
 
+/** A form: labelled fields, then a large text area. */
+export function FormSkeleton({ fields = 3 }: { fields?: number }) {
+    return (
+        <div className="max-w-3xl space-y-5">
+            {Array.from({ length: fields }, (_, i) => (
+                <div key={i} className="space-y-2">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-10 w-full rounded-md" />
+                </div>
+            ))}
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-64 w-full rounded-md" />
+            </div>
+        </div>
+    );
+}
+
 /** An article: title, date, then paragraphs. */
 export function ArticleSkeleton() {
     return (

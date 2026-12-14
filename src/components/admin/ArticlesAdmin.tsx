@@ -6,6 +6,7 @@ import type { CellContext, ColumnDef } from '@tanstack/react-table';
 import type { Article } from '@bryandebaun/mcp-client';
 import { ArticleStatus } from '@bryandebaun/mcp-client';
 import Table from '@/components/Table';
+import { LoadingRegion, TableSkeleton } from '@/components/loading/Loading';
 import { useAdminArticles } from '@/lib/hooks/useAdminArticles';
 import { toUpdateRequest } from '@/lib/article-editor';
 import { formatDate } from '@/lib/dates';
@@ -25,8 +26,14 @@ function StatusPill({ status }: { status: ArticleStatus }) {
 }
 
 export default function ArticlesAdmin() {
-    const { articles, isError, error, updateMutation, deleteMutation } =
-        useAdminArticles();
+    const {
+        articles,
+        isLoading,
+        isError,
+        error,
+        updateMutation,
+        deleteMutation,
+    } = useAdminArticles();
 
     const handleTogglePublish = (article: Article) => {
         const target =
@@ -163,11 +170,17 @@ export default function ArticlesAdmin() {
                 </p>
             ) : null}
 
-            <Table
-                data={articles}
-                columns={columns}
-                caption="Admin articles list"
-            />
+            {isLoading ? (
+                <LoadingRegion label="Loading the articles">
+                    <TableSkeleton rows={4} />
+                </LoadingRegion>
+            ) : (
+                <Table
+                    data={articles}
+                    columns={columns}
+                    caption="Admin articles list"
+                />
+            )}
         </div>
     );
 }

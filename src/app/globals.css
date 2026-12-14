@@ -662,15 +662,15 @@ html.dark {
 }
 
 /* ---------------------------------------------------------------------------
-   The header's wolf while a page loads (#200; WolfMark `busy`). A 3s loop: a
-   quick blink early (so even a short wait shows life), an ear twitch, then a
-   second blink. Each part turns about its own box: the eye squeezes about its
-   middle, the ear flicks from its base.
+   The header's wolf while a page loads (#200; WolfMark `busy`). A 2.4s loop:
+   an ear flick almost at once (so even a short wait shows life), a blink, a
+   second flick, a second blink. Each part turns about its own box: the eye
+   squeezes about its middle, the ear flicks from its base.
    --------------------------------------------------------------------------- */
 .wolf-busy .wolf-eye,
 .wolf-busy .wolf-ear {
   transform-box: fill-box;
-  animation-duration: 3s;
+  animation-duration: 2.4s;
   animation-iteration-count: infinite;
   animation-timing-function: ease-in-out;
 }
@@ -687,37 +687,44 @@ html.dark {
 
 @keyframes wolf-blink {
   0%,
-  8%,
-  14%,
-  80%,
+  26%,
+  38%,
+  74%,
   86%,
   100% {
     transform: scaleY(1);
   }
 
-  11%,
-  83% {
+  30%,
+  34%,
+  78%,
+  82% {
     transform: scaleY(0.08);
   }
 }
 
 @keyframes wolf-twitch {
   0%,
-  45%,
-  62%,
+  3%,
+  17%,
+  50%,
+  64%,
   100% {
     transform: rotate(0deg);
   }
 
-  49% {
-    transform: rotate(-9deg) scaleY(0.92);
-  }
-
+  6%,
   53% {
-    transform: rotate(4deg);
+    transform: rotate(-10deg) scaleY(0.9);
   }
 
+  10%,
   57% {
+    transform: rotate(5deg);
+  }
+
+  14%,
+  61% {
     transform: rotate(-3deg);
   }
 }
