@@ -170,18 +170,10 @@ export const authorRoutes = adminRoutes<
     remove: (api, id) => api.api.deleteAuthor(id),
 });
 
-// The movie, game and creator update requests TSOA published carried the id
-// in the body too. The URL decides which one changes, and the body's id is
-// deprecated since client 2.0 (mcp-server#233), so none is sent: a stray one
-// from the browser is dropped here.
-function withoutId<T extends { id?: number }>({ id: _id, ...body }: T) {
-    return body;
-}
-
 export const movieRoutes = adminRoutes<CreateMovieRequest, UpdateMovieRequest>({
     noun: 'movie',
     create: (api, body) => api.api.createMovie(body),
-    update: (api, id, body) => api.api.updateMovie(id, withoutId(body)),
+    update: (api, id, body) => api.api.updateMovie(id, body),
     remove: (api, id) => api.api.deleteMovie(id),
 });
 
@@ -191,7 +183,7 @@ export const videoGameRoutes = adminRoutes<
 >({
     noun: 'game',
     create: (api, body) => api.api.createVideoGame(body),
-    update: (api, id, body) => api.api.updateVideoGame(id, withoutId(body)),
+    update: (api, id, body) => api.api.updateVideoGame(id, body),
     remove: (api, id) => api.api.deleteVideoGame(id),
 });
 
@@ -201,8 +193,7 @@ export const contentCreatorRoutes = adminRoutes<
 >({
     noun: 'creator',
     create: (api, body) => api.api.createContentCreator(body),
-    update: (api, id, body) =>
-        api.api.updateContentCreator(id, withoutId(body)),
+    update: (api, id, body) => api.api.updateContentCreator(id, body),
     remove: (api, id) => api.api.deleteContentCreator(id),
 });
 
