@@ -33,7 +33,8 @@
     "visual:baseline": "tsx scripts/generate-visual-baseline.ts",
     "inspect:ci": "tsx scripts/inspect-diff-ci-run.ts",
     "ci:lighthouse": "lhci autorun",
-    "lint": "eslint"
+    "lint": "eslint",
+    "obsidian:import": "tsx scripts/obsidian/import.ts"
   },
   "vitest": {
     "globals": true,
@@ -117,6 +118,7 @@
     "tsx": "^4.23.15",
     "typescript": "7.0.2",
     "vitest": "^4.0.18",
-    "vitest-axe": "^0.1.0"
+    "vitest-axe": "^0.1.0",
+    "yaml": "2.9.1"
   }
 }

@@ -23,6 +23,7 @@ pnpm test:integration    # Playwright integration + BDD; needs `pnpm build` firs
 pnpm test:bdd            # the BDD project alone
 pnpm content:checks      # remark, cspell, link check, icon checks
 pnpm env:pull            # .env.local from Doppler (docs/secrets-doppler.md)
+pnpm obsidian:import --vault <dir>   # notes with publish: true → draft articles; dry run unless --apply
 ```
 
 One test file: `pnpm exec vitest run path/to/file.test.ts`.
