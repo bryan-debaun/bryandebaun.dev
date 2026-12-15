@@ -33,6 +33,8 @@ export type FieldSpec =
           options: readonly string[];
           /** How each option reads, when not as sent: `EP` for `EP`, `Album` for `ALBUM`. */
           labels?: Readonly<Record<string, string>>;
+          /** Any number of the options, kept and sent as a list (a game's platforms). */
+          multiple?: boolean;
           required?: boolean;
       }
     | { type: 'status' }
@@ -91,7 +93,7 @@ export function initialValues(fields: FieldSpec[], item?: object): FormValues {
                 ?.seriesPosition;
             values.seriesId = typeof v === 'number' ? v : null;
             values.seriesPosition = typeof at === 'number' ? String(at) : '';
-        } else if (f.type === 'tags') {
+        } else if (f.type === 'tags' || (f.type === 'choice' && f.multiple)) {
             values[name] = Array.isArray(v) ? v.map(String) : [];
         } else if (f.type === 'date') {
             values[name] = typeof v === 'string' ? v.slice(0, 10) : '';
@@ -128,6 +130,9 @@ export function toRequestBody(
             if (v !== null || mode === 'edit') body.rating = v;
         } else if (f.type === 'status') {
             body.status = v;
+        } else if (Array.isArray(v)) {
+            // A multiple choice, in the options' order; none is left out.
+            if (v.length > 0) body[name] = v;
         } else if (typeof v === 'string' && v.trim()) {
             body[name] = v.trim();
         }
@@ -331,7 +336,11 @@ export default function CatalogForm({
                 !String(values[f.name] ?? '').trim(),
         );
         if (missing && 'label' in missing) {
-            setError(`${missing.label} is required.`);
+            setError(
+                missing.type === 'choice' && missing.multiple
+                    ? `${missing.label}: choose at least one.`
+                    : `${missing.label} is required.`,
+            );
             return;
         }
         const placed = fields.some((f) => f.type === 'series');
@@ -361,6 +370,59 @@ export default function CatalogForm({
     }
 
     function renderField(f: FieldSpec, index: number) {
+        if (f.type === 'choice' && f.multiple) {
+            const chosen = Array.isArray(values[f.name])
+                ? (values[f.name] as string[])
+                : [];
+            // Toggled in place, kept in the options' order.
+            const toggle = (o: string) =>
+                set(
+                    f.name,
+                    f.options.filter((x) =>
+                        x === o ? !chosen.includes(o) : chosen.includes(x),
+                    ),
+                );
+            return (
+                <div key={f.name}>
+                    <p className="block text-sm font-medium mb-1">
+                        {f.label}
+                        {f.required ? (
+                            <>
+                                {' '}
+                                <span
+                                    className="text-red-500"
+                                    aria-hidden="true"
+                                >
+                                    *
+                                </span>
+                            </>
+                        ) : null}
+                    </p>
+                    <div
+                        className={groupClass}
+                        role="group"
+                        aria-label={`${noun} ${f.label.toLowerCase()}`}
+                    >
+                        {f.options.map((o, i) => (
+                            <button
+                                key={o}
+                                type="button"
+                                aria-pressed={chosen.includes(o)}
+                                onClick={() => toggle(o)}
+                                className={segmentClass(
+                                    chosen.includes(o),
+                                    i === 0,
+                                    'flex-1 px-3 py-2',
+                                )}
+                            >
+                                {f.labels?.[o] ?? o}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
         if (f.type === 'choice') {
             return (
                 <div key={f.name}>

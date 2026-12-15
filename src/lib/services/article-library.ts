@@ -51,7 +51,10 @@ async function entryFor(ref: LibraryRef): Promise<LibraryEntry | null> {
             return {
                 ...base,
                 title: game.title,
-                detail: joined(game.platform, yearOf(game.releasedAt)),
+                detail: joined(
+                    game.platforms.join(', '),
+                    yearOf(game.releasedAt),
+                ),
                 rating: game.rating ?? null,
             };
         }

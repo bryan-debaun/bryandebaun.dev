@@ -44,7 +44,10 @@ export default async function GamePage({
             status={game.status}
             description={game.description}
             details={[
-                { label: 'Platform', value: game.platform || '–' },
+                {
+                    label: game.platforms.length > 1 ? 'Platforms' : 'Platform',
+                    value: game.platforms.join(', ') || '–',
+                },
                 { label: 'Released', value: formatDate(game.releasedAt) },
                 { label: 'IGDB ID', value: game.igdbId || '–' },
                 { label: 'Updated', value: formatDate(game.updatedAt) },
