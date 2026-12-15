@@ -162,6 +162,7 @@ const pages = [
     { url: '/visual-snap', baseline: 'visual-snap-desktop-light.png' },
     { url: '/', baseline: 'home-desktop-light.png' },
     { url: '/writing', baseline: 'writing-desktop-light.png' },
+    { url: '/spotlight', baseline: 'spotlight-desktop-light.png' },
 ];
 
 for (const p of pages) {
