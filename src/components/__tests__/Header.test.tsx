@@ -42,6 +42,17 @@ describe('Header (mobile nav)', () => {
         expect(results.violations).toHaveLength(0);
     });
 
+    it('names the home link starting with its visible text (WCAG 2.5.3)', () => {
+        render(<Header />);
+        const home = screen.getByRole('link', { name: /home$/i });
+        expect(home).toHaveAttribute('href', '/');
+        const visible = home.textContent?.trim() ?? '';
+        expect(visible).toBe('BAD');
+        expect(home.getAttribute('aria-label')).toMatch(
+            new RegExp(`^${visible}\\b`),
+        );
+    });
+
     it('leaves focus alone on first render (#69)', async () => {
         render(<Header />);
         const toggle = screen.getByRole('button', { name: /open navigation/i });

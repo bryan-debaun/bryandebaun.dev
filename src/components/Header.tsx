@@ -178,7 +178,7 @@ export default function Header() {
                 <Link
                     href="/"
                     className="site-brand inline-flex items-center gap-2.5"
-                    aria-label="Bryan DeBaun, home"
+                    aria-label="BAD: Bryan DeBaun, home"
                 >
                     <WolfMark className="h-7 w-auto md:h-8" busy={loading} />
                     <span>BAD</span>
