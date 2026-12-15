@@ -5,7 +5,7 @@ import { type KeyboardEvent, useRef, useState } from 'react';
 import type { SpotlightPhoto } from '@/lib/spotlight';
 
 const controlClass =
-    'inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-border text-lg leading-none transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-current';
+    'inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border text-lg leading-none transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-current';
 
 function prefersReducedMotion() {
     return (
