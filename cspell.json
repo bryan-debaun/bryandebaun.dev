@@ -23,7 +23,11 @@
         "Résumé",
         "résumé",
         "Supabase",
-        "Resend"
+        "Resend",
+        "Dataview",
+        "dataview",
+        "dataviewjs",
+        "wikilinks"
     ],
     "ignorePaths": [
         "node_modules/**",

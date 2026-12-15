@@ -103,6 +103,12 @@ A callout, with **Markdown** inside. `:::warning` too; `:::note[Title]` sets the
 
 The full reference, covering every option, what shows when, and how to add a component, is in [docs/article-components.md](docs/article-components.md).
 
+### From Obsidian
+
+`pnpm obsidian:import --vault <dir>` turns Obsidian notes into articles (#10, ADR `docs/adr/0009-obsidian-import.md`). Only notes with `publish: true` in their frontmatter are read; `title`, `slug`, `summary` and `tags` there become the article's. Links between published notes become links, callouts become `:::note`/`:::warning`, and `%% comments %%` are always removed; embeds and Dataview blocks are dropped with a warning.
+
+It is a dry run unless you add `--apply` (`--out <dir>` writes the converted Markdown to look at). `--apply` creates new articles as **drafts** and updates existing ones (by slug) without changing their status, so publishing stays a step in the admin editor. It signs in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` (an admin account with a password) on top of the `.env.local` settings. The vault wins: an admin-editor change to an imported article is overwritten by the next import.
+
 ### Publishing without a redeploy
 
 The writing routes use ISR (`export const revalidate = 300`). For instant updates, `POST /api/revalidate` revalidates `/writing` (and `/writing/<slug>` when a `slug` is in the JSON body). The old `/philosophy` URLs redirect to `/writing` (`next.config.ts`). It is secret-protected:
