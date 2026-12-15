@@ -75,6 +75,12 @@ next-env.d.ts
 
 # Playwright / test artifacts
 /test-results/
+/playwright-report/
+
+# storybook (#62)
+/storybook-static/
+/.pnpm-store/
+*storybook.log
 /artifacts/**/diffs/
 
 # Editor/backups created by normalization or tools

@@ -21,6 +21,8 @@ pnpm test                # Vitest unit tests (jsdom)
 pnpm visual:test         # Playwright visual + a11y (tests/visual)
 pnpm test:integration    # Playwright integration + BDD; needs `pnpm build` first
 pnpm test:bdd            # the BDD project alone
+pnpm storybook           # component explorer on :6006
+pnpm storybook:docker    # story screenshots + axe, in the Playwright image (--update rewrites baselines)
 pnpm content:checks      # remark, cspell, link check, icon checks
 pnpm env:pull            # .env.local from Doppler (docs/secrets-doppler.md)
 ```
@@ -132,6 +134,7 @@ probability and the price, not taken from the model.
 | --- | --- | --- |
 | Unit | `src/**/__tests__`, Vitest + Testing Library | Mock `@/lib/mcp` (`createApi`) and `server-only`, not the network. |
 | Visual + a11y | `tests/visual`, `scripts/a11y` | Baselines cover `/`, `/about` and `/writing`. The pages audited for a11y are listed in `scripts/a11y/pages.ts`. |
+| Components | `src/**/*.stories.tsx`, `tests/components` | Every story is screenshotted (light and dark) and checked with axe from the static Storybook build. Baselines are Linux renders: make them with `pnpm storybook:docker --update`, never natively. The `Storybook` workflow runs in the same image. |
 | Integration | `tests/integration` | Runs against a production build and **writes to the live MCP server**, cleaning up after itself. Skips when the `E2E_*` secrets are absent. |
 | BDD | `features/*.feature`, playwright-bdd | Compiled into the integration config as the `bdd` project. `src/app/__tests__/bdd-coverage.test.ts` fails if an admin route or page has no row in the guard features. |
 

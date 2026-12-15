@@ -1,0 +1,11 @@
+/* The app loads Geist through next/font/google (src/app/layout.tsx), which
+   sets these variables on <body>. Storybook has no layout, so it bundles the
+   same faces from @fontsource: no network fetch, so screenshots stay stable. */
+:root {
+  --font-geist: 'Geist Variable';
+  --font-geist-mono: 'Geist Mono Variable';
+}
+
+body {
+  font-family: var(--font-sans);
+}

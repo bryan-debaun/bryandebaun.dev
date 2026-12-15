@@ -76,6 +76,18 @@ The repository includes a small Playwright-based audit script used in CI to capt
 - CI: `pnpm run a11y:ci` is wired into the `a11y-visual.yml` workflow and uploads artifacts for per-PR review
 - The script writes screenshots, `axe` results, touch-target reports, and optional Lighthouse HTML per viewport and theme. Use these artifacts for visual diffing or to triage accessibility issues.
 
+## Storybook & component visual tests 🧩
+
+Components can be explored in isolation in [Storybook](https://storybook.js.org) (#62), and every story is a visual and accessibility test.
+
+- `pnpm storybook` serves the explorer on <http://localhost:6006>. The toolbar switches between the light and dark themes; the Accessibility panel runs axe on the open story.
+- **Adding a story:** put `Thing.stories.tsx` next to `Thing.tsx` (see `src/components/Card.stories.tsx`). Give it fixed example data: no network, no dates that change. Wrap it in a context provider when it needs one (`Header.stories.tsx` provides `AuthContext`); `next/navigation` and `next/link` are mocked by `@storybook/nextjs-vite`, and a story sets the path with `parameters.nextjs.navigation.pathname`.
+- **Tests:** `tests/components/stories.playwright.ts` screenshots every story from the static build, in light and dark, and fails on any axe violation. No list to keep: a new story is covered when it lands. Tag a story `no-visual` to leave it out.
+- **Baselines** live in `tests/components/__screenshots__`. Fonts and anti-aliasing differ between operating systems, so they are rendered in the Playwright Docker image, the same one the `Storybook` workflow runs in. With Docker running:
+  - `pnpm storybook:docker` checks the stories against the baselines;
+  - `pnpm storybook:docker --update` rewrites them. Review the changed PNGs in the PR before committing.
+- `pnpm storybook:build` and `pnpm storybook:test` run the same steps natively (after `pnpm playwright:install`); on Windows or macOS expect the screenshots to differ.
+
 ## Articles (DB-backed) 📄
 
 Articles are stored in the database behind the **MCP server's Articles API**, written as Markdown, and rendered at request time with ISR (see ADR `docs/adr/0005-db-backed-articles.md`). The frontend:
