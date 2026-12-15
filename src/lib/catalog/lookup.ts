@@ -87,8 +87,8 @@ export function movieDraftValues(d: MovieDraft): FormValues {
 }
 
 /**
- * A game draft as form values. The library records one platform per game,
- * so it is filled only when the game is on exactly one of the three.
+ * A game draft as form values, with every platform IGDB lists among the three
+ * the library knows (the server keeps only those).
  */
 export function gameDraftValues(d: VideoGameDraft): FormValues {
     return {
@@ -96,7 +96,7 @@ export function gameDraftValues(d: VideoGameDraft): FormValues {
         description: d.description ?? '',
         releasedAt: day(d.releasedAt),
         igdbId: d.igdbId,
-        platform: d.platforms.length === 1 ? d.platforms[0] : '',
+        platforms: [...d.platforms],
     };
 }
 

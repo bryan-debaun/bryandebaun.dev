@@ -36,7 +36,8 @@ describe('libraryEntriesFor (#203)', () => {
         getVideoGame.mockResolvedValue({
             id: 5,
             title: 'Outer Wilds',
-            platform: 'PC',
+            platforms: ['PlayStation', 'PC'],
+            platform: 'PlayStation',
             releasedAt: '2019-05-28',
             rating: null,
         });
@@ -68,7 +69,7 @@ describe('libraryEntriesFor (#203)', () => {
                 id: 5,
                 href: '/games/5',
                 title: 'Outer Wilds',
-                detail: 'PC · 2019',
+                detail: 'PlayStation, PC · 2019',
                 rating: null,
             },
         });

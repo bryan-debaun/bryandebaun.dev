@@ -89,16 +89,19 @@ describe('MoviesTable', () => {
 });
 
 describe('GamesTable', () => {
-    it('shows the platform and requires one on create', async () => {
+    it('shows the platforms and requires at least one on create (mcp-server#233)', async () => {
         const game: VideoGame = {
             id: 5,
             title: 'Outer Wilds',
-            platform: 'PC',
+            platforms: ['PlayStation', 'PC'],
+            platform: 'PlayStation',
             status: 'COMPLETED',
             ...stamp,
         };
         wrap(<GamesTable games={[game]} isAdmin />);
-        expect(screen.getByText('PC')).toBeTruthy();
+        expect(screen.getAllByText('PlayStation, PC').length).toBeGreaterThan(
+            0,
+        );
 
         fireEvent.click(screen.getByRole('button', { name: '+ New Game' }));
         fireEvent.change(
@@ -109,21 +112,33 @@ describe('GamesTable', () => {
         );
         fireEvent.submit(screen.getByRole('button', { name: 'Create' }));
         expect((await screen.findByRole('alert')).textContent).toBe(
-            'Platform is required.',
+            'Platforms: choose at least one.',
         );
         expect(sent.filter((c) => c.method !== 'GET')).toEqual([]);
 
-        // Only the platforms the server accepts are offered.
-        const platforms = screen.getByRole('radiogroup', {
-            name: 'Game platform',
+        // Only the platforms the server accepts are offered, as toggles.
+        const platforms = screen.getByRole('group', {
+            name: 'Game platforms',
         });
-        fireEvent.click(within(platforms).getByRole('radio', { name: 'Xbox' }));
+        const pc = within(platforms).getByRole('button', { name: 'PC' });
+        const xbox = within(platforms).getByRole('button', { name: 'Xbox' });
+        fireEvent.click(pc);
+        fireEvent.click(xbox);
+        expect(pc.getAttribute('aria-pressed')).toBe('true');
+        // Toggled off and on again: still sent in the server's order.
+        fireEvent.click(pc);
+        expect(pc.getAttribute('aria-pressed')).toBe('false');
+        fireEvent.click(pc);
         fireEvent.click(screen.getByRole('button', { name: 'Create' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
         expect(sent.find((c) => c.method === 'POST')).toEqual({
             url: '/api/admin/games',
             method: 'POST',
-            body: { title: 'Tunic', platform: 'Xbox', status: 'NOT_STARTED' },
+            body: {
+                title: 'Tunic',
+                platforms: ['Xbox', 'PC'],
+                status: 'NOT_STARTED',
+            },
         });
     });
 });

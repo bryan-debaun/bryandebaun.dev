@@ -33,10 +33,12 @@ const fields: FieldSpec[] = [
     { type: 'text', name: 'title', label: 'Title', required: true },
     {
         type: 'choice',
-        name: 'platform',
-        label: 'Platform',
-        // The values the server accepts (mcp-server src/kinds/videogames).
+        name: 'platforms',
+        label: 'Platforms',
+        // The values the server accepts, in its order (mcp-server
+        // src/kinds/videogames). One or more (mcp-server#233).
         options: ['PlayStation', 'Xbox', 'PC'],
+        multiple: true,
         required: true,
     },
     { type: 'status' },
@@ -77,10 +79,10 @@ export const gameKind: CatalogKind<
     label: (g) => g.title,
     columns: [
         titleColumn<VideoGame>('title', 'Title', href, (g) => [
-            g.platform,
+            g.platforms.join(', '),
             statusDetail(g),
         ]),
-        textColumn<VideoGame>('platform', 'Platform', wideOnly),
+        textColumn<VideoGame>('platforms', 'Platforms', wideOnly),
         ratingColumn<VideoGame>(),
         statusColumn<VideoGame>(),
     ],
@@ -91,7 +93,7 @@ export const gameKind: CatalogKind<
             ...toRequestBody(fields, v, 'create'),
             // Required: the form will not submit without them.
             title: String(v.title).trim(),
-            platform: String(v.platform),
+            platforms: v.platforms as VideoGame['platforms'],
         }) as CreateVideoGameRequest,
     toUpdate: async (v) => toRequestBody(fields, v, 'edit') as GameUpdate,
 };

@@ -95,7 +95,7 @@ describe('draft values', () => {
         });
     });
 
-    it('a game: the platform only when there is exactly one', () => {
+    it('a game: every platform the draft lists (mcp-server#233)', () => {
         const draft = (platforms: VideoGameDraft['platforms']) =>
             ({
                 title: 'Hades',
@@ -107,9 +107,12 @@ describe('draft values', () => {
                 coverUrl: null,
                 source: { ...source, name: 'IGDB' },
             }) satisfies VideoGameDraft;
-        expect(gameDraftValues(draft(['PC'])).platform).toBe('PC');
-        expect(gameDraftValues(draft(['PC', 'Xbox'])).platform).toBe('');
-        expect(gameDraftValues(draft([])).platform).toBe('');
+        expect(gameDraftValues(draft(['PC'])).platforms).toEqual(['PC']);
+        expect(gameDraftValues(draft(['Xbox', 'PC'])).platforms).toEqual([
+            'Xbox',
+            'PC',
+        ]);
+        expect(gameDraftValues(draft([])).platforms).toEqual([]);
     });
 });
 

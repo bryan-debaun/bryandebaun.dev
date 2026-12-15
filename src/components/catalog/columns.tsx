@@ -123,16 +123,19 @@ export function titleColumn<T>(
 }
 
 /**
- * A plain text column, with a dash when empty. On a series row it lists the
- * entries' distinct values (a series on two platforms says both).
+ * A plain text column, with a dash when empty. A list (a game's platforms)
+ * reads "PlayStation, PC". On a series row it lists the entries' distinct
+ * values (a series on two platforms says both).
  */
 export function textColumn<T>(
     accessor: keyof T & string,
     header: string,
     meta?: ColumnMeta,
 ): CatalogColumn<T> {
-    const text = (v: unknown) =>
-        v === undefined || v === null || v === '' ? null : String(v);
+    const texts = (v: unknown): string[] =>
+        (Array.isArray(v) ? v : [v])
+            .filter((x) => x !== undefined && x !== null && x !== '')
+            .map(String);
     return {
         id: accessor,
         header,
@@ -140,13 +143,11 @@ export function textColumn<T>(
             headerClassName: meta?.headerClassName,
             cellClassName: `text-muted-foreground ${meta?.cellClassName ?? ''}`,
         },
-        cell: (item) => text(item[accessor]) ?? '–',
+        cell: (item) => texts(item[accessor]).join(', ') || '–',
         seriesCell: (row) =>
-            distinct(
-                row.entries
-                    .map((e) => text(e[accessor]))
-                    .filter((v): v is string => v !== null),
-            ).join(', ') || '–',
+            distinct(row.entries.flatMap((e) => texts(e[accessor]))).join(
+                ', ',
+            ) || '–',
     };
 }
 
