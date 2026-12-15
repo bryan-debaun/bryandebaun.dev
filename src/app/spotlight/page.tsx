@@ -5,7 +5,7 @@ import { spotlight } from '@/content/spotlight';
 export const metadata: Metadata = {
     title: 'Spotlight | Bryan DeBaun',
     description:
-        'The ones close to Bryan DeBaun, and what makes them worth knowing. First up: Lily, his golden retriever.',
+        "People (and pets) Bryan DeBaun thinks are cool, and the things they've done. First up: Lily, his golden retriever.",
 };
 
 export default function Spotlight() {
@@ -16,7 +16,8 @@ export default function Spotlight() {
                     Spotlight
                 </h1>
                 <p className="mt-6 max-w-3xl text-[clamp(1.35rem,2.6vw,1.9rem)] font-medium leading-snug tracking-tight">
-                    The ones close to me, and what makes them worth knowing.
+                    People (and pets) I think are cool, and the things
+                    they&apos;ve done.
                 </p>
             </header>
 
