@@ -37,7 +37,6 @@ describe('libraryEntriesFor (#203)', () => {
             id: 5,
             title: 'Outer Wilds',
             platforms: ['PlayStation', 'PC'],
-            platform: 'PlayStation',
             releasedAt: '2019-05-28',
             rating: null,
         });

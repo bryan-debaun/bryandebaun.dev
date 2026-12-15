@@ -128,14 +128,15 @@ describe('adminRoutes', () => {
     });
 });
 
-describe('kinds whose update body carries the id', () => {
-    it('take the id from the URL, not the body', async () => {
+describe('kinds whose update body once carried the id', () => {
+    // Deprecated in client 2.0 (mcp-server#233): the URL decides.
+    it('take the id from the URL and send none in the body', async () => {
         api.updateMovie.mockResolvedValue({ data: { id: 4 } });
         await movieRoutes.PATCH(
             req(JSON.stringify({ id: 99, title: 'T' })),
             ctx('4'),
         );
-        expect(api.updateMovie).toHaveBeenCalledWith(4, { id: 4, title: 'T' });
+        expect(api.updateMovie).toHaveBeenCalledWith(4, { title: 'T' });
     });
 });
 
