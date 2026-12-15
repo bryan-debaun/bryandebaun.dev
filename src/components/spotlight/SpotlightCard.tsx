@@ -1,10 +1,10 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import {
     isExternal,
     type SpotlightEntry,
     type SpotlightLink,
 } from '@/lib/spotlight';
+import PhotoCarousel from './PhotoCarousel';
 
 const linkClass =
     'font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent';
@@ -28,6 +28,7 @@ function EntryLink({ link }: { link: SpotlightLink }) {
 /**
  * One Spotlight entry: photos beside who they are and where to find them.
  * The first entry's first photo loads eagerly (it's above the fold).
+ * Photos sit in a carousel, one at a time.
  */
 export default function SpotlightCard({
     entry,
@@ -37,49 +38,22 @@ export default function SpotlightCard({
     priority?: boolean;
 }) {
     const headingId = `${entry.slug}-name`;
-    const [lead, ...more] = entry.photos;
+    const hasPhotos = entry.photos.length > 0;
 
     return (
         <article
             id={entry.slug}
             aria-labelledby={headingId}
             className={`grid scroll-mt-24 gap-8 rounded-xl border border-border bg-surface p-6 md:p-8 ${
-                lead ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : ''
+                hasPhotos ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : ''
             }`}
         >
-            {lead ? (
-                <div className="space-y-3">
-                    <figure>
-                        <Image
-                            src={lead.image}
-                            alt={lead.alt}
-                            placeholder="blur"
-                            priority={priority}
-                            sizes="(min-width: 768px) 24rem, 100vw"
-                            className="aspect-[4/5] w-full rounded-lg object-cover"
-                        />
-                        {lead.caption ? (
-                            <figcaption className="mt-2 text-sm text-muted-foreground">
-                                {lead.caption}
-                            </figcaption>
-                        ) : null}
-                    </figure>
-                    {more.length > 0 ? (
-                        <ul className="grid list-none grid-cols-3 gap-3 p-0">
-                            {more.map((photo) => (
-                                <li key={photo.image.src}>
-                                    <Image
-                                        src={photo.image}
-                                        alt={photo.alt}
-                                        placeholder="blur"
-                                        sizes="8rem"
-                                        className="aspect-square w-full rounded-md object-cover"
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    ) : null}
-                </div>
+            {hasPhotos ? (
+                <PhotoCarousel
+                    photos={entry.photos}
+                    name={entry.name}
+                    priority={priority}
+                />
             ) : null}
 
             <div className="min-w-0 space-y-5">

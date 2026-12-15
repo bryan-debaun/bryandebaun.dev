@@ -53,7 +53,7 @@ export const spotlight: SpotlightEntry[] = [
             },
             {
                 image: lilyBall,
-                alt: 'Lily up close, gazing into the camera with a purple tennis ball in her mouth.',
+                alt: 'Lily up close, gazing into the camera with a purple tennis ball in her mouth, captioned "Ball retrieved".',
             },
             {
                 image: lilyBellyUp,
