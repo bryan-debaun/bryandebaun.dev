@@ -170,38 +170,39 @@ export const authorRoutes = adminRoutes<
     remove: (api, id) => api.api.deleteAuthor(id),
 });
 
-// The movie, game and creator update requests also carry the id in the body,
-// so it is set from the URL here and a client cannot send a different one.
-type WithoutId<T> = Omit<T, 'id'>;
+// The movie, game and creator update requests TSOA published carried the id
+// in the body too. The URL decides which one changes, and the body's id is
+// deprecated since client 2.0 (mcp-server#233), so none is sent: a stray one
+// from the browser is dropped here.
+function withoutId<T extends { id?: number }>({ id: _id, ...body }: T) {
+    return body;
+}
 
-export const movieRoutes = adminRoutes<
-    CreateMovieRequest,
-    WithoutId<UpdateMovieRequest>
->({
+export const movieRoutes = adminRoutes<CreateMovieRequest, UpdateMovieRequest>({
     noun: 'movie',
     create: (api, body) => api.api.createMovie(body),
-    update: (api, id, body) => api.api.updateMovie(id, { ...body, id }),
+    update: (api, id, body) => api.api.updateMovie(id, withoutId(body)),
     remove: (api, id) => api.api.deleteMovie(id),
 });
 
 export const videoGameRoutes = adminRoutes<
     CreateVideoGameRequest,
-    WithoutId<UpdateVideoGameRequest>
+    UpdateVideoGameRequest
 >({
     noun: 'game',
     create: (api, body) => api.api.createVideoGame(body),
-    update: (api, id, body) => api.api.updateVideoGame(id, { ...body, id }),
+    update: (api, id, body) => api.api.updateVideoGame(id, withoutId(body)),
     remove: (api, id) => api.api.deleteVideoGame(id),
 });
 
 export const contentCreatorRoutes = adminRoutes<
     CreateContentCreatorRequest,
-    WithoutId<UpdateContentCreatorRequest>
+    UpdateContentCreatorRequest
 >({
     noun: 'creator',
     create: (api, body) => api.api.createContentCreator(body),
     update: (api, id, body) =>
-        api.api.updateContentCreator(id, { ...body, id }),
+        api.api.updateContentCreator(id, withoutId(body)),
     remove: (api, id) => api.api.deleteContentCreator(id),
 });
 

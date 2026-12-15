@@ -94,7 +94,6 @@ describe('GamesTable', () => {
             id: 5,
             title: 'Outer Wilds',
             platforms: ['PlayStation', 'PC'],
-            platform: 'PlayStation',
             status: 'COMPLETED',
             ...stamp,
         };
