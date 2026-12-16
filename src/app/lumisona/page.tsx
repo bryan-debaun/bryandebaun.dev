@@ -29,7 +29,8 @@ const dictionaryLicense = readFileSync(
     'utf8',
 ).trim();
 
-const FIRST_TEXT = 'river';
+/** Shows a lot at once: the click, the drawn-in g, all three vowel heights, two moons and a mark above the line. */
+const FIRST_TEXT = 'hieroglyph';
 
 const READING: { part: string; text: string }[] = [
     {
@@ -46,7 +47,7 @@ const READING: { part: string; text: string }[] = [
     },
     {
         part: 'The moons',
-        text: 'They show tone. English has none, so here a full moon marks the stressed syllable.',
+        text: 'They show tone. English has none, so here the moons mark stress: a full moon for the main one, a crescent for a lighter one.',
     },
     {
         part: 'The colors',
@@ -117,7 +118,22 @@ export default function LumisonaPage() {
                     >
                         on npm
                     </a>
-                    . The font is under the SIL Open Font License 1.1.
+                    . The font is under the SIL Open Font License 1.1. The voice
+                    is built with{' '}
+                    <a
+                        href="https://github.com/espeak-ng/espeak-ng"
+                        className="text-accent underline"
+                    >
+                        eSpeak NG
+                    </a>{' '}
+                    and, like it, is{' '}
+                    <a
+                        href="https://github.com/bryan-debaun/bryandebaun.dev/tree/main/voice"
+                        className="text-accent underline"
+                    >
+                        open source
+                    </a>{' '}
+                    under the GPL 3.0.
                 </p>
                 <details className="mt-3">
                     <summary className="cursor-pointer py-2.5 font-medium">

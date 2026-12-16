@@ -132,12 +132,17 @@ probability and the price, not taken from the model.
 
 Writes English in an invented ink script (#233). Everything about the script
 comes from the published `@bryandebaun/lumisona` package; its sources don't
-belong in this repo. `GET /api/lumisona` turns text into sounds
+belong in this repo, except the voice (below). `GET /api/lumisona` turns text into sounds
 (`src/lib/lumisona/translate.ts`, `server-only`), and the browser draws them.
 The 3 MB dictionary is imported as text through `turbopack.rules` in
 `next.config.ts` (`vitest.config.ts` does the same for tests). Don't read it
 from `node_modules` at run time: file tracing leaves out pnpm's links, so that
 works locally and fails on Vercel.
+
+`GET /api/lumisona/speech` reads text aloud (`speak.ts`) with `voice/`: eSpeak NG
+built with only Lumisona's sounds. That folder is **GPL-3.0**, unlike the rest of
+the repo, so keep it out of the MIT package. `voice/engine.mjs` is generated:
+change the sounds, then run `pnpm voice:build` (needs Docker).
 
 ## Tests
 

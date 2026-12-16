@@ -112,7 +112,11 @@ export default function LumisonaWriter({
     const [glow, setGlow] = useState(40);
     const [pearl, setPearl] = useState(50);
     const [notice, setNotice] = useState('');
+    const [speech, setSpeech] = useState<'idle' | 'loading' | 'playing'>(
+        'idle',
+    );
     const panel = useRef<HTMLDivElement>(null);
+    const audio = useRef<HTMLAudioElement>(null);
 
     const { data, isError } = useTranslation(typed, first);
     const { words, skipped } = (typed.trim() && data) || NOTHING;
@@ -131,6 +135,28 @@ export default function LumisonaWriter({
     const guessed = words.filter((w: LumisonaWord) => w.guessed);
     const scale = scaleFor(drawings.reduce((sum, d) => sum + d.width, 0));
     const empty = words.length === 0;
+
+    async function listen() {
+        const player = audio.current;
+        if (!player) return;
+        if (speech !== 'idle') {
+            player.pause();
+            setSpeech('idle');
+            return;
+        }
+        setNotice('');
+        setSpeech('loading');
+        const text = words.map(({ word }) => word).join(' ');
+        player.src = `/api/lumisona/speech?${new URLSearchParams({ text, tones: tones ? '1' : '0' })}`;
+        try {
+            await player.play();
+        } catch (error) {
+            // Stopping before it starts isn't a failure.
+            if (error instanceof Error && error.name === 'AbortError') return;
+            setSpeech('idle');
+            setNotice("That couldn't be played. Try again in a moment.");
+        }
+    }
 
     async function copySpelling() {
         try {
@@ -235,6 +261,20 @@ export default function LumisonaWriter({
                     ) : null}
                 </div>
                 <div className="flex flex-wrap gap-2">
+                    {/* biome-ignore lint/a11y/useMediaCaption: the spelling beside it is the caption */}
+                    <audio
+                        ref={audio}
+                        onPlaying={() => setSpeech('playing')}
+                        onEnded={() => setSpeech('idle')}
+                    />
+                    <button
+                        type="button"
+                        className="btn btn--primary min-h-11 min-w-24"
+                        disabled={empty}
+                        onClick={listen}
+                    >
+                        {speech === 'idle' ? 'Listen' : 'Stop'}
+                    </button>
                     <button
                         type="button"
                         className="btn min-h-11"

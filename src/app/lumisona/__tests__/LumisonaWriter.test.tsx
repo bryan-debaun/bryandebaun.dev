@@ -113,4 +113,48 @@ describe('LumisonaWriter', () => {
             'Spelling copied.',
         );
     });
+
+    describe('listening', () => {
+        const play = vi.spyOn(HTMLMediaElement.prototype, 'play');
+        const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause');
+        const button = (name: string) => screen.getByRole('button', { name });
+        const player = () => play.mock.contexts[0] as HTMLAudioElement;
+        beforeEach(() => {
+            play.mockReset().mockResolvedValue(undefined);
+            pause.mockReset().mockReturnValue(undefined);
+        });
+
+        it('plays the words as they are drawn, and stops', async () => {
+            const user = userEvent.setup();
+            show();
+            await user.click(screen.getByLabelText('Tones'));
+            await user.click(button('Listen'));
+            expect(player().src).toContain(
+                '/api/lumisona/speech?text=river&tones=0',
+            );
+
+            await user.click(button('Stop'));
+            expect(pause).toHaveBeenCalled();
+            expect(button('Listen')).toBeEnabled();
+        });
+
+        it('is ready again when the audio ends', async () => {
+            const user = userEvent.setup();
+            show();
+            await user.click(button('Listen'));
+            fireEvent.ended(player());
+            expect(button('Listen')).toBeEnabled();
+        });
+
+        it('says so when the audio fails', async () => {
+            const user = userEvent.setup();
+            play.mockRejectedValue(new DOMException('', 'NotSupportedError'));
+            show();
+            await user.click(button('Listen'));
+            expect(
+                await screen.findByText(/couldn't be played/),
+            ).toBeInTheDocument();
+            expect(button('Listen')).toBeEnabled();
+        });
+    });
 });

@@ -17,15 +17,15 @@ export interface Drawing {
 
 const pen = createPen({ brush: true });
 
-/** A word's sounds as they'll be written: tones are the digits. */
-const sounds = (ipa: string, tones: boolean): string =>
+/** A word's sounds with or without its tones, which are the digits. */
+export const withTones = (ipa: string, tones: boolean): string =>
     tones ? ipa : ipa.replace(/[1-5]/g, '');
 
 /** The romanized spelling of each word, which is also what the font reads. */
 export const spellWords = (
     words: readonly { ipa: string }[],
     tones: boolean,
-): string[] => words.map(({ ipa }) => spell(sounds(ipa, tones)));
+): string[] => words.map(({ ipa }) => spell(withTones(ipa, tones)));
 
 /**
  * Draws each word. They all get the same top and bottom edge, so that side by
@@ -37,7 +37,7 @@ export function drawWords(
 ): Drawing[] {
     const drawn = words.map(({ ipa }) => {
         const svg = drawName(
-            sounds(ipa, tones),
+            withTones(ipa, tones),
             pen,
             hue === null ? {} : { baseHue: hue, finish },
         );

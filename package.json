@@ -34,6 +34,7 @@
     "inspect:ci": "tsx scripts/inspect-diff-ci-run.ts",
     "ci:lighthouse": "lhci autorun",
     "lint": "eslint",
+    "voice:build": "docker build --output voice voice",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build --quiet",
     "storybook:test": "playwright test -c playwright.storybook.config.ts",

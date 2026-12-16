@@ -1,0 +1,6 @@
+name Lumisona
+// Mandarin, only so that eSpeak NG treats it as a language with tones.
+language cmn
+phonemes lumisona
+dictionary lumisona
+pitch 80 130
