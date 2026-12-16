@@ -1,0 +1,76 @@
+name: Storybook
+
+# Component-level visual and a11y tests (#62): every story, light and dark,
+# screenshotted from the static Storybook build and checked with axe.
+on:
+  pull_request:
+    # Path-filtered, so it must stay out of the required checks (a skipped
+    # required check blocks the merge): only `build` is required.
+    paths:
+      - 'src/components/**'
+      - 'src/app/globals.css'
+      - 'src/lib/**'
+      - '!src/**/__tests__/**'
+      - 'public/**'
+      - '.storybook/**'
+      - 'tests/components/**'
+      - 'playwright.storybook.config.ts'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/storybook.yml'
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # The screenshots only match in the image the baselines were made in
+  # (`pnpm storybook:docker`), so run in the image for the locked Playwright.
+  playwright-version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.lock.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: lock
+        run: |
+          version=$(grep -oE "^  '@playwright/test@[0-9.]+'" pnpm-lock.yaml | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  stories:
+    needs: playwright-version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Storybook
+        run: pnpm storybook:build
+
+      - name: Visual and a11y tests
+        run: pnpm storybook:test
+
+      - name: Upload report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: storybook-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

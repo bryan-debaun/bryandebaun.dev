@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Agent worktrees are full copies of the repo.
     ".claude/**",
+    // Storybook's static build (#62).
+    "storybook-static/**",
   ]),
   // Allow CommonJS `require()` in scripts: they run with Node directly and using CJS is acceptable.
   {
