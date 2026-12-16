@@ -25,6 +25,3 @@
 *.woff binary
 *.woff2 binary
 
-# Read inside a Linux container, except the engine, which is generated there.
-voice/* text eol=lf
-voice/engine.mjs -text -diff linguist-generated

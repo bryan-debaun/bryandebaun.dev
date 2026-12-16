@@ -5,6 +5,8 @@
 # because pnpm 11 does not flag it as having a pending build script.
 allowBuilds:
   esbuild: true
+  # Its script only fetches GPU support, which nothing here uses.
+  onnxruntime-node: false
   sharp: true
   unrs-resolver: true
 

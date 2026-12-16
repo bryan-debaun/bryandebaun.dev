@@ -130,12 +130,37 @@ describe('LumisonaWriter', () => {
             await user.click(screen.getByLabelText('Tones'));
             await user.click(button('Listen'));
             expect(player().src).toContain(
-                '/api/lumisona/speech?text=river&tones=0',
+                '/api/lumisona/speech?text=river&tones=0&accent=eng',
             );
 
             await user.click(button('Stop'));
             expect(pause).toHaveBeenCalled();
             expect(button('Listen')).toBeEnabled();
+        });
+
+        it('plays again in a new accent, but only while playing', async () => {
+            const user = userEvent.setup();
+            show();
+            const accent = screen.getByLabelText('Accent');
+            expect(accent).toHaveDisplayValue('English');
+            await user.selectOptions(accent, 'Hindi');
+            expect(play).not.toHaveBeenCalled();
+
+            await user.click(button('Listen'));
+            expect(player().src).toContain('accent=hin');
+            await user.selectOptions(accent, 'Turkish');
+            expect(play).toHaveBeenCalledTimes(2);
+            expect(player().src).toContain('accent=tur');
+        });
+
+        it('says it is getting ready until the audio starts', async () => {
+            const user = userEvent.setup();
+            show();
+            await user.click(button('Listen'));
+            const status = screen.getByRole('status');
+            expect(status).toHaveTextContent('Getting the audio ready');
+            fireEvent.playing(player());
+            expect(status).toBeEmptyDOMElement();
         });
 
         it('is ready again when the audio ends', async () => {

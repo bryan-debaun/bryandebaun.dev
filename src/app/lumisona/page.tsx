@@ -119,21 +119,15 @@ export default function LumisonaPage() {
                         on npm
                     </a>
                     . The font is under the SIL Open Font License 1.1. The voice
-                    is built with{' '}
+                    is{' '}
                     <a
-                        href="https://github.com/espeak-ng/espeak-ng"
+                        href="https://github.com/DigitalPhonetics/IMS-Toucan"
                         className="text-accent underline"
                     >
-                        eSpeak NG
-                    </a>{' '}
-                    and, like it, is{' '}
-                    <a
-                        href="https://github.com/bryan-debaun/bryandebaun.dev/tree/main/voice"
-                        className="text-accent underline"
-                    >
-                        open source
-                    </a>{' '}
-                    under the GPL 3.0.
+                        IMS Toucan
+                    </a>
+                    , from the University of Stuttgart, under the Apache License
+                    2.0.
                 </p>
                 <details className="mt-3">
                     <summary className="cursor-pointer py-2.5 font-medium">

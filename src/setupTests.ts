@@ -12,7 +12,11 @@ if (typeof globalThis.window === 'undefined') {
     globalThis.document = dom.window.document;
     globalThis.HTMLElement = dom.window.HTMLElement;
     globalThis.Node = dom.window.Node;
-    globalThis.navigator = dom.window.navigator;
+    // Node has a navigator of its own, which can't be assigned over.
+    Object.defineProperty(globalThis, 'navigator', {
+        value: dom.window.navigator,
+        configurable: true,
+    });
 
     // Shim canvas getContext to avoid jsdom "Not implemented" warnings when axe or libraries access canvas
     if (

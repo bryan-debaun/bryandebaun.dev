@@ -2,6 +2,7 @@
 
 import { colorOf } from '@bryandebaun/lumisona';
 import { type CSSProperties, useId, useMemo, useRef, useState } from 'react';
+import { ACCENTS, type Accent, DEFAULT_ACCENT } from '@/lib/lumisona/accents';
 import { downloadPicture } from '@/lib/lumisona/download';
 import { composePicture, drawWords, spellWords } from '@/lib/lumisona/draw';
 import {
@@ -105,6 +106,7 @@ export default function LumisonaWriter({
     typeClassName: string;
 }) {
     const inputId = useId();
+    const accentId = useId();
     const [typed, setTyped] = useState(first.text);
     const [tones, setTones] = useState(true);
     const [inColor, setInColor] = useState(true);
@@ -115,6 +117,7 @@ export default function LumisonaWriter({
     const [speech, setSpeech] = useState<'idle' | 'loading' | 'playing'>(
         'idle',
     );
+    const [accent, setAccent] = useState<Accent>(DEFAULT_ACCENT);
     const panel = useRef<HTMLDivElement>(null);
     const audio = useRef<HTMLAudioElement>(null);
 
@@ -136,18 +139,13 @@ export default function LumisonaWriter({
     const scale = scaleFor(drawings.reduce((sum, d) => sum + d.width, 0));
     const empty = words.length === 0;
 
-    async function listen() {
+    async function listen(as: Accent) {
         const player = audio.current;
         if (!player) return;
-        if (speech !== 'idle') {
-            player.pause();
-            setSpeech('idle');
-            return;
-        }
-        setNotice('');
+        setNotice('Getting the audio ready…');
         setSpeech('loading');
         const text = words.map(({ word }) => word).join(' ');
-        player.src = `/api/lumisona/speech?${new URLSearchParams({ text, tones: tones ? '1' : '0' })}`;
+        player.src = `/api/lumisona/speech?${new URLSearchParams({ text, tones: tones ? '1' : '0', accent: as })}`;
         try {
             await player.play();
         } catch (error) {
@@ -156,6 +154,12 @@ export default function LumisonaWriter({
             setSpeech('idle');
             setNotice("That couldn't be played. Try again in a moment.");
         }
+    }
+
+    function stop() {
+        audio.current?.pause();
+        setSpeech('idle');
+        setNotice('');
     }
 
     async function copySpelling() {
@@ -264,14 +268,42 @@ export default function LumisonaWriter({
                     {/* biome-ignore lint/a11y/useMediaCaption: the spelling beside it is the caption */}
                     <audio
                         ref={audio}
-                        onPlaying={() => setSpeech('playing')}
+                        onPlaying={() => {
+                            setSpeech('playing');
+                            setNotice('');
+                        }}
                         onEnded={() => setSpeech('idle')}
                     />
+                    <label
+                        htmlFor={accentId}
+                        className="flex items-center gap-2 text-sm font-semibold"
+                    >
+                        Accent
+                        <select
+                            id={accentId}
+                            className="form-input min-h-11 w-auto font-normal"
+                            value={accent}
+                            onChange={(e) => {
+                                const next = e.target.value as Accent;
+                                setAccent(next);
+                                // Hear the same words again, to compare.
+                                if (speech !== 'idle') listen(next);
+                            }}
+                        >
+                            {Object.entries(ACCENTS).map(([code, { name }]) => (
+                                <option key={code} value={code}>
+                                    {name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
                     <button
                         type="button"
                         className="btn btn--primary min-h-11 min-w-24"
                         disabled={empty}
-                        onClick={listen}
+                        onClick={() =>
+                            speech === 'idle' ? listen(accent) : stop()
+                        }
                     >
                         {speech === 'idle' ? 'Listen' : 'Stop'}
                     </button>

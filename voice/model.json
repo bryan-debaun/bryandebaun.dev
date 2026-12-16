@@ -1,0 +1,38 @@
+{
+  "encode.onnx": {
+    "bytes": 59304786,
+    "sha256": "95d96719db3db0e5cfe847599c414b6c598515938bf3fe5f308a33c18ffb2214"
+  },
+  "pitch_step.onnx": {
+    "bytes": 373961,
+    "sha256": "6a77f16157392f91064efea0a0d1624df4356425f8691fc21c91cc62e62e300b"
+  },
+  "energy_step.onnx": {
+    "bytes": 259780,
+    "sha256": "062d798142edc7da46c764936895626b1df68f32857bb766de71215e81422168"
+  },
+  "duration_step.onnx": {
+    "bytes": 373961,
+    "sha256": "3a6f8468d3839e03bcaf13ecd7ecf234b1115f5a6f12e9b22385e0106dcf0d40"
+  },
+  "with_pitch.onnx": {
+    "bytes": 10368,
+    "sha256": "8afbaa34b302edd05cb64be558a7851ce5d83e6e7850045f76415fcfd3c1588e"
+  },
+  "with_energy.onnx": {
+    "bytes": 10394,
+    "sha256": "51c8953de2becda5f30163d4b3f19cfd1048bf78779e5e66e484811b56c5277e"
+  },
+  "decode.onnx": {
+    "bytes": 60644014,
+    "sha256": "196af161632831c4d1f93ce3c1414cc00dd5082b59eb2aa99522ea4ff22c1b2c"
+  },
+  "refine_step.onnx": {
+    "bytes": 7778011,
+    "sha256": "2b3095bf05c6cccfc830492e24ed15c608ff236accac2078fe2302417c2d3a6b"
+  },
+  "vocode.onnx": {
+    "bytes": 62398400,
+    "sha256": "72a085876257a0710e0d44c7f4da305d62d6ac231760bb78dd15600cf7178cda"
+  }
+}
