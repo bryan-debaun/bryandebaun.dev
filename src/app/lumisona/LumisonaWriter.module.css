@@ -1,0 +1,45 @@
+/* Range inputs: a thin track with a round thumb, the same in every browser.
+   The base color slider puts the color wheel on its track (inline style). */
+.range {
+    appearance: none;
+    width: 100%;
+    height: 0.625rem;
+    margin: 0.5rem 0;
+    border-radius: 999px;
+    background: var(--border-strong);
+    cursor: pointer;
+}
+
+.range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 3px solid var(--surface);
+    border-radius: 999px;
+    background: var(--thumb, var(--accent));
+    box-shadow: 0 0 0 1px var(--muted-foreground);
+}
+
+.range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 3px solid var(--surface);
+    border-radius: 999px;
+    background: var(--thumb, var(--accent));
+    box-shadow: 0 0 0 1px var(--muted-foreground);
+}
+
+/* A drawing fills the box its word was given. */
+.word svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* The font picks each letter's shape from its neighbors, so contextual
+   alternates stay on and nothing may pull the letters apart. */
+.type {
+    font-variant-ligatures: contextual;
+    letter-spacing: normal;
+}

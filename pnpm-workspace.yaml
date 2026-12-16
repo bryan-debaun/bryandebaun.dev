@@ -12,5 +12,7 @@ allowBuilds:
 # window against hijacked releases). The MCP client is our own, published by the
 # mcp-server repo's CI with provenance, so the wait buys nothing and would stall
 # every server release, Dependabot bumps included. Exempt it by name, not version.
+# Lumisona (the script behind /lumisona) is our own package too.
 minimumReleaseAgeExclude:
   - '@bryandebaun/mcp-client'
+  - '@bryandebaun/lumisona'

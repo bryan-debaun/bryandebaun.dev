@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Importing a .txt file gives its contents. The Lumisona dictionary is one.
+  turbopack: {
+    rules: { "*.txt": { type: "text" } },
+  },
   images: {
     remotePatterns: [
       {

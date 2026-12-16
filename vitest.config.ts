@@ -1,7 +1,20 @@
 import { defineConfig } from 'vitest/config';
+import { readFileSync } from 'node:fs';
 import path from 'path';
 
+/** Text files as strings, the way next.config.ts has Turbopack bundle them. */
+const textFiles = {
+    name: 'text-files',
+    enforce: 'pre' as const,
+    load(id: string) {
+        return id.endsWith('.txt')
+            ? `export default ${JSON.stringify(readFileSync(id, 'utf8'))}`
+            : undefined;
+    }
+};
+
 export default defineConfig({
+    plugins: [textFiles],
     resolve: {
         alias: {
             '@': path.resolve(__dirname, 'src')

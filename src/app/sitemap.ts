@@ -13,6 +13,7 @@ const STATIC_PATHS = [
     '', // home
     '/about',
     '/projects',
+    '/lumisona',
     '/spotlight',
     '/writing',
     '/media',

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Constellation from '@/components/projects/Constellation';
+import Card from '@/components/Card';
 import RepoCard from '@/components/RepoCard';
 import type { Repo } from '@/lib/github';
 import { getShowcaseRepos } from '@/lib/github';
@@ -63,6 +64,24 @@ export default async function Projects() {
             </header>
 
             <Constellation />
+
+            <section aria-labelledby="site-heading">
+                <h2
+                    id="site-heading"
+                    className="font-mono text-[0.72rem] font-medium uppercase tracking-[0.12em] text-muted-foreground"
+                >
+                    Try it here
+                </h2>
+                <ul className="mt-4 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 lg:grid-cols-3">
+                    <li className="min-w-0">
+                        <Card
+                            href="/lumisona"
+                            title="Lumisona"
+                            description="An invented ink script. Type some English and see it written with a brush, in plain ink or in color."
+                        />
+                    </li>
+                </ul>
+            </section>
 
             <section aria-labelledby="github-heading">
                 <h2
