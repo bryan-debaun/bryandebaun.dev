@@ -55,7 +55,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
-    "@bryandebaun/lumisona": "0.5.1",
+    "@bryandebaun/lumisona": "0.5.2",
     "@bryandebaun/mcp-client": "2.1.0",
     "@mdxeditor/editor": "^4.6.3",
     "@radix-ui/react-select": "^2.4.3",
