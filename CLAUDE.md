@@ -146,7 +146,8 @@ model, run by `onnxruntime-node`. The model won't keep to the tones, so
 `build` run first) downloads them to the ignored `voice/model/`, and
 `voice/model.json` holds their checksums. `voice/README.md` says how to make them
 again. Accents are listed in `accents.ts`. That one function is near Vercel's
-250 MB limit, so adding to it may need `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`.
+usual 250 MB limit, so the project sets `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`,
+which raises it to 5 GB.
 
 ## Tests
 
