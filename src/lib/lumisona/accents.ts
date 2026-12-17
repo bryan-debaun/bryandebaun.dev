@@ -1,7 +1,8 @@
 /**
  * The accents the voice can speak in: about the 20 most spoken languages among
- * those the voice was trained on. To add another, find its number by its ISO
- * 639-3 code in IMS Toucan's Preprocessing/multilinguality/iso_lookup.json.
+ * those the voice was trained on, and Italian. To add another, find its number
+ * by its ISO 639-3 code in IMS Toucan's
+ * Preprocessing/multilinguality/iso_lookup.json.
  */
 export const ACCENTS = {
     eng: { name: 'English', id: 1709 },
@@ -12,6 +13,7 @@ export const ACCENTS = {
     hau: { name: 'Hausa', id: 2172 },
     hin: { name: 'Hindi', id: 2211 },
     ind: { name: 'Indonesian', id: 2414 },
+    ita: { name: 'Italian', id: 2450 },
     jpn: { name: 'Japanese', id: 2574 },
     cmn: { name: 'Mandarin', id: 1250 },
     mar: { name: 'Marathi', id: 3547 },
