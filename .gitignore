@@ -48,6 +48,9 @@ resume-full.pdf
 # vercel
 .vercel
 
+# The Lumisona voice (`pnpm voice:fetch`)
+/voice/model/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

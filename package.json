@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "pnpm voice:fetch && next dev --turbopack",
     "build": "pnpm exec tsx scripts/build.ts",
     "associate:admin": "tsx scripts/associate-admin.ts",
     "content:checks": "pnpm run verify:icons && pnpm run verify:no-omega && pnpm run lint:content && pnpm run cspell:check && pnpm run link-check",
@@ -20,7 +20,7 @@
     "icons:generate": "tsx scripts/generate-icons.ts",
     "format": "biome format --write src",
     "format:check": "biome format src",
-    "test": "vitest --run",
+    "test": "pnpm voice:fetch && vitest --run",
     "start": "next start",
     "env:pull": "doppler secrets download --no-file --format env > .env.local",
     "resume:pdf": "tsx scripts/generate-resume-pdf.ts",
@@ -34,6 +34,7 @@
     "inspect:ci": "tsx scripts/inspect-diff-ci-run.ts",
     "ci:lighthouse": "lhci autorun",
     "lint": "eslint",
+    "voice:fetch": "tsx scripts/fetch-voice.ts",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build --quiet",
     "storybook:test": "playwright test -c playwright.storybook.config.ts",
@@ -54,6 +55,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@bryandebaun/lumisona": "0.5.2",
     "@bryandebaun/mcp-client": "2.1.0",
     "@mdxeditor/editor": "^4.6.3",
     "@radix-ui/react-select": "^2.4.3",
@@ -63,6 +65,7 @@
     "@tanstack/react-table": "^8.21.3",
     "axios": "^1.22.0",
     "next": "16.5.1",
+    "onnxruntime-node": "1.31.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",

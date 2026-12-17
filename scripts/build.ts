@@ -20,6 +20,10 @@ export async function main(): Promise<void> {
         let code = await spawnCmd('pnpm', ['exec', 'tsx', 'scripts/check-dev-deps.ts']);
         if (code !== 0) process.exit(code);
 
+        // The Lumisona voice is too big for the repo, so it's downloaded.
+        code = await spawnCmd('pnpm', ['run', 'voice:fetch']);
+        if (code !== 0) process.exit(code);
+
         // Use pnpm exec to prefer the local next binary.
         // SPIKE #82: Turbopack for the production build.
         code = await spawnCmd('pnpm', ['exec', 'next', 'build', '--turbopack']);

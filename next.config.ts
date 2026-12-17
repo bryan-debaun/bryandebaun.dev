@@ -1,6 +1,24 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Importing a .txt file gives its contents. The Lumisona dictionary is one.
+  turbopack: {
+    rules: { "*.txt": { type: "text" } },
+  },
+  // The voice's model is read from disk, so tracing can't see it. The voice also
+  // needs its library's Linux files, and only those.
+  outputFileTracingIncludes: {
+    "/api/lumisona/speech": [
+      "./voice/model/*.onnx",
+      "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/*",
+    ],
+  },
+  outputFileTracingExcludes: {
+    "/api/lumisona/speech": [
+      "./node_modules/**/onnxruntime-node/bin/napi-v6/{darwin,win32}/**",
+      "./node_modules/**/onnxruntime-node/bin/napi-v6/linux/arm64/**",
+    ],
+  },
   images: {
     remotePatterns: [
       {
